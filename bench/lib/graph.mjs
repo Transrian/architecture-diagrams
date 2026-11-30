@@ -123,7 +123,8 @@ export function distance(a, b) {
 /**
  * Resolve references written by a model: a title ("orders-api"), a path
  * ("Backend/orders-api", "Backend.orders-api"), or a link "(A -> B)".
- * Matching ignores case, accents and spacing; ambiguity and typos get suggestions.
+ * Matching ignores case, accents and spacing; a unique shortened or one-typo name is accepted;
+ * ambiguity and other typos get suggestions.
  */
 export function makeResolver(graph) {
   const idx = indexGraph(graph)
@@ -140,6 +141,28 @@ export function makeResolver(graph) {
       .sort((a, b) => a.d - b.d)
       .slice(0, 3)
       .map(({ n }) => idx.path(n.id))
+  }
+  /**
+   * Shortened or slightly misspelled names, accepted only when exactly one element fits:
+   * the reference is the start or a whole-word part of a title ("File SQS" for "File SQS lumen-jobs"),
+   * or one edit away from it ("Postgres DB" for "Postgre DB", 6 characters or more).
+   */
+  const tolerant = (ref) => {
+    const key = norm(ref)
+    if (key.length < 3) return null
+    // Several fits: the one whose title is closest to the reference (shared words / all words) wins if unique.
+    const closeness = (t) => key.split(' ').length / t.split(' ').length
+    const fits = (pred) => {
+      const hits = graph.nodes.filter((n) => pred(norm(n.title)))
+      if (hits.length < 2) return hits[0]?.id ?? null
+      const ranked = hits.map((n) => ({ id: n.id, c: closeness(norm(n.title)) })).sort((a, b) => b.c - a.c)
+      return ranked[0].c > ranked[1].c ? ranked[0].id : false
+    }
+    const prefix = fits((t) => t.startsWith(`${key} `))
+    if (prefix !== null) return prefix || null
+    const part = fits((t) => ` ${t} `.includes(` ${key} `))
+    if (part !== null) return part || null
+    return key.length >= 6 ? fits((t) => distance(key, t) <= 1) || null : null
   }
   /** @returns {{id: string} | {error: string}} */
   const resolve = (raw) => {
@@ -166,6 +189,8 @@ export function makeResolver(graph) {
     if (direct.length > 1) {
       return { error: `"${ref}" is ambiguous; write one of: ${direct.map((id) => `"${idx.path(id)}"`).join(', ')}` }
     }
+    const loose = tolerant(segments.length > 1 ? (segments.at(-1) ?? ref) : ref)
+    if (loose) return { id: loose }
     const hints = suggest(segments.at(-1) ?? ref)
     return { error: `"${ref}" does not name any element${hints.length ? `; did you mean ${hints.map((h) => `"${h}"`).join(' or ')}?` : ''}` }
   }

@@ -117,3 +117,9 @@ test('links: a flow step between the same elements counts for recall', () => {
   assert.equal(out?.flows[0]?.steps.length, 1)
   assert.equal(scoreGraph(s, goldGraph(s), out).edgeRecall, 1)
 })
+
+test('logic: an AND/OR gate typed in English matches a French ET/OU reference', () => {
+  const s = { features: ['logic'], gold: { nodes: [{ id: 'g', title: 'Éligibilité', type: 'ET', check: ['type'], features: ['logic'] }], edges: [] } }
+  assert.equal(scoreGraph(s, goldGraph(s), parseOutline('Éligibilité [AND]\n').graph).features.logic, 1)
+  assert.equal(scoreGraph(s, goldGraph(s), parseOutline('Éligibilité [OR]\n').graph).features.logic, 0)
+})

@@ -18,7 +18,10 @@ for (const name of Object.keys(FORMATS)) {
     assert.equal(s.nodeRecall, 1)
     assert.equal(s.nodePrecision, 1)
     // Mermaid and LikeC4 cannot draw a link to a link; everything else must survive.
-    assert.ok(s.edgeRecall >= (['mermaid', 'likec4'].includes(name) ? 0.85 : 1), `edge recall ${s.edgeRecall}`)
+    const ids = new Set(gold.nodes.map((n) => n.id))
+    const expressible = gold.edges.filter((e) => ids.has(e.to)).length / gold.edges.length
+    assert.ok(expressible < 1, 'the example shows a link to a link')
+    assert.ok(s.edgeRecall >= (['mermaid', 'likec4'].includes(name) ? expressible - 0.001 : 1), `edge recall ${s.edgeRecall}`)
   })
 
   test(`${name}: the guide embeds the example and the shared preamble`, () => {

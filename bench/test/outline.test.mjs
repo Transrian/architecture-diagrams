@@ -74,9 +74,9 @@ test('flows and their steps', () => {
 })
 
 test('errors name the line and suggest a fix', () => {
-  const { errors } = parseOutline(`Shop\n  orders-api\nClient -> order-api : x\n  Child under link\n`)
+  const { errors } = parseOutline(`Shop\n  orders-api\nClient -> ordrs-apii : x\n  Child under link\n`)
   assert.ok(errors.some((e) => /^line 3: "Client" does not name any element/.test(e)))
-  assert.ok(errors.some((e) => /line 3: "order-api" .*did you mean "Shop\/orders-api"/.test(e)))
+  assert.ok(errors.some((e) => /line 3: "ordrs-apii" .*did you mean "Shop\/orders-api"/.test(e)))
   assert.ok(errors.some((e) => /^line 4: under a link/.test(e)))
 })
 
@@ -99,4 +99,18 @@ test('a title that only starts with quotes stays whole', () => {
   assert.deepEqual(r.graph?.nodes.map((n) => n.title), ['Edge', '"quoted" gateway', 'Users'])
   assert.equal(r.graph?.nodes[1].type, 'service')
   assert.equal(r.graph?.edges.length, 2)
+})
+
+test('tolerated slips: accented keys, tag-only lines, details under flow steps, closest name', () => {
+  const r = parseOutline([
+    'Autour de Valjean', '  Jean Valjean', '  Cosette',
+    'Valjean -> Cosette : adopte', '  détail: élève comme sa fille', '  #assumed',
+    'flow: Fuite', '  1. Jean Valjean -> Cosette : emmène', '    when: 1823', '',
+  ].join('\n'))
+  assert.deepEqual(r.errors, [])
+  const [link] = r.graph?.edges ?? []
+  assert.equal(r.graph?.nodes.find((n) => n.id === link.from)?.title, 'Jean Valjean')
+  assert.equal(link.attrs['détail'], 'élève comme sa fille')
+  assert.deepEqual(link.tags, ['assumed'])
+  assert.equal(r.graph?.flows[0].steps.length, 1)
 })

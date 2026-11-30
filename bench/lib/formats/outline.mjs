@@ -4,7 +4,7 @@
 import { emptyGraph, idMaker, makeResolver, splitPolarity } from '../graph.mjs'
 
 const ARROW = /^\s(<->|->|<-|--)\s/
-const ATTR = /^([a-z][a-z0-9_]*)\s*:\s+(.*)$|^([a-z][a-z0-9_]*):$/
+const ATTR = /^(\p{Ll}[\p{Ll}\p{N}_]*)\s*:\s+(.*)$|^(\p{Ll}[\p{Ll}\p{N}_]*):$/u
 const KNOWN_KEYS = new Set(['why', 'source', 'decided', 'proof', 'description', 'tech', 'technology', 'also', 'weight', 'when', 'confidence', 'note', 'owner', 'url'])
 
 /** Position of `ch` outside quotes, brackets and parentheses, from `start`. */
@@ -114,6 +114,17 @@ export function parseOutline(text) {
     while (stack.length && stack.at(-1).indent >= indent) stack.pop()
     const owner = stack.at(-1)
     const attr = attributeOf(body)
+    // Details under a flow step (when:, why:) are accepted and kept on the step.
+    if (attr && owner?.kind === 'flow' && owner.ref.steps.length) {
+      const step = owner.ref.steps.at(-1)
+      step.attrs = { ...step.attrs, [(attr[1] ?? attr[3]).toLowerCase()]: unquote(attr[2] ?? '') }
+      return
+    }
+    // A line of tags alone ("#assumed") under an element or a link adds them to it.
+    if (owner && owner.kind !== 'flow' && /^(#[\p{L}\p{N}_-]+\s*)+$/u.test(body)) {
+      owner.ref.tags.push(...body.split(/\s+/).map((t) => t.slice(1)).filter(Boolean))
+      return
+    }
     if (attr && owner && owner.kind !== 'flow') {
       const key = (attr[1] ?? attr[3]).toLowerCase()
       const value = unquote(attr[2] ?? '')

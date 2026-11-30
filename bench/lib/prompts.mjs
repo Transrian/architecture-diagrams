@@ -31,6 +31,11 @@ export function preamble() {
     '- Draw links between the most precise elements. Put reasons, numbers and sources in details, not in titles.',
     '- Include only what the material supports. Tag what you inferred without seeing it stated as `assumed`.',
     '- Answer with exactly one fenced code block containing the complete file, and nothing else.',
+    '',
+    'Conventions for structures that are not plain boxes and arrows:',
+    '- Logic: an AND or OR combination is an element of its own, typed `AND` or `OR`. Each condition links to it and it links to what it decides; never chain the conditions to each other.',
+    "- A link about another link (an exception, a derogation, a condition on a relation) is a link whose target is that link, in the format's syntax for it; if the format has none, target the element that link points to.",
+    '- A relation between more than two things (a union, a contract, a meeting) is an element of its own: each participant links to it, and what comes out of it links from it.',
   ].join('\n')
 }
 

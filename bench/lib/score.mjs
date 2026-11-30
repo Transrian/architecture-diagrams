@@ -99,6 +99,10 @@ const TAG_SYNONYMS = {
 export const tagNames = (t) => [norm(t), ...(TAG_SYNONYMS[norm(t)] ?? [])]
 const tagHit = (o, text, t) => tagNames(t).some((name) => o.tags.includes(name)) || mentions(text, t)
 
+/** Logic gate types in the references' languages and the prompt convention's English `AND` / `OR`. */
+const TYPE_SYNONYMS = { et: ['et', 'and'], ou: ['ou', 'or'], and: ['and', 'et'], or: ['or', 'ou'] }
+const typeNames = (t) => TYPE_SYNONYMS[norm(t)] ?? [t]
+
 /** Titles, descriptions and attributes of a produced node's ancestors (a matrix quadrant, a phase…). */
 function ancestorText(out, id) {
   const idx = indexGraph(out)
@@ -119,7 +123,8 @@ function nodeItemScore(g, o, nodeMap, feature, out) {
   const inherited = feature === 'out_of_scope' ? ancestorText(out, o.id) : ''
   const text = `${Object.values(o.attrs).join(' ')} ${o.description ?? ''} ${o.title} ${o.type ?? ''} ${inherited}`
   const checks = []
-  const typeCheck = () => g.type && checks.push(Number(hasWord(`${o.type ?? ''} ${o.attrs.type ?? ''} ${o.title}`, g.type)))
+  const typeText = `${o.type ?? ''} ${o.attrs.type ?? ''} ${o.title}`
+  const typeCheck = () => g.type && checks.push(Number(typeNames(g.type).some((t) => hasWord(typeText, t))))
   const attrCheck = (values) => values.forEach((v) => checks.push(Number(mentions(text, v))))
   const tagCheck = () => g.tags.forEach((t) => checks.push(Number(tagHit(o, text, t))))
   if (feature === 'multi_membership') {

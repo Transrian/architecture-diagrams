@@ -12,9 +12,16 @@ nodes:
   - { id: portal, title: Loan portal, type: service, parent: digital, tags: [planned], attrs: { why: replaces paper loan cards } }
   - { id: crowding, title: Crowding, type: factor, parent: library }
   - { id: waiting, title: Waiting time, type: factor, parent: library }
+  - { id: rules, title: Loan rules, parent: library }
+  - { id: card, title: Valid card, type: condition, parent: rules }
+  - { id: overdue, title: No overdue books, type: condition, parent: rules }
+  - { id: allowed, title: Borrowing allowed, type: AND, parent: rules }
+  - { id: override, title: Librarian override, type: exception, parent: rules }
+  - { id: agreement, title: Inter-library loan agreement, type: agreement, parent: rules }
   - { id: reader, title: Reader, type: person }
   - { id: council, title: City council, type: external }
   - { id: association, title: Neighbourhood association, type: external }
+  - { id: university, title: University library, type: external }
 edges:
   - { id: x1, from: reader, to: portal, label: borrows online }
   - { id: x2, from: portal, to: books, label: reserves, kind: data }
@@ -23,6 +30,13 @@ edges:
   - { id: x5, from: librarian, to: association, label: partnership, dir: none }
   - { id: x6, from: librarian, to: mediator, label: share requests, dir: both, attrs: { when: since 2024 } }
   - { id: x7, from: reader, to: librarian, label: asks for help }
+  - { id: x8, from: card, to: allowed }
+  - { id: x9, from: overdue, to: allowed }
+  - { id: x10, from: allowed, to: portal, label: unlocks loans }
+  - { id: x11, from: override, to: x9, label: waives }
+  - { id: x12, from: collections, to: agreement, label: party }
+  - { id: x13, from: university, to: agreement, label: party }
+  - { id: x14, from: council, to: agreement, label: signs }
 flows:
   - title: Borrowing a book
     steps:
