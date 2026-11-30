@@ -1,0 +1,246 @@
+id: 15-arg-debate
+title: Débat public sur la semaine de quatre jours en mairie
+domain: argumentation
+language: fr
+features: [hierarchy, polarity, edge_on_edge, attribution]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Voici la transcription de la réunion publique sur la semaine de quatre jours à la mairie.
+  Fais-moi une carte argumentative du débat : la thèse, les arguments pour et contre, leurs
+  prémisses, les objections et les réponses aux objections, en indiquant qui a dit quoi.
+  Range les arguments par thème.
+
+gold:
+  nodes:
+    - id: these
+      title: Adopter la semaine de 4 jours
+      aliases: [Semaine de quatre jours, Semaine de 4 jours, Thèse, Adopter la semaine de quatre jours, 4 jours sur 35 h, Passer à la semaine de 4 jours]
+      type: thèse
+      attrs: { source: Karim Benali }
+      check: [attrs]
+      features: [attribution]
+
+    - { id: th_sante, title: Santé des agents, aliases: [Santé, Thème santé, Santé et bien-être] }
+    - id: a1
+      title: Moins d'absentéisme
+      parent: th_sante
+      type: argument
+      aliases: [Baisse de l'absentéisme, Réduit l'absentéisme, Absentéisme en baisse, Absentéisme]
+      attrs: { source: Karim Benali }
+      check: [attrs]
+      features: [attribution]
+    - id: p1
+      title: Pilote médiathèque -30 %
+      parent: th_sante
+      type: prémisse
+      aliases: [Pilote de la médiathèque, Expérience pilote médiathèque, Expérience à la médiathèque, Absentéisme -30 % à la médiathèque, Pilote médiathèque]
+      attrs: { source: Karim Benali }
+      check: [attrs]
+      features: [attribution]
+    - id: o1
+      title: Pilote trop petit
+      parent: th_sante
+      type: objection
+      description: 9 agents volontaires, on ne peut pas généraliser
+      aliases: [Pilote trop petit pour généraliser, Échantillon trop petit, Neuf agents volontaires, Pilote non représentatif, Biais de volontariat]
+      attrs: { source: Bernard Lefort }
+      check: [attrs]
+      features: [attribution]
+    - id: r1
+      title: Second pilote espaces verts
+      parent: th_sante
+      type: réfutation
+      description: 24 agents, toute l'équipe, résultats du même ordre
+      aliases: [Pilote des espaces verts, Deuxième pilote, Second pilote, Pilote espaces verts, Pilote aux espaces verts]
+      attrs: { source: Nadia Kerbrat }
+      check: [attrs]
+      features: [attribution]
+    - id: c1
+      title: Journées longues épuisantes
+      parent: th_sante
+      type: argument
+      aliases: [Journées de 8 h 45, Journées de 8h45 épuisantes, Journées trop longues, Les journées longues usent les agents, Fatigue des journées longues]
+      attrs: { source: Odile Perrin }
+      check: [attrs]
+      features: [attribution]
+    - id: p6
+      title: Métiers physiques pénibles
+      parent: th_sante
+      type: prémisse
+      aliases: [Métiers physiques, Pénibilité, Travail physique, Métiers pénibles]
+      attrs: { source: Odile Perrin }
+      check: [attrs]
+      features: [attribution]
+    - id: r2
+      title: Dispositif volontaire
+      parent: th_sante
+      type: réfutation
+      aliases: [Volontariat, Volontariat et horaires adaptés, Basé sur le volontariat, Horaires adaptés, Dispositif volontaire et adaptable]
+      attrs: { source: Karim Benali }
+      check: [attrs]
+      features: [attribution]
+
+    - { id: th_attract, title: Recrutement et attractivité, aliases: [Attractivité, Recrutement, Thème attractivité] }
+    - id: a2
+      title: Postes plus attractifs
+      parent: th_attract
+      type: argument
+      aliases: [Attractivité des postes, Meilleure attractivité, Attractivité, Rend les postes attractifs, Facilite le recrutement]
+      attrs: { source: Sophie Tanguy }
+      check: [attrs]
+      features: [attribution]
+    - id: p2
+      title: 11 postes vacants
+      parent: th_attract
+      type: prémisse
+      aliases: [Onze postes vacants, Postes vacants, 11 postes vacants depuis 6 mois, Postes non pourvus]
+      attrs: { source: Sophie Tanguy }
+      check: [attrs]
+      features: [attribution]
+    - id: p3
+      title: Exemple de Saint-Lienne
+      parent: th_attract
+      type: prémisse
+      aliases: [Saint-Lienne, Commune voisine, Saint-Lienne 3x plus de candidatures, Commune de Saint-Lienne, Trois fois plus de candidatures]
+      attrs: { source: Sophie Tanguy }
+      check: [attrs]
+      features: [attribution]
+
+    - { id: th_service, title: Service aux habitants, aliases: [Service rendu aux habitants, Service public, Thème service, Usagers] }
+    - id: c2
+      title: Fermeture du vendredi
+      parent: th_service
+      type: argument
+      aliases: [Mairie fermée le vendredi, Fermeture le vendredi, Moins de service public, Fermeture vendredi]
+      attrs: { source: Bernard Lefort }
+      check: [attrs]
+      features: [attribution]
+    - id: r3
+      title: Rotation des équipes
+      parent: th_service
+      type: réfutation
+      aliases: [Rotation, Ouvert 5 jours sur 5, Planning en rotation, Rotation des jours de repos]
+      attrs: { source: Nadia Kerbrat }
+      check: [attrs]
+      features: [attribution]
+    - id: a3
+      title: Horaires élargis
+      parent: th_service
+      type: argument
+      aliases: [Ouverture jusqu'à 18 h 30, Ouverture plus tardive, Horaires d'ouverture élargis, Ouverture jusqu'à 18h30]
+      attrs: { source: Nadia Kerbrat }
+      check: [attrs]
+      features: [attribution]
+    - id: p4
+      title: Enquête usagers 62 %
+      parent: th_service
+      type: prémisse
+      aliases: [Enquête usagers, Enquête auprès des usagers, 62 % veulent ouvrir plus tard, Enquête 62 %]
+      attrs: { source: Nadia Kerbrat }
+      check: [attrs]
+      features: [attribution]
+    - id: o2
+      title: Possible sans 4 jours
+      parent: th_service
+      type: objection
+      description: on peut élargir les horaires en décalant ceux de certains agents
+      aliases: [Horaires élargis possibles sans 4 jours, Horaires élargis sans la semaine de 4 jours, Ne justifie pas la réforme, Décaler les horaires]
+      attrs: { source: Paul Rivière }
+      check: [attrs]
+      features: [attribution]
+
+    - { id: th_couts, title: Coûts et organisation, aliases: [Coûts, Finances, Budget, Thème coûts] }
+    - id: c4
+      title: Surcoût de remplacement
+      parent: th_couts
+      type: argument
+      aliases: [Surcoût de 180 000 €, Coût des remplacements, Surcoût, Surcoût 180 k€, Remplacements coûteux]
+      attrs: { source: Gérard Mauduit }
+      check: [attrs]
+      features: [attribution]
+    - id: p5
+      title: Encadrement légal de la crèche
+      parent: th_couts
+      type: prémisse
+      aliases: [Taux d'encadrement de la crèche, Crèche, Taux d'encadrement légal, Encadrement crèche]
+      attrs: { source: Gérard Mauduit }
+      check: [attrs]
+      features: [attribution]
+    - id: o3
+      title: Crèche exclue du dispositif
+      parent: th_couts
+      type: objection
+      aliases: [Crèche exclue, La crèche est exclue, Crèche hors dispositif]
+      attrs: { source: Sophie Tanguy }
+      check: [attrs]
+      features: [attribution]
+    - id: r4
+      title: Moins d'heures supplémentaires
+      parent: th_couts
+      type: réfutation
+      aliases: [Baisse des heures supplémentaires, Heures sup en baisse, Économie d'heures sup, 140 000 € d'heures sup, Heures supplémentaires]
+      attrs: { source: Karim Benali }
+      check: [attrs]
+      features: [attribution]
+
+  edges:
+    - { id: e_a1, from: a1, to: these, label: soutient, polarity: '+', features: [polarity] }
+    - { id: e_p1, from: p1, to: a1, label: appuie, polarity: '+', features: [polarity] }
+    - { id: e_o1, from: o1, to: e_p1, label: conteste l'inférence, polarity: '-', features: [edge_on_edge, polarity] }
+    - { id: e_r1, from: r1, to: o1, label: réfute, polarity: '-', features: [polarity] }
+    - { id: e_c1, from: c1, to: these, label: s'oppose, polarity: '-', features: [polarity] }
+    - { id: e_p6, from: p6, to: c1, label: appuie, polarity: '+', features: [polarity] }
+    - { id: e_r2, from: r2, to: c1, label: réfute, polarity: '-', features: [polarity] }
+    - { id: e_a2, from: a2, to: these, label: soutient, polarity: '+', features: [polarity] }
+    - { id: e_p2, from: p2, to: a2, label: appuie, polarity: '+', features: [polarity] }
+    - { id: e_p3, from: p3, to: a2, label: appuie, polarity: '+', features: [polarity] }
+    - { id: e_c2, from: c2, to: these, label: s'oppose, polarity: '-', features: [polarity] }
+    - { id: e_r3, from: r3, to: c2, label: réfute, polarity: '-', features: [polarity] }
+    - { id: e_a3, from: a3, to: these, label: soutient, polarity: '+', features: [polarity] }
+    - { id: e_p4, from: p4, to: a3, label: appuie, polarity: '+', features: [polarity] }
+    - { id: e_o2, from: o2, to: e_a3, label: conteste l'inférence, polarity: '-', features: [edge_on_edge, polarity] }
+    - { id: e_c4, from: c4, to: these, label: s'oppose, polarity: '-', features: [polarity] }
+    - { id: e_p5, from: p5, to: c4, label: appuie, polarity: '+', features: [polarity] }
+    - { id: e_o3, from: o3, to: e_p5, label: conteste l'inférence, polarity: '-', features: [edge_on_edge, polarity] }
+    - { id: e_r4, from: r4, to: c4, label: réfute, polarity: '-', features: [polarity] }
+  forbidden: [Télétravail, Semaine de 32 heures, Baisse des salaires, Grève, Référendum local, Prime, Stationnement]
+
+questions:
+  - id: q1
+    type: list
+    question: Quels arguments soutiennent directement la thèse de la semaine de quatre jours ?
+    answer: [a1, a2, a3]
+  - id: q2
+    type: list
+    question: Quelles objections contestent une inférence (le lien entre une prémisse et une conclusion) plutôt qu'une affirmation ?
+    answer: [o1, o2, o3]
+  - id: q3
+    type: list
+    question: Quels éléments du débat ont été avancés par Nadia Kerbrat ?
+    answer: [r1, r3, a3, p4]
+  - id: q4
+    type: text
+    question: Pourquoi l'appui de l'argument du surcoût sur la crèche est-il contesté ?
+    keywords: [crèche, exclue]
+  - id: q5
+    type: text
+    question: Quel résultat chiffré l'expérience pilote de la médiathèque a-t-elle donné ?
+    keywords: [absentéisme, 30]
+
+updates:
+  - id: u1
+    instruction: >-
+      Ajoute un argument contre la thèse avancé par Bernard Lefort dans le thème du service aux habitants : « Perte de lien avec les usagers ».
+    add_nodes:
+      - { id: c5, title: Perte de lien avec les usagers, parent: th_service, type: argument, attrs: { source: Bernard Lefort }, aliases: [Perte de lien, Lien avec les usagers] }
+    add_edges:
+      - { from: c5, to: these, label: s'oppose, polarity: '-' }
+  - id: u2
+    instruction: >-
+      Paul Rivière a retiré son objection sur les horaires élargis par écrit. Retire-la de la carte.
+    remove_nodes: [o2]
+  - id: u3
+    instruction: >-
+      Reformule la thèse en « Semaine de 4 jours à 35 h ».
+    rename:
+      - { id: these, title: Semaine de 4 jours à 35 h }

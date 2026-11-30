@@ -1,0 +1,102 @@
+id: 01-terraform-exposure
+title: Infra AWS Terraform et exposition web
+domain: infra
+language: fr
+features: [hierarchy, exposure, async, flows]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Voici le dépôt Terraform de notre infra. Fais-moi un schéma d'architecture : je veux
+  comprendre comment fonctionne l'exposition web, ce qui est joignable depuis Internet,
+  et comment c'est protégé.
+
+gold:
+  nodes:
+    - { id: users, title: Utilisateurs, type: person, aliases: [Utilisateur, Users, Clients] }
+    - { id: ops, title: Équipe ops, type: person, aliases: [Ops, Bureau, Office, Équipe ops (bureau)] }
+    - { id: internet, title: Internet, type: external }
+    - { id: aws, title: Compte AWS, aliases: [AWS, eu-west-1, AWS eu-west-1] }
+    - { id: edge, title: Bordure, parent: aws, aliases: [Edge, Exposition, Entrée, CDN] }
+    - { id: route53, title: Route 53, parent: edge, type: service, aliases: [DNS, Zone DNS, lumen-notes.example], essential: false }
+    - { id: cloudfront, title: CloudFront, parent: edge, type: service, aliases: [CDN, Distribution CloudFront] }
+    - { id: waf, title: WAF, parent: edge, type: service, aliases: [AWS WAF, lumen-edge, Web ACL] }
+    - { id: static, title: S3 assets statiques, parent: edge, type: data, aliases: [lumen-static-prod, Bucket statique, S3 static, SPA] }
+    - { id: vpc, title: VPC lumen, parent: aws, aliases: [VPC, lumen-vpc, 10.40.0.0/16] }
+    - { id: public, title: Sous-réseaux publics, parent: vpc, aliases: [Public, Réseau public, Subnets publics, Public subnets] }
+    - { id: alb, title: ALB public, parent: public, type: service, aliases: [ALB, lumen-public, Load balancer, Équilibreur de charge] }
+    - { id: nat, title: NAT Gateway, parent: public, type: service, aliases: [NAT, Passerelle NAT] }
+    - { id: bastion, title: Bastion SSH, parent: public, type: machine, aliases: [Bastion, lumen-bastion] }
+    - { id: app, title: Sous-réseaux applicatifs, parent: vpc, aliases: [Applicatif, App, ECS, Sous-réseaux privés app, Cluster ECS] }
+    - { id: api, title: Service api, parent: app, type: service, aliases: [api, API, ECS api] }
+    - { id: admin, title: Service admin, parent: app, type: service, aliases: [admin, Admin UI, Interface admin] }
+    - { id: worker, title: Service worker, parent: app, type: service, aliases: [worker, Worker] }
+    - { id: datanet, title: Sous-réseaux données, parent: vpc, aliases: [Données, Data, Sous-réseaux data] }
+    - { id: rds, title: PostgreSQL RDS, parent: datanet, type: data, aliases: [PostgreSQL, RDS, lumen-db, Base de données] }
+    - { id: services, title: Services gérés, parent: aws, aliases: [Stockage, Services régionaux, Managed services], essential: false }
+    - { id: queue, title: File SQS jobs, parent: services, type: data, aliases: [SQS, lumen-jobs, File jobs, Queue] }
+    - { id: uploads, title: S3 uploads, parent: services, type: data, aliases: [lumen-uploads-prod, Bucket uploads, Pièces jointes] }
+  edges:
+    - { from: users, to: cloudfront, label: HTTPS, features: [exposure] }
+    - { from: users, to: route53, label: résout le DNS, essential: false }
+    - { from: route53, to: cloudfront, label: alias, essential: false }
+    - { from: waf, to: cloudfront, label: filtre, essential: false }
+    - { from: cloudfront, to: static, label: assets (OAC) }
+    - { from: cloudfront, to: alb, label: HTTPS /api/* }
+    - { from: internet, to: alb, label: HTTPS 443 direct, features: [exposure] }
+    - { from: internet, to: bastion, label: SSH 22, features: [exposure] }
+    - { from: ops, to: alb, label: /admin depuis le bureau, features: [exposure] }
+    - { from: alb, to: api, label: HTTP 8080 }
+    - { from: alb, to: admin, label: /admin/* IP bureau }
+    - { from: api, to: rds, label: SQL 5432 }
+    - { from: admin, to: rds, label: SQL 5432 }
+    - { from: worker, to: rds, label: SQL 5432 }
+    - { from: bastion, to: rds, label: maintenance 5432 }
+    - { from: api, to: queue, label: publie des jobs, kind: async, features: [async] }
+    - { from: queue, to: worker, label: consomme, kind: async, features: [async] }
+    - { from: api, to: uploads, label: URL présignées }
+    - { from: worker, to: uploads, label: miniatures }
+    - { from: worker, to: nat, label: API tierces }
+    - { from: nat, to: internet, label: sortie }
+  flows:
+    - title: Appel API d'un utilisateur
+      steps:
+        - { from: users, to: cloudfront, label: HTTPS /api/notes }
+        - { from: cloudfront, to: alb, label: HTTPS }
+        - { from: alb, to: api, label: HTTP 8080 }
+        - { from: api, to: rds, label: SQL }
+  forbidden: [API Gateway, Lambda, EKS, DynamoDB, Kubernetes, Redis, ElastiCache]
+
+questions:
+  - id: q1
+    type: list
+    question: Quels composants acceptent des connexions HTTP(S) ou SSH directement depuis Internet ?
+    answer: [cloudfront, alb, bastion]
+  - id: q2
+    type: list
+    question: Quels composants peuvent se connecter à la base PostgreSQL ?
+    answer: [api, admin, worker, bastion]
+  - id: q3
+    type: text
+    question: Comment l'accès à l'interface d'administration est-il restreint ?
+    keywords: [IP, bureau]
+  - id: q4
+    type: list
+    question: Par quel composant passe le trafic sortant des services applicatifs vers Internet ?
+    answer: [nat]
+
+updates:
+  - id: u1
+    instruction: Le bastion SSH est supprimé. L'équipe ops passe désormais par AWS Session Manager (service AWS hors VPC) pour atteindre la base PostgreSQL.
+    remove_nodes: [bastion]
+    add_nodes:
+      - { id: ssm, title: Session Manager, type: service, parent: services, aliases: [AWS Session Manager, SSM] }
+    add_edges:
+      - { from: ops, to: ssm, label: session }
+      - { from: ssm, to: rds, label: tunnel 5432 }
+  - id: u2
+    instruction: L'ALB n'accepte plus que le trafic venant de CloudFront. Retire l'accès direct depuis Internet.
+    remove_edges:
+      - { from: internet, to: alb }
+  - id: u3
+    instruction: Le service worker va être réécrit. Marque-le comme prévu (tag planned).
+    set_tags:
+      - { id: worker, tags: [planned] }

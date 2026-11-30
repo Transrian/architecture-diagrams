@@ -1,0 +1,50 @@
+# AsyncAPI-style description of the Kafka topics (kept by hand; not used to generate code).
+asyncapi: 2.6.0
+info:
+  title: Quillmart order events
+  version: 1.3.0
+servers:
+  cluster:
+    url: kafka.platform.svc:9092
+    protocol: kafka
+channels:
+  order.placed:
+    description: A customer placed an order; payment and stock reservation can start.
+    publish:
+      x-producers: [order-service]
+      message: { $ref: '#/components/messages/OrderPlaced' }
+    subscribe:
+      x-consumers:
+        - { service: payment-service, group: payments }
+        - { service: inventory-service, group: inventory }
+  payment.completed:
+    description: The card was charged for an order.
+    publish:
+      x-producers: [payment-service]
+    subscribe:
+      x-consumers:
+        - { service: order-service, group: orders }
+  stock.reserved:
+    description: Every line of the order is reserved in the warehouse.
+    publish:
+      x-producers: [inventory-service]
+    subscribe:
+      x-consumers:
+        - { service: order-service, group: orders }
+  order.confirmed:
+    description: Paid and reserved; the order will ship. Triggers the confirmation e-mail.
+    publish:
+      x-producers: [order-service]
+    subscribe:
+      x-consumers:
+        - { service: notification-service, group: notifications }
+components:
+  messages:
+    OrderPlaced:
+      payload:
+        type: object
+        properties:
+          orderId: { type: string }
+          customerId: { type: string }
+          lines: { type: array, items: { type: object, properties: { sku: { type: string }, qty: { type: integer } } } }
+          totalCents: { type: integer }

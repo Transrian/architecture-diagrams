@@ -1,0 +1,134 @@
+id: 07-socio-network
+title: Sociabilités à Saint-Aubin
+domain: sociology
+language: fr
+features: [hierarchy, multi_membership, undirected, weights, abstraction_levels, attribution]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Voici la note de terrain et quatre entretiens de mon enquête à Saint-Aubin-sur-Lorne.
+  J'aimerais un schéma du réseau social de la commune : qui appartient à quels groupes,
+  qui est lié à qui et à quelle fréquence, et les relations entre catégories d'habitants.
+  Je dois pouvoir retrouver qui a rapporté chaque lien.
+
+gold:
+  nodes:
+    - { id: mairie, title: Mairie, aliases: [Mairie de Saint-Aubin, Conseil municipal, Municipalité, Commune] }
+    - { id: paroisse, title: Paroisse, aliases: [Paroisse de Saint-Aubin, Paroisse Saint-Aubin, Église, Chorale] }
+    - { id: syndicat, title: Syndicat de la tréfilerie, aliases: [Syndicat, Syndicat ouvrier de la tréfilerie, Section des retraités, Syndicat ouvrier, Section retraités du syndicat] }
+    - { id: club, title: US Saint-Aubin, aliases: [Club de foot, Club de football, US Saint-Aubin (football), Le club, Union sportive] }
+    - { id: comite, title: Comité des fêtes, aliases: [Comité des fêtes de Saint-Aubin] }
+    - { id: jardins, title: Jardins partagés, aliases: [Association des jardins partagés, Les jardins partagés, Jardin partagé] }
+    - { id: categories, title: Catégories d'habitants, aliases: [Catégories, Groupes sociaux, Catégories sociales, Collectifs, Habitants] }
+
+    - id: gerard
+      title: Gérard Pochon
+      parent: [syndicat, club]
+      type: personne
+      description: 71 ans, ancien délégué syndical, tient la buvette du club
+      features: [multi_membership]
+      aliases: [Gérard, Gérard P.]
+    - { id: didier, title: Didier Massé, parent: syndicat, type: personne, description: préside la section des retraités, aliases: [Didier, Didier M.] }
+    - id: paulo
+      title: Paulo Teixeira
+      parent: [club, syndicat]
+      type: personne
+      description: président du club, ancien de l'usine
+      features: [multi_membership]
+      aliases: [Paulo, Paulo T.]
+    - id: martine
+      title: Martine Leroux
+      parent: [mairie, comite, paroisse]
+      type: personne
+      description: secrétaire de mairie, trésorière du comité, chorale
+      features: [multi_membership]
+      aliases: [Martine, Martine L.]
+    - { id: bernard, title: Bernard Lefort, parent: mairie, type: personne, description: maire depuis 2014, aliases: [Bernard, Le maire, Maire, Bernard L.] }
+    - id: nadine
+      title: Nadine Faure
+      parent: [mairie, club]
+      type: personne
+      description: adjointe aux sports, siège au bureau du club
+      features: [multi_membership]
+      aliases: [Nadine, Adjointe aux sports, Nadine F.]
+    - { id: antoine, title: Père Antoine, parent: paroisse, type: personne, description: curé, aliases: [Antoine, Le curé, Curé, Père Antoine (curé)] }
+    - id: josiane
+      title: Josiane Quéré
+      parent: [paroisse, jardins]
+      type: personne
+      description: 68 ans, ancienne ouvrière de la tréfilerie
+      features: [multi_membership]
+      aliases: [Josiane, Josiane Q.]
+    - id: karim
+      title: Karim Haddad
+      parent: [club, comite]
+      type: personne
+      description: entraîneur des jeunes
+      features: [multi_membership]
+      aliases: [Karim, Karim H.]
+    - id: sylvie
+      title: Sylvie Marchal
+      parent: [jardins, comite]
+      type: personne
+      description: présidente des jardins partagés, arrivée en 2019
+      features: [multi_membership]
+      aliases: [Sylvie, Sylvie M.]
+
+    - { id: anciens, title: Les anciens ouvriers, parent: categories, type: catégorie, features: [abstraction_levels], aliases: [Anciens ouvriers, Anciens de l'usine, Anciens de la tréfilerie, Les anciens, Ouvriers retraités] }
+    - { id: nouveaux, title: Les nouveaux arrivants, parent: categories, type: catégorie, features: [abstraction_levels], aliases: [Nouveaux arrivants, Néo-ruraux, Habitants des Coteaux, Lotissement des Coteaux, Nouveaux habitants] }
+    - { id: jeunes, title: Les jeunes du club, parent: categories, type: catégorie, features: [abstraction_levels], aliases: [Jeunes du club, Les jeunes, Jeunes licenciés, Jeunes] }
+
+  edges:
+    - { from: gerard, to: didier, label: entraide quotidienne, dir: none, weight: 3, attrs: { source: Gérard }, features: [undirected, weights, attribution] }
+    - { from: gerard, to: paulo, label: se voient chaque semaine, dir: none, weight: 2, attrs: { source: Gérard }, features: [undirected, weights, attribution] }
+    - { from: karim, to: gerard, label: discutent au match, dir: none, weight: 2, attrs: { source: Karim }, features: [undirected, weights, attribution] }
+    - { from: karim, to: nadine, label: créneaux et subventions, dir: none, weight: 2, attrs: { source: Karim }, features: [undirected, weights, attribution] }
+    - { from: martine, to: bernard, label: travaillent ensemble, dir: none, weight: 3, attrs: { source: Martine }, features: [undirected, weights, attribution] }
+    - { from: martine, to: antoine, label: chorale et messe, dir: none, weight: 2, attrs: { source: Martine }, features: [undirected, weights, attribution] }
+    - { from: martine, to: josiane, label: fleurs de l'église, dir: none, weight: 2, attrs: { source: Martine }, features: [undirected, weights, attribution] }
+    - { from: bernard, to: antoine, label: ne se parlent plus, dir: none, attrs: { source: Martine }, features: [undirected, attribution] }
+    - { from: sylvie, to: josiane, label: amitié et entraide, dir: none, weight: 3, attrs: { source: Sylvie }, features: [undirected, weights, attribution] }
+    - { from: sylvie, to: martine, label: se voient au comité, dir: none, weight: 1, attrs: { source: Sylvie }, features: [undirected, weights, attribution] }
+    - { from: anciens, to: nouveaux, label: méfiance, dir: none, attrs: { source: Gérard }, features: [undirected, attribution] }
+    - { from: jeunes, to: anciens, label: se croisent à la buvette, dir: none, attrs: { source: Karim }, features: [undirected, attribution] }
+    - { from: anciens, to: syndicat, label: forment le noyau, attrs: { source: Gérard }, features: [attribution] }
+    - { from: nouveaux, to: jardins, label: font vivre, attrs: { source: Sylvie }, features: [attribution] }
+    - { from: mairie, to: club, label: subventionne, attrs: { source: Karim }, features: [attribution] }
+    - { from: mairie, to: jardins, label: prête le terrain, attrs: { source: Sylvie }, features: [attribution] }
+  forbidden: [Club de pétanque, École, Boulangerie, Association des parents d'élèves, Gendarmerie, Maison de retraite, Bibliothèque, Office de tourisme]
+
+questions:
+  - id: q1
+    type: list
+    question: Qui sont les membres du comité des fêtes ?
+    answer: [martine, karim, sylvie]
+  - id: q2
+    type: list
+    question: Quelles personnes appartiennent à la paroisse et à au moins un autre groupe ?
+    answer: [martine, josiane]
+  - id: q3
+    type: list
+    question: Avec qui Gérard a-t-il des contacts quotidiens ?
+    answer: [didier]
+  - id: q4
+    type: text
+    question: Quelle relation existe entre les anciens ouvriers et les nouveaux arrivants, et qui la rapporte ?
+    keywords: [méfiance, Gérard]
+  - id: q5
+    type: list
+    question: Quelles personnes appartiennent à la fois au club de football et à la mairie ou au syndicat ?
+    answer: [gerard, paulo, nadine]
+
+updates:
+  - id: u1
+    instruction: Karim a quitté le comité des fêtes. Il reste entraîneur au club.
+    move:
+      - { id: karim, parent: club }
+  - id: u2
+    instruction: "Ajoute Inès Duval, nouvelle arrivante, membre des jardins partagés : selon Sylvie, elles se voient chaque semaine (fréquence 2)."
+    add_nodes:
+      - { id: ines, title: Inès Duval, parent: jardins, type: personne, aliases: [Inès, Inès D.] }
+    add_edges:
+      - { from: sylvie, to: ines, label: se voient chaque semaine, dir: none, weight: 2, attrs: { source: Sylvie } }
+  - id: u3
+    instruction: Bernard Lefort n'est plus maire et quitte la commune. Retire-le du schéma.
+    remove_nodes: [bernard]

@@ -1,0 +1,184 @@
+id: 04-refactoring-impact
+title: Extraction de la facturation d'un monolithe PHP
+domain: dev
+language: fr
+features: [hierarchy, states, async]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Voici l'arborescence de notre vieille appli de facturation, le ticket du refactoring et la PR
+  en cours. Fais-moi un schéma de l'appli et de l'impact du refactoring : ce qui change, ce qui
+  est fait, en cours, bloqué.
+
+gold:
+  nodes:
+    - { id: monolith, title: Monolithe Abonnix, aliases: [Abonnix, Monolithe, abonnix (monolithe), Monolithe PHP, Application Abonnix, Abonnix monolith, Dépôt abonnix] }
+    - { id: clients, title: Module Clients, parent: monolith, type: module, aliases: [Clients, src/Clients, ClientRepository, Clients module] }
+    - id: abonnements
+      title: Module Abonnements
+      parent: monolith
+      type: module
+      aliases: [Abonnements, src/Abonnements, Echeancier, Échéancier, Echeancier.php, Subscriptions module]
+      description: l'Echeancier publie les échéances dans la file (en cours)
+      tags: [impacted, doing]
+      check: [tags]
+      features: [states]
+    - id: facturation
+      title: Module Facturation
+      parent: monolith
+      aliases: [Facturation, src/Facturation, Facturation (legacy), Ancien module Facturation, Invoicing module, Facturation legacy]
+      description: module à extraire, disparaît à la fin du chantier
+      tags: [removed]
+      check: [tags]
+      features: [states]
+    - id: facture_service
+      title: FactureService
+      parent: facturation
+      type: module
+      aliases: [FactureService.php, genererEcheances, Génération des factures (legacy)]
+      description: en cours de démontage, ne sert plus qu'au cron
+      tags: [removed, doing]
+      check: [tags]
+      features: [states]
+    - id: numerotation
+      title: NumeroteurFacture
+      parent: facturation
+      type: module
+      aliases: [NumeroteurFacture.php, Numérotation des factures, Numérotation, Numéroteur, Numérotation factures, Invoice numbering]
+      description: bloqué, sequence_factures partagée avec les avoirs de Paiements
+      tags: [blocked]
+      check: [tags]
+      features: [states]
+    - id: paiements
+      title: Module Paiements
+      parent: monolith
+      type: module
+      aliases: [Paiements, src/Paiements, PrelevementService, Prélèvements, Payments module]
+      description: gelé jusqu'à la fin de l'audit PayVerte (ABX-402)
+      tags: [frozen]
+      check: [tags]
+      features: [states]
+    - id: relances
+      title: Module Relances
+      parent: monolith
+      type: module
+      aliases: [Relances, src/Relances, RelanceService, Dunning module]
+      description: passera par GET /factures à l'étape 2
+      tags: [impacted, planned]
+      check: [tags]
+      features: [states]
+    - id: export_compta
+      title: Export comptable
+      parent: monolith
+      type: module
+      aliases: [ExportComptable, ExportComptable.php, src/Export, Export, Export compta, Accounting export]
+      description: en attente de la décision DAF (CSV SFTP ou API ComptaPlus)
+      tags: [impacted, waiting]
+      check: [tags]
+      features: [states]
+    - { id: crons, title: Tâches cron, parent: monolith, aliases: [Cron, cron/, Crons, Crontab, Cron jobs, Tâches planifiées] }
+    - id: cron_factures
+      title: generer_factures.php
+      parent: crons
+      type: job
+      aliases: [generer_factures, cron/generer_factures.php, Cron generer_factures, Cron facturation, Cron génération factures, Cron mensuel]
+      description: suppression prévue après un mois de double fonctionnement
+      tags: [removed, planned]
+      check: [tags]
+      features: [states]
+    - { id: cron_relances, title: envoyer_relances.php, parent: crons, type: job, aliases: [envoyer_relances, cron/envoyer_relances.php, Cron envoyer_relances, Cron relances] }
+
+    - { id: mysql, title: Base MySQL abonnix, type: database, aliases: [MySQL abonnix, abonnix (MySQL), Base abonnix, MySQL, Base de données abonnix, MySQL 5.7, Base de données] }
+
+    - id: service
+      title: Service facturation
+      aliases: [service-facturation, Nouveau service facturation, Service de facturation, Invoicing service, Service facturation (nouveau)]
+      tags: [new]
+      check: [tags]
+      features: [states]
+    - { id: api_factures, title: API factures, parent: service, type: api, tags: [done], check: [tags], features: [states], aliases: [API REST factures, API REST, REST API, POST /factures, API du service, API REST du service] }
+    - { id: consumer, title: Consumer facturation, parent: service, type: worker, tags: [doing], check: [tags], features: [states], aliases: [Consumer, Consommateur, Consumer facturation.demandes, Consommateur de la file, Consumer de la file] }
+    - { id: generateur_pdf, title: GenerateurPdf, parent: service, type: module, tags: [done], check: [tags], features: [states], aliases: [Générateur PDF, Generateur PDF, Génération PDF, Génération des PDF, PDF generator] }
+    - { id: base_factures, title: Base factures, parent: service, type: database, tags: [done], check: [tags], features: [states], aliases: [Base MySQL factures, factures (MySQL 8), MySQL 8 factures, Base de données factures, Base factures (MySQL 8)] }
+
+    - id: file
+      title: File facturation.demandes
+      type: queue
+      aliases: [facturation.demandes, RabbitMQ, File RabbitMQ, Queue facturation.demandes, File de messages, RabbitMQ facturation.demandes]
+      description: RabbitMQ, messages abonnement.echu
+      tags: [new, done]
+      check: [tags]
+      features: [states, async]
+
+    - { id: externes, title: Prestataires externes, aliases: [Externes, Externe, Services externes, Partenaires externes, External services] }
+    - { id: payverte, title: PayVerte, parent: externes, type: external, aliases: [PayVerte SEPA, Prestataire de paiement, PSP] }
+    - { id: comptaplus, title: ComptaPlus, parent: externes, type: external, aliases: [ComptaPlus SFTP, sftp.comptaplus.example, Logiciel comptable, SFTP ComptaPlus] }
+    - { id: daf, title: DAF, type: person, aliases: [Direction financière, Direction administrative et financière, Finance, Équipe finance] }
+
+  edges:
+    # Fonctionnement actuel
+    - { from: cron_factures, to: facture_service, label: lance le 1er du mois, tags: [removed], features: [states] }
+    - { from: cron_relances, to: relances, label: lance chaque jour }
+    - { from: facture_service, to: abonnements, label: lit les abonnements échus }
+    - { from: facture_service, to: numerotation, label: numérote }
+    - { from: facture_service, to: paiements, label: crée le prélèvement }
+    - { from: facture_service, to: mysql, label: écrit factures }
+    - { from: numerotation, to: mysql, label: sequence_factures }
+    - { from: paiements, to: mysql, label: sequence_factures (avoirs) }
+    - { from: paiements, to: payverte, label: prélèvements SEPA }
+    - { from: clients, to: mysql, label: 'clients, mandats SEPA', essential: false }
+    - { from: relances, to: mysql, label: lit les factures impayées }
+    - { from: export_compta, to: mysql, label: lit les factures }
+    - { from: export_compta, to: comptaplus, label: CSV par SFTP }
+    # Cible et travaux en cours
+    - { from: abonnements, to: file, label: publie abonnement.echu, kind: async, tags: [new, doing], features: [async, states] }
+    - { from: file, to: consumer, label: consomme, kind: async, features: [async] }
+    - { from: consumer, to: generateur_pdf, label: génère le PDF }
+    - { from: consumer, to: base_factures, label: enregistre la facture }
+    - { from: api_factures, to: base_factures, label: lit / écrit }
+    - { from: consumer, to: paiements, label: POST /interne/prelevements, tags: [planned], features: [states] }
+    - { from: relances, to: api_factures, label: GET /factures (étape 2), tags: [planned], features: [states] }
+    - { from: daf, to: export_compta, label: décide du format, tags: [waiting], features: [states] }
+  forbidden: [Kafka, Redis, PostgreSQL, Kubernetes, Laravel, Symfony, API Gateway, Elasticsearch, Stripe, MongoDB]
+
+questions:
+  - id: q1
+    type: list
+    question: Quels éléments sont bloqués ou en attente d'une décision ?
+    answer: [numerotation, export_compta]
+  - id: q2
+    type: list
+    question: Quels éléments du service facturation sont déjà terminés ?
+    answer: [api_factures, generateur_pdf, base_factures]
+  - id: q3
+    type: list
+    question: Quels modules du monolithe doivent être adaptés (impactés) sans être supprimés ?
+    answer: [abonnements, relances, export_compta]
+  - id: q4
+    type: text
+    question: Pourquoi la numérotation des factures ne peut-elle pas encore être déplacée dans le service ?
+    keywords: [avoirs, Paiements]
+  - id: q5
+    type: text
+    question: Qu'est-ce qui remplacera la tâche cron generer_factures.php ?
+    keywords: [file, demandes]
+
+updates:
+  - id: u1
+    instruction: La DAF a tranché pour l'API ComptaPlus. L'export comptable n'est plus en attente, il passe en prévu (tags impacted et planned), il lira les factures via l'API factures du service, et retire le lien d'attente depuis la DAF.
+    set_tags:
+      - { id: export_compta, tags: [impacted, planned] }
+    add_edges:
+      - { from: export_compta, to: api_factures, label: lit les factures }
+    remove_edges:
+      - { from: daf, to: export_compta }
+  - id: u2
+    instruction: Le consumer est terminé (done) et a tourné un mois sans écart, donc la tâche cron generer_factures.php est supprimée du schéma.
+    set_tags:
+      - { id: consumer, tags: [done] }
+    remove_nodes: [cron_factures]
+  - id: u3
+    instruction: On décide d'extraire aussi les relances. Déplace le module Relances dans le service facturation et marque-le nouveau et prévu (new, planned).
+    move:
+      - { id: relances, parent: service }
+    set_tags:
+      - { id: relances, tags: [new, planned] }

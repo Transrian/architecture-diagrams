@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "name": "target-model",
+      "provider": "openai",
+      "baseUrl": "http://127.0.0.1:8000/v1",
+      "model": "REPLACE-WITH-MODEL-ID",
+      "apiKeyEnv": "BENCH_API_KEY",
+      "temperature": 0.2,
+      "maxTokens": 16384,
+      "timeoutMs": 600000,
+      "concurrency": 2,
+      "jsonSchema": false
+    }
+  ],
+  "formats": ["likec4", "mermaid", "yaml", "json", "outline"],
+  "tasks": ["create", "update", "qa", "reorganize", "memory"],
+  "reps": 3,
+  "maxRepairs": 2,
+  "policy": "syntax",
+  "followupQA": true
+}

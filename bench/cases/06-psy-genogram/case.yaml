@@ -1,0 +1,134 @@
+id: 06-psy-genogram
+title: Génogramme de la famille Royer
+domain: psychology
+language: fr
+features: [hierarchy, nary, undirected, reciprocity, asymmetry, notation]
+tasks: [create, update, qa]
+brief: |
+  J'ai reçu un jeune homme qui m'a raconté l'histoire de sa famille (notes ci-dessous).
+  Peux-tu en faire un génogramme sur trois générations ? Je veux voir qui est né de quelle
+  union, les mariages et séparations, et la qualité des relations : conflits, proximités,
+  coupures.
+
+gold:
+  nodes:
+    - { id: gen1, title: Génération 1, aliases: [1re génération, Grands-parents, Première génération, G1] }
+    - { id: henri, title: Henri Royer, parent: gen1, type: personne, attrs: { naissance: '1938', décès: '2015' }, aliases: [Henri, Grand-père Henri, Henri R.] }
+    - { id: simone, title: Simone Royer, parent: gen1, type: personne, attrs: { naissance: '1941' }, aliases: [Simone, Simone Garnier, Simone Royer née Garnier, Grand-mère Simone] }
+    - { id: karim, title: Karim Ferhat, parent: gen1, type: personne, attrs: { naissance: '1937', décès: '2009' }, aliases: [Karim, Grand-père Karim] }
+    - { id: malika, title: Malika Ferhat, parent: gen1, type: personne, attrs: { naissance: '1942' }, aliases: [Malika, Grand-mère Malika] }
+    - id: u_henri_simone
+      title: Union Henri et Simone
+      parent: gen1
+      type: union
+      description: mariage en 1962, jusqu'au décès d'Henri
+      features: [nary]
+      aliases: [Mariage Henri et Simone, Henri et Simone, Henri Simone, Couple Henri Simone, Mariage 1962, Union Henri Simone, Mariage Royer]
+    - id: u_karim_malika
+      title: Union Karim et Malika
+      parent: gen1
+      type: union
+      description: mariage en 1961
+      features: [nary]
+      aliases: [Mariage Karim et Malika, Karim et Malika, Karim Malika, Couple Karim Malika, Mariage 1961, Union Karim Malika, Mariage Ferhat]
+
+    - { id: gen2, title: Génération 2, aliases: [2e génération, Parents, Deuxième génération, G2] }
+    - { id: philippe, title: Philippe Royer, parent: gen2, type: personne, attrs: { naissance: '1963' }, aliases: [Philippe, Père de Théo, Philippe R.] }
+    - { id: nadia, title: Nadia Ferhat, parent: gen2, type: personne, attrs: { naissance: '1965' }, aliases: [Nadia, Mère de Théo, Nadia Royer] }
+    - { id: sandrine, title: Sandrine Colin, parent: gen2, type: personne, aliases: [Sandrine, Belle-mère, Sandrine Royer] }
+    - { id: claire, title: Claire Royer, parent: gen2, type: personne, attrs: { naissance: '1966' }, aliases: [Claire, Tante Claire, Marraine] }
+    - id: u_philippe_nadia
+      title: Union Philippe et Nadia
+      parent: gen2
+      type: union
+      description: mariage en 1988, divorce en 2005
+      features: [nary]
+      aliases: [Mariage Philippe et Nadia, Philippe et Nadia, Philippe Nadia, Couple Philippe Nadia, Mariage 1988, Union Philippe Nadia, Divorce 2005, Premier mariage de Philippe]
+    - id: u_philippe_sandrine
+      title: Union Philippe et Sandrine
+      parent: gen2
+      type: union
+      description: mariage en 2008
+      features: [nary]
+      aliases: [Mariage Philippe et Sandrine, Philippe et Sandrine, Philippe Sandrine, Couple Philippe Sandrine, Mariage 2008, Union Philippe Sandrine, Remariage de Philippe, Second mariage de Philippe]
+
+    - { id: gen3, title: Génération 3, aliases: [3e génération, Enfants, Troisième génération, G3, Petits-enfants] }
+    - { id: lea, title: Léa Royer, parent: gen3, type: personne, attrs: { naissance: '1990' }, aliases: [Léa, Sœur de Théo] }
+    - { id: theo, title: Théo Royer, parent: gen3, type: personne, description: patient identifié, attrs: { naissance: '1994' }, aliases: [Théo, Patient identifié, Théo (patient)] }
+    - { id: jules, title: Jules Royer, parent: gen3, type: personne, attrs: { naissance: '2010' }, aliases: [Jules, Demi-frère, Demi-frère de Théo] }
+    - { id: romain, title: Romain Dufresne, parent: gen3, type: personne, aliases: [Romain, Compagnon de Léa] }
+    - id: u_lea_romain
+      title: Union Léa et Romain
+      parent: gen3
+      type: union
+      description: PACS en 2019, sans enfant
+      features: [nary]
+      aliases: [PACS Léa et Romain, Léa et Romain, Léa Romain, Couple Léa Romain, PACS 2019, Union Léa Romain, Pacs]
+
+  edges:
+    # Unions: partners -> union -> children (the n-ary structure)
+    - { from: henri, to: u_henri_simone, label: époux, features: [nary] }
+    - { from: simone, to: u_henri_simone, label: épouse, features: [nary] }
+    - { from: u_henri_simone, to: philippe, label: fils, features: [nary] }
+    - { from: u_henri_simone, to: claire, label: fille, features: [nary] }
+    - { from: karim, to: u_karim_malika, label: époux, features: [nary] }
+    - { from: malika, to: u_karim_malika, label: épouse, features: [nary] }
+    - { from: u_karim_malika, to: nadia, label: fille, features: [nary] }
+    - { from: philippe, to: u_philippe_nadia, label: époux, features: [nary] }
+    - { from: nadia, to: u_philippe_nadia, label: épouse, features: [nary] }
+    - { from: u_philippe_nadia, to: lea, label: fille, features: [nary] }
+    - { from: u_philippe_nadia, to: theo, label: fils, features: [nary] }
+    - { from: philippe, to: u_philippe_sandrine, label: époux, features: [nary] }
+    - { from: sandrine, to: u_philippe_sandrine, label: épouse, features: [nary] }
+    - { from: u_philippe_sandrine, to: jules, label: fils, features: [nary] }
+    - { from: lea, to: u_lea_romain, label: partenaire, features: [nary] }
+    - { from: romain, to: u_lea_romain, label: partenaire, features: [nary] }
+    # Relationship qualities
+    - { from: henri, to: claire, label: rupture, dir: none, kind: coupure, features: [undirected] }
+    - { from: philippe, to: nadia, label: conflit, dir: none, kind: conflit, features: [undirected] }
+    - { from: theo, to: philippe, label: conflit, dir: none, kind: conflit, features: [undirected] }
+    - { from: simone, to: nadia, label: proches, dir: none, kind: proximité, features: [undirected] }
+    - { from: claire, to: theo, label: très proches, dir: none, kind: proximité, features: [undirected] }
+    - { from: lea, to: theo, label: soutien mutuel, dir: both, kind: proximité, features: [reciprocity] }
+    - { from: henri, to: philippe, label: dénigre, kind: dénigrement, features: [asymmetry] }
+    - { from: nadia, to: theo, label: s'appuie sur (parentification), kind: parentification, features: [asymmetry] }
+    - { from: jules, to: theo, label: admire, kind: admiration, features: [asymmetry] }
+  forbidden: [Conjoint de Claire, Enfant de Claire, Frère de Nadia, Parents de Sandrine, Parents de Romain, Enfant de Léa, Compagnon de Nadia]
+
+questions:
+  - id: q1
+    type: list
+    question: Qui sont les enfants issus du premier mariage de Philippe ?
+    answer: [lea, theo]
+  - id: q2
+    type: list
+    question: Qui sont les grands-parents maternels de Théo ?
+    answer: [karim, malika]
+  - id: q3
+    type: text
+    question: Quelle relation lie Claire à son père Henri ?
+    keywords: [rupture]
+  - id: q4
+    type: list
+    question: Quelle personne a été mariée deux fois ?
+    answer: [philippe]
+  - id: q5
+    type: list
+    question: Avec quels membres de la famille Théo a-t-il une relation de conflit ?
+    answer: [philippe]
+
+updates:
+  - id: u1
+    instruction: Léa et Romain ont eu une fille, Maëlle, née en 2024. Ajoute-la dans une nouvelle génération 4.
+    add_nodes:
+      - { id: gen4, title: Génération 4, aliases: [4e génération, Quatrième génération, G4] }
+      - { id: maelle, title: Maëlle Dufresne, parent: gen4, type: personne, aliases: [Maëlle, Maëlle Royer, Fille de Léa] }
+    add_edges:
+      - { from: u_lea_romain, to: maelle, label: fille }
+  - id: u2
+    instruction: Ajoute une relation de tension, sans direction, entre Sandrine et Théo.
+    add_edges:
+      - { from: sandrine, to: theo, label: tension, dir: none }
+  - id: u3
+    instruction: Léa et Romain se sont séparés et Romain ne fait plus partie de la famille. Retire Romain et leur union.
+    remove_nodes: [romain, u_lea_romain]

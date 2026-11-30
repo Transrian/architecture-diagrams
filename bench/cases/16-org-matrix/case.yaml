@@ -1,0 +1,167 @@
+id: 16-org-matrix
+title: Organisation matricielle d'un bureau d'ingénierie
+domain: organisation
+language: fr
+features: [hierarchy, multi_membership, asymmetry]
+tasks: [create, update, qa, reorganize]
+brief: |
+  On passe en organisation matricielle en septembre et plus personne ne sait qui dépend de qui.
+  À partir de la note RH et de la description de l'organisation, fais-moi un organigramme :
+  départements, projets transverses, instances, et les rattachements de chacun (en distinguant
+  le trait plein et les pointillés).
+
+gold:
+  nodes:
+    - { id: dg, title: Direction générale, aliases: [DG, Direction] }
+    - { id: claire, title: Claire Vasseur, parent: dg, type: person, aliases: [Claire, PDG, Présidente, Présidente-directrice générale, C. Vasseur] }
+    - { id: sandrine, title: Sandrine Perrot, parent: dg, type: person, aliases: [Sandrine, Responsable RH, RH, S. Perrot] }
+
+    - { id: dt, title: Direction technique, aliases: [DT, Direction technique (Marc Delorme)] }
+    - { id: marc, title: Marc Delorme, parent: dt, type: person, aliases: [Marc, Directeur technique, M. Delorme] }
+    - { id: dep_meca, title: Mécanique, parent: dt, aliases: [Département Mécanique, Dépt Mécanique, Méca] }
+    - { id: olivier, title: Olivier Brunet, parent: dep_meca, type: person, aliases: [Olivier, O. Brunet, Chef Mécanique] }
+    - id: ines
+      title: Inès Garnier
+      parent: [dep_meca, helios]
+      type: person
+      aliases: [Inès, I. Garnier, Ines Garnier]
+      features: [multi_membership]
+    - id: thomas
+      title: Thomas Leroux
+      parent: [dep_meca, boree]
+      type: person
+      aliases: [Thomas, T. Leroux]
+      features: [multi_membership]
+    - { id: dep_elec, title: Électronique, parent: dt, aliases: [Département Électronique, Dépt Électronique, Élec] }
+    - { id: fatou, title: Fatou Diallo, parent: dep_elec, type: person, aliases: [Fatou, F. Diallo, Cheffe Électronique] }
+    - id: julien
+      title: Julien Mercier
+      parent: [dep_elec, helios]
+      type: person
+      aliases: [Julien, J. Mercier]
+      features: [multi_membership]
+    - { id: dep_log, title: Logiciel embarqué, parent: dt, aliases: [Département Logiciel embarqué, Logiciel, Dépt Logiciel, Software embarqué] }
+    - { id: antoine, title: Antoine Roussel, parent: dep_log, type: person, aliases: [Antoine, A. Roussel, Chef Logiciel] }
+    - id: lea
+      title: Léa Fontaine
+      parent: [dep_log, helios, boree]
+      type: person
+      aliases: [Léa, L. Fontaine, Lea Fontaine]
+      features: [multi_membership]
+    - id: hugo
+      title: Hugo Petit
+      parent: [dep_log, boree]
+      type: person
+      aliases: [Hugo, H. Petit]
+      features: [multi_membership]
+    - { id: dep_essais, title: Essais et qualité, parent: dt, aliases: [Département Essais et qualité, Essais & qualité, Qualité, Essais] }
+    - { id: eric, title: Éric Moulin, parent: dep_essais, type: person, aliases: [Éric, Eric Moulin, É. Moulin, Chef Essais et qualité] }
+    - id: aline
+      title: Aline Roche
+      parent: [dep_essais, helios]
+      type: person
+      aliases: [Aline, A. Roche]
+      features: [multi_membership]
+
+    - { id: pmo, title: Bureau des projets, aliases: [PMO, Bureau projets, Direction des projets] }
+    - { id: nathalie, title: Nathalie Girard, parent: pmo, type: person, aliases: [Nathalie, N. Girard, Directrice du Bureau des projets] }
+    - id: camille
+      title: Camille Lambert
+      parent: [pmo, helios]
+      type: person
+      aliases: [Camille, C. Lambert, Cheffe de projet Hélios]
+      features: [multi_membership]
+    - id: yann
+      title: Yann Le Gall
+      parent: [pmo, boree]
+      type: person
+      aliases: [Yann, Y. Le Gall, Chef de projet Borée]
+      features: [multi_membership]
+
+    - { id: projets, title: Projets transverses, aliases: [Projets, Projets transversaux], essential: false }
+    - { id: helios, title: Projet Hélios, parent: projets, aliases: [Hélios, Helios, Équipe Hélios, Freinage tramway] }
+    - { id: boree, title: Projet Borée, parent: projets, aliases: [Borée, Boree, Équipe Borée, Capteurs éoliens] }
+
+    - { id: instances, title: Instances de gouvernance, aliases: [Instances, Comités, Gouvernance], essential: false }
+    - { id: copil, title: Comité de pilotage, parent: instances, type: comité, aliases: [CoPil, COPIL, Comité de direction des projets] }
+    - { id: cotech, title: Comité technique, parent: instances, type: comité, aliases: [CoTech, COTECH, Comité tech] }
+
+  edges:
+    # trait plein : rattachement hiérarchique
+    - { from: sandrine, to: claire, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: marc, to: claire, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: nathalie, to: claire, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: olivier, to: marc, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: fatou, to: marc, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: antoine, to: marc, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: eric, to: marc, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: ines, to: olivier, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: thomas, to: olivier, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: julien, to: fatou, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: lea, to: antoine, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: hugo, to: antoine, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: aline, to: eric, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: camille, to: nathalie, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    - { from: yann, to: nathalie, label: rend compte à, kind: hiérarchique, features: [asymmetry] }
+    # pointillés : rattachement fonctionnel
+    - { from: ines, to: camille, label: pointillés (Hélios), kind: fonctionnel, features: [asymmetry] }
+    - { from: julien, to: camille, label: pointillés (Hélios), kind: fonctionnel, features: [asymmetry] }
+    - { from: lea, to: camille, label: pointillés (Hélios), kind: fonctionnel, features: [asymmetry] }
+    - { from: aline, to: camille, label: pointillés (Hélios), kind: fonctionnel, features: [asymmetry] }
+    - { from: lea, to: yann, label: pointillés (Borée), kind: fonctionnel, features: [asymmetry] }
+    - { from: thomas, to: yann, label: pointillés (Borée), kind: fonctionnel, features: [asymmetry] }
+    - { from: hugo, to: yann, label: pointillés (Borée), kind: fonctionnel, features: [asymmetry] }
+    - { from: eric, to: claire, label: pointillés (audits), kind: fonctionnel, features: [asymmetry] }
+    # instances
+    - { from: claire, to: copil, label: préside }
+    - { from: marc, to: copil, label: siège }
+    - { from: nathalie, to: copil, label: siège }
+    - { from: marc, to: cotech, label: préside }
+    - { from: olivier, to: cotech, label: siège }
+    - { from: fatou, to: cotech, label: siège }
+    - { from: antoine, to: cotech, label: siège }
+    - { from: eric, to: cotech, label: siège }
+  forbidden: [Direction commerciale, Service juridique, CSE, Direction financière, Comité d'audit, Projet Nérée]
+
+questions:
+  - id: q1
+    type: list
+    question: À qui Léa Fontaine rend-elle compte, hiérarchiquement ou fonctionnellement ?
+    answer: [antoine, camille, yann]
+  - id: q2
+    type: list
+    question: Quelles personnes font partie de l'équipe du projet Hélios, cheffe de projet comprise ?
+    answer: [camille, ines, julien, lea, aline]
+  - id: q3
+    type: list
+    question: Qui siège au comité technique, président compris ?
+    answer: [marc, olivier, fatou, antoine, eric]
+  - id: q4
+    type: text
+    question: Quelle instance tranche un conflit de priorités entre un chef de département et un chef de projet ?
+    keywords: [pilotage]
+  - id: q5
+    type: list
+    question: Quels collaborateurs ont un rattachement fonctionnel (en pointillés) vers Yann Le Gall ?
+    answer: [lea, thomas, hugo]
+
+updates:
+  - id: u1
+    instruction: >-
+      Margaux Henry arrive comme ingénieure électronique. Elle dépend hiérarchiquement de Fatou
+      Diallo et est affectée au projet Borée, avec un rattachement en pointillés vers Yann Le Gall.
+    add_nodes:
+      - { id: margaux, title: Margaux Henry, parent: [dep_elec, boree], type: person, aliases: [Margaux, M. Henry] }
+    add_edges:
+      - { from: margaux, to: fatou, label: rend compte à, kind: hiérarchique }
+      - { from: margaux, to: yann, label: pointillés (Borée), kind: fonctionnel }
+  - id: u2
+    instruction: Le département Essais et qualité est renommé « Qualité et certification ».
+    rename:
+      - { id: dep_essais, title: Qualité et certification }
+  - id: u3
+    instruction: >-
+      Les audits de certification passent sous la responsabilité du directeur technique : supprime
+      le rattachement en pointillés d'Éric Moulin vers la présidente.
+    remove_edges:
+      - { from: eric, to: claire }

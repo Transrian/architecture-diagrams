@@ -1,0 +1,209 @@
+id: 12-bio-signaling
+title: Insulin signalling pathway
+domain: biology
+language: en
+features: [hierarchy, polarity, cycles]
+tasks: [create, update, qa, memory, reorganize]
+brief: |
+  Make me a diagram of the insulin signalling pathway in a muscle or fat cell, as taught in a
+  physiology course: the molecules from insulin binding down to glucose uptake (GLUT4) and glycogen
+  synthesis, arranged by cell compartment, with activations (+) and inhibitions (-), and the
+  mechanisms that switch the signal off, including the feedback loop.
+
+gold:
+  nodes:
+    - id: extracellular
+      title: Extracellular space
+      aliases: [Extracellular, Outside the cell, Blood, Extracellular fluid]
+    - id: insulin
+      title: Insulin
+      parent: extracellular
+      type: hormone
+      aliases: [Insulin hormone]
+
+    - id: membrane
+      title: Plasma membrane
+      aliases: [Membrane, Cell membrane, Plasma membrane (inner face)]
+    - id: ir
+      title: Insulin receptor
+      parent: membrane
+      type: receptor
+      aliases: [IR, INSR, Insulin receptor (IR), Receptor tyrosine kinase]
+    - id: pip2
+      title: PIP2
+      parent: membrane
+      type: lipid
+      aliases: ['PI(4,5)P2', Phosphatidylinositol 4,5-bisphosphate]
+    - id: pip3
+      title: PIP3
+      parent: membrane
+      type: lipid
+      aliases: ['PI(3,4,5)P3', Phosphatidylinositol 3,4,5-trisphosphate]
+    - id: uptake
+      title: Glucose uptake
+      parent: membrane
+      type: process
+      aliases: [Glucose entry, Glucose transport, Glucose import, Glucose influx]
+
+    - id: cytoplasm
+      title: Cytoplasm
+      aliases: [Cytosol, Intracellular, Inside the cell]
+    - id: relay
+      title: Signal relay
+      parent: cytoplasm
+      aliases: [PI3K-Akt cascade, Signal transduction, Kinase cascade, Signalling cascade, Core pathway]
+    - id: irs
+      title: IRS-1
+      parent: relay
+      type: protein
+      aliases: [IRS, IRS1, Insulin receptor substrate 1, Insulin receptor substrate]
+    - id: pi3k
+      title: PI3K
+      parent: relay
+      type: kinase
+      aliases: [PI 3-kinase, Phosphatidylinositol 3-kinase, PI3-kinase]
+    - id: pdk1
+      title: PDK1
+      parent: relay
+      type: kinase
+      aliases: [Phosphoinositide-dependent kinase 1, PDPK1]
+    - id: akt
+      title: Akt
+      parent: relay
+      type: kinase
+      aliases: [PKB, Protein kinase B, Akt/PKB, AKT]
+    - id: mtorc2
+      title: mTORC2
+      parent: relay
+      type: kinase
+      aliases: [mTOR complex 2]
+
+    - id: effects
+      title: Metabolic effects
+      parent: cytoplasm
+      aliases: [Akt targets, Akt effectors, Glucose metabolism, Metabolic outputs, Effectors]
+    - id: as160
+      title: AS160
+      parent: effects
+      type: protein
+      aliases: [TBC1D4, Akt substrate of 160 kDa]
+    - id: gsk3
+      title: GSK3
+      parent: effects
+      type: kinase
+      aliases: [GSK-3, Glycogen synthase kinase 3, GSK3β]
+    - id: gs
+      title: Glycogen synthase
+      parent: effects
+      type: enzyme
+      aliases: [GS, GYS1]
+    - id: glycogen
+      title: Glycogen
+      parent: effects
+      type: product
+      aliases: [Glycogen synthesis, Glycogen storage, Glycogen stores]
+
+    - id: shutoff
+      title: Signal shut-off
+      parent: cytoplasm
+      aliases: [Negative regulation, Negative regulators, Switching off, Brakes, Feedback, Negative feedback, Termination]
+    - id: pten
+      title: PTEN
+      parent: shutoff
+      type: phosphatase
+      aliases: [PTEN phosphatase, Lipid phosphatase PTEN]
+    - id: ptp1b
+      title: PTP1B
+      parent: shutoff
+      type: phosphatase
+      aliases: [Protein tyrosine phosphatase 1B, PTPN1]
+    - id: mtorc1
+      title: mTORC1
+      parent: shutoff
+      type: kinase
+      aliases: [mTOR complex 1]
+    - id: s6k1
+      title: S6K1
+      parent: shutoff
+      type: kinase
+      aliases: [S6 kinase 1, p70S6K, S6K]
+
+    - id: vesicles
+      title: GLUT4 storage vesicles
+      aliases: [Vesicles, GLUT4 vesicles, Storage vesicles, Intracellular vesicles]
+    - id: glut4
+      title: GLUT4
+      parent: vesicles
+      type: transporter
+      aliases: [Glucose transporter 4, GLUT4 transporter, SLC2A4]
+
+  edges:
+    - { from: insulin, to: ir, label: binds and activates, polarity: '+', features: [polarity] }
+    - { from: ir, to: irs, label: tyrosine-phosphorylates, polarity: '+', features: [polarity] }
+    - { from: irs, to: pi3k, label: recruits and activates, polarity: '+', features: [polarity] }
+    - { from: pip2, to: pip3, label: converted to }
+    - { from: pi3k, to: pip3, label: generates from PIP2, polarity: '+', features: [polarity] }
+    - { from: pip3, to: pdk1, label: recruits, polarity: '+', features: [polarity] }
+    - { from: pip3, to: akt, label: recruits, polarity: '+', features: [polarity] }
+    - { from: pdk1, to: akt, label: phosphorylates Thr308, polarity: '+', features: [polarity] }
+    - { from: mtorc2, to: akt, label: phosphorylates Ser473, polarity: '+', features: [polarity] }
+    - { from: akt, to: as160, label: inhibits, polarity: '-', features: [polarity] }
+    - { from: as160, to: glut4, label: blocks translocation, polarity: '-', features: [polarity] }
+    - { from: glut4, to: uptake, label: transports glucose, polarity: '+', features: [polarity] }
+    - { from: akt, to: gsk3, label: inhibits, polarity: '-', features: [polarity] }
+    - { from: gsk3, to: gs, label: inhibits, polarity: '-', features: [polarity] }
+    - { from: gs, to: glycogen, label: synthesizes, polarity: '+', features: [polarity] }
+    - { from: uptake, to: glycogen, label: supplies substrate, polarity: '+', features: [polarity] }
+    - { from: pten, to: pip3, label: dephosphorylates, polarity: '-', features: [polarity] }
+    - { from: ptp1b, to: ir, label: dephosphorylates, polarity: '-', features: [polarity] }
+    - { from: ptp1b, to: irs, label: dephosphorylates, polarity: '-', features: [polarity] }
+    - { from: akt, to: mtorc1, label: activates, polarity: '+', features: [polarity] }
+    - { from: mtorc1, to: s6k1, label: activates, polarity: '+', features: [polarity] }
+    - { from: s6k1, to: irs, label: serine phosphorylation, polarity: '-', features: [polarity] }
+  cycles:
+    - { nodes: [irs, pi3k, pip3, akt, mtorc1, s6k1], type: balancing }
+  forbidden: [Grb2, SOS, Ras, ERK, MAPK, FOXO, Glucagon, Adrenaline, cAMP, Protein kinase A, PKA, IRS-2, Rab10, Pancreas, Protein phosphatase 1]
+
+questions:
+  - id: q1
+    type: list
+    question: Which proteins does Akt inhibit directly?
+    answer: [as160, gsk3]
+  - id: q2
+    type: list
+    question: Which phosphatases dampen the insulin signal?
+    answer: [pten, ptp1b]
+  - id: q3
+    type: text
+    question: How does Akt activation lead to more glycogen synthesis?
+    keywords: [GSK3, glycogen synthase]
+  - id: q4
+    type: text
+    question: Describe the negative feedback loop that limits the signal.
+    keywords: [S6K1, IRS]
+  - id: q5
+    type: list
+    question: Which kinases phosphorylate Akt?
+    answer: [pdk1, mtorc2]
+
+updates:
+  - id: u1
+    instruction: >-
+      Add the Rab GTPases (cytoplasm, with the metabolic effects): AS160 inhibits them, and active Rabs
+      drive the translocation of GLUT4. AS160 no longer acts on GLUT4 directly.
+    add_nodes:
+      - { id: rab, title: Rab GTPases, parent: effects, type: protein, aliases: [Rab, Rabs, Rab proteins, Rab10] }
+    remove_edges:
+      - { from: as160, to: glut4 }
+    add_edges:
+      - { from: as160, to: rab, label: inhibits, polarity: '-' }
+      - { from: rab, to: glut4, label: drives translocation, polarity: '+' }
+  - id: u2
+    instruction: Remove PTP1B from the diagram.
+    remove_nodes: [ptp1b]
+  - id: u3
+    instruction: Add the experimental inhibitor wortmannin, a compound applied from outside the cell, which blocks PI3K.
+    add_nodes:
+      - { id: wortmannin, title: Wortmannin, parent: extracellular, type: drug, aliases: [PI3K inhibitor] }
+    add_edges:
+      - { from: wortmannin, to: pi3k, label: blocks, polarity: '-' }

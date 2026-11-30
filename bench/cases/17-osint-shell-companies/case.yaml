@@ -1,0 +1,120 @@
+id: 17-osint-shell-companies
+title: Shell companies behind a port contract
+domain: investigation
+language: en
+features: [hierarchy, weights, time, attribution, uncertainty]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Here is our dossier on the Belmar Port Authority contract money (notes, registry extracts, the
+  bank leak and the emails). Map it for me: the companies by jurisdiction, the people behind them,
+  the money transfers with amounts and dates, and who controls what. I need to see which links
+  are documented and which rest on a single source, and where the sources contradict each other.
+
+gold:
+  nodes:
+    - { id: valdoria, title: Valdoria, aliases: [Republic of Valdoria, Onshore, Valdoria (onshore)] }
+    - { id: bpa, title: Belmar Port Authority, parent: valdoria, type: public body, aliases: [Port Authority, BPA, Belmar Port] }
+    - { id: arvane, title: Arvane Construction, parent: valdoria, type: company, aliases: [Arvane Construction Ltd, Arvane, Arvane Ltd] }
+    - { id: lindqvist, title: Lindqvist Advisory, parent: valdoria, type: company, aliases: [Lindqvist Advisory SARL, Lindqvist SARL] }
+
+    - { id: carrow, title: Isle of Carrow, aliases: [Carrow, Offshore, Carrow (offshore)] }
+    - { id: corvel, title: Corvel Trading, parent: carrow, type: company, aliases: [Corvel Trading Ltd, Corvel] }
+    - { id: halden, title: Halden Ventures, parent: carrow, type: company, aliases: [Halden Ventures Ltd, Halden] }
+    - { id: sablerock, title: Sable Rock Nominees, parent: carrow, type: company, aliases: [Sable Rock Nominees Ltd, Sable Rock, Sable Rock CS] }
+
+    - { id: tessaly, title: Tessaly Free Zone, aliases: [Tessaly, Tessaly FZ, Free Zone] }
+    - { id: mirelle, title: Mirelle Holdings, parent: tessaly, type: company, aliases: [Mirelle Holdings FZE, Mirelle] }
+    - { id: osprey, title: Osprey Real Estate, parent: tessaly, type: company, aliases: [Osprey Real Estate FZE, Osprey] }
+
+    - { id: assets, title: Assets, aliases: [Property, Assets and property, Properties] }
+    - { id: villa, title: Villa at Cap Verrine, parent: assets, type: asset, aliases: [Villa, Villa Les Pins, Cap Verrine villa, Cap Verrine] }
+    - { id: yacht, title: Yacht Morning Tern, parent: assets, type: asset, aliases: [Morning Tern, Yacht] }
+
+    - { id: people, title: People, aliases: [Individuals, Persons], essential: false }
+    - { id: principals, title: Principals, parent: people, aliases: [Beneficial owners, Owners, Key people, Suspected beneficiaries] }
+    - { id: dorian, title: Dorian Kessel, parent: principals, type: person, aliases: [D. Kessel, Kessel, Mr Kessel] }
+    - { id: elena, title: Elena Kessel, parent: principals, type: person, aliases: [Mrs Kessel, E. Kessel] }
+    - { id: tomas, title: Tomas Arvane, parent: principals, type: person, aliases: [T. Arvane, Mr Arvane] }
+    - { id: intermediaries, title: Intermediaries, parent: people, aliases: [Nominees, Nominee directors, Nominees and intermediaries, Enablers] }
+    - { id: pell, title: Graham Pell, parent: intermediaries, type: person, aliases: [G. Pell, Pell] }
+    - { id: varga, title: Anneli Varga, parent: intermediaries, type: person, aliases: [A. Varga, Varga] }
+    - { id: henri, title: Henri Lindqvist, parent: intermediaries, type: person, aliases: [H. Lindqvist, Mr Lindqvist] }
+
+  edges:
+    # money trail
+    - { from: bpa, to: arvane, label: contract payments, kind: transfer, weight: 4200000, attrs: { when: '2021' }, features: [weights, time] }
+    - { from: arvane, to: lindqvist, label: consulting fees, kind: transfer, weight: 640000, attrs: { when: '2021-05-12' }, features: [weights, time] }
+    - { from: lindqvist, to: corvel, label: market study, kind: transfer, weight: 610000, attrs: { when: '2021-06-02' }, features: [weights, time] }
+    - { from: corvel, to: halden, label: loan, kind: transfer, weight: 300000, attrs: { when: '2021-09-20' }, features: [weights, time] }
+    - { from: corvel, to: mirelle, label: services, kind: transfer, weight: 290000, attrs: { when: '2021-10-04' }, features: [weights, time] }
+    - { from: mirelle, to: osprey, label: capital injection, kind: transfer, weight: 280000, attrs: { when: '2022-01-17' }, features: [weights, time] }
+    - id: e_dividend
+      from: halden
+      to: elena
+      label: dividend
+      kind: transfer
+      weight: 120000
+      attrs: { when: '2022-04', source: leaked email (Varga), confidence: low }
+      features: [weights, time, attribution, uncertainty]
+    - { from: osprey, to: villa, label: bought, weight: 1150000, attrs: { when: '2022-02-25' }, features: [weights, time] }
+    # roles and control
+    - { from: dorian, to: bpa, label: procurement director, attrs: { when: 2017-2022 }, features: [time] }
+    - { from: dorian, to: arvane, label: approved contract award, attrs: { when: '2021-02-08', source: tender committee minutes }, features: [time, attribution] }
+    - { from: tomas, to: arvane, label: CEO and majority owner, attrs: { source: Valdoria register }, features: [attribution] }
+    - { from: henri, to: lindqvist, label: sole director and owner, attrs: { source: Valdoria register }, features: [attribution] }
+    - { from: henri, to: arvane, label: external accountant, attrs: { source: Arvane annual report 2020 }, features: [attribution] }
+    - { from: pell, to: corvel, label: 'director, declared owner', attrs: { source: Carrow registry }, features: [attribution] }
+    - { from: sablerock, to: corvel, label: nominee shareholder, attrs: { source: Carrow registry }, features: [attribution] }
+    - { from: sablerock, to: halden, label: nominee shareholder, attrs: { source: Carrow registry }, features: [attribution] }
+    - { from: varga, to: halden, label: nominee director, attrs: { source: Carrow registry }, features: [attribution] }
+    - { from: varga, to: mirelle, label: nominee director, attrs: { source: Tessaly filing }, features: [attribution] }
+    - { from: halden, to: mirelle, label: 100% shareholder, attrs: { source: Tessaly filing }, features: [attribution] }
+    - { from: elena, to: osprey, label: authorised signatory, attrs: { source: Tessaly filing, confidence: high }, features: [attribution, uncertainty] }
+    - { from: dorian, to: corvel, label: beneficial owner (alleged), attrs: { source: leaked email (Pell), confidence: medium }, features: [attribution, uncertainty] }
+    - { from: tomas, to: mirelle, label: co-owner (alleged), attrs: { source: Source B, confidence: low }, features: [attribution, uncertainty] }
+    - { from: halden, to: yacht, label: owns (alleged), attrs: { source: Source B, confidence: low }, features: [attribution, uncertainty] }
+  forbidden: [Kessel Family Trust, Panama, Cayman Islands, Swiss bank account, Crypto wallet, Foundation, Shell bank]
+
+questions:
+  - id: q1
+    type: list
+    question: Through which entities did the money pass between the Port Authority's contract payments and Osprey Real Estate?
+    answer: [arvane, lindqvist, corvel, mirelle]
+  - id: q2
+    type: list
+    question: Who is named as the beneficial owner of Corvel Trading, depending on the source?
+    answer: [dorian, pell]
+  - id: q3
+    type: text
+    question: How much did Lindqvist Advisory wire to Corvel Trading, and in which year?
+    keywords: ['610', '2021']
+  - id: q4
+    type: list
+    question: Which companies have Anneli Varga as their nominee director?
+    answer: [halden, mirelle]
+  - id: q5
+    type: text
+    question: Why is the claim that Tomas Arvane co-owns Mirelle Holdings weak?
+    keywords: [source, Halden]
+
+updates:
+  - id: u1
+    instruction: >-
+      A bank compliance file now confirms the April 2022 dividend from Halden Ventures to Elena
+      Kessel. Raise that link's confidence to high and give the compliance file as its source.
+    remove_edges:
+      - { from: halden, to: elena }
+    add_edges:
+      - { from: halden, to: elena, label: dividend, weight: 120000, attrs: { when: '2022-04', source: bank compliance file, confidence: high } }
+  - id: u2
+    instruction: Corvel Trading was struck off the Carrow register in 2023. Tag it as dissolved.
+    set_tags:
+      - { id: corvel, tags: [dissolved] }
+  - id: u3
+    instruction: >-
+      New leak: on 14 March 2022 Halden Ventures wired €95,000 to Brisk Maritime Ltd, another
+      Isle of Carrow company. Add it.
+    add_nodes:
+      - { id: brisk, title: Brisk Maritime, parent: carrow, type: company, aliases: [Brisk Maritime Ltd, Brisk] }
+    add_edges:
+      - { from: halden, to: brisk, label: transfer, weight: 95000, attrs: { when: '2022-03-14' } }

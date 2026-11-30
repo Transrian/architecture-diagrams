@@ -1,0 +1,139 @@
+id: 02-app-monolith
+title: Architecture of a small FastAPI booking app
+domain: dev
+language: en
+features: [hierarchy, async, flows, deployment]
+tasks: [create, update, qa, reorganize]
+brief: |
+  I just joined the team working on this app. Can you draw me the architecture: the modules,
+  how a request flows through them, and what talks to the database and to external services?
+
+gold:
+  nodes:
+    - { id: member, title: Member, type: person, aliases: [Members, User, Users, Browser, Community centre member, Customer] }
+
+    - { id: frontend, title: Frontend SPA, aliases: [Frontend, SPA, frontend/, Single-page app, React SPA, Web UI, frontend/dist] }
+    - { id: booking_page, title: Booking page, parent: frontend, type: component, aliases: [BookingPage, BookingPage.tsx, pages/BookingPage.tsx, Booking form, Room picker] }
+    - { id: api_client, title: API client, parent: frontend, type: component, aliases: [api.ts, src/api.ts, Frontend API client, fetch client] }
+
+    - { id: backend, title: Backend, aliases: [app, app/, app package, FastAPI backend, Backend app, Python backend, Fernbrook Rooms backend] }
+    - { id: main, title: FastAPI app, parent: backend, type: module, aliases: [main.py, app/main.py, app.main, FastAPI application, Entry point, App entry point] }
+    - { id: config, title: Settings, parent: backend, type: module, essential: false, aliases: [config.py, app/config.py, Config, Configuration] }
+    - { id: routes, title: Routes, parent: backend, aliases: [app/routes, routes/, HTTP routes, Routers, API routes, Route layer] }
+    - { id: rooms_route, title: Rooms routes, parent: routes, type: module, aliases: [rooms.py, routes/rooms.py, Rooms router, Rooms route, /api/rooms, Rooms API] }
+    - { id: bookings_route, title: Bookings routes, parent: routes, type: module, aliases: [bookings.py, routes/bookings.py, Bookings router, Bookings route, /api/bookings, Bookings API] }
+    - { id: services, title: Services, parent: backend, aliases: [app/services, services/, Business logic, Service layer, Domain services] }
+    - { id: booking_service, title: BookingService, parent: services, type: module, aliases: [booking_service.py, services/booking_service.py, Booking service, Booking logic] }
+    - { id: payments_client, title: PayFlow client, parent: services, type: module, aliases: [payments.py, services/payments.py, PayFlowClient, Payments client, Payment client] }
+    - { id: data_access, title: Data access, parent: backend, aliases: [Persistence, Data layer, Data access layer, Database layer, Persistence layer] }
+    - { id: repositories, title: Repositories, parent: data_access, type: module, aliases: [repositories.py, app/repositories.py, RoomRepository, BookingRepository, Repository layer] }
+    - { id: models, title: Models, parent: data_access, type: module, aliases: [models.py, app/models.py, SQLAlchemy models, ORM models, Data models, Room and Booking models] }
+    - { id: jobs, title: Jobs, parent: backend, aliases: [app/jobs, jobs/, Background jobs, Jobs module] }
+    - { id: email_job, title: send_confirmation job, parent: jobs, type: module, aliases: [emails.py, jobs/emails.py, app/jobs/emails.py, send_confirmation, Confirmation email job, Email job, Confirmation e-mail job] }
+
+    - { id: runtime, title: Processes, aliases: [Runtime, Runtime processes, Procfile, Deployment, Process types] }
+    - id: web_process
+      title: Web process
+      parent: runtime
+      type: process
+      aliases: [web, Web (uvicorn), uvicorn, Uvicorn web server, Web server, API server]
+      description: uvicorn app.main:app on port 8000, serves the API and the SPA
+      features: [deployment]
+    - id: worker_process
+      title: Worker process
+      parent: runtime
+      type: process
+      aliases: [worker, RQ worker, Worker (RQ), Background worker, rq worker emails]
+      description: RQ worker listening on the emails queue
+      features: [deployment]
+
+    - { id: stores, title: Data stores, aliases: [Infrastructure, Storage, Backing services, Datastores, Databases] }
+    - { id: postgres, title: PostgreSQL, parent: stores, type: database, aliases: [Postgres, Database, PostgreSQL database, DATABASE_URL, fernbrook DB], features: [deployment] }
+    - { id: redis, title: Redis queue, parent: stores, type: queue, aliases: [Redis, emails queue, RQ queue, Redis (RQ queue), Job queue, Queue emails], features: [deployment] }
+
+    - { id: external, title: External services, aliases: [External APIs, Third parties, Third-party APIs, Third-party services, External] }
+    - { id: payflow, title: PayFlow, parent: external, type: external, aliases: [PayFlow API, api.payflow.example, Payment provider, Payments API] }
+    - { id: mailpost, title: Mailpost, parent: external, type: external, aliases: [Mailpost API, api.mailpost.example, Email provider, E-mail provider] }
+
+  edges:
+    - { from: member, to: booking_page, label: books a room }
+    - { from: booking_page, to: api_client, label: calls }
+    - { from: api_client, to: rooms_route, label: GET /api/rooms }
+    - { from: api_client, to: bookings_route, label: POST /api/bookings }
+    - { from: web_process, to: main, label: runs (uvicorn), features: [deployment] }
+    - { from: web_process, to: frontend, label: serves frontend/dist, essential: false }
+    - { from: main, to: rooms_route, label: includes router, essential: false }
+    - { from: main, to: bookings_route, label: includes router, essential: false }
+    - { from: rooms_route, to: repositories, label: 'list rooms, free slots' }
+    - { from: bookings_route, to: booking_service, label: create / cancel booking }
+    - { from: booking_service, to: repositories, label: 'check slot, save booking' }
+    - { from: booking_service, to: payments_client, label: 'charge deposit, refund' }
+    - { from: payments_client, to: payflow, label: HTTPS /charges }
+    - { from: booking_service, to: redis, label: enqueue send_confirmation, kind: async, features: [async] }
+    - { from: redis, to: worker_process, label: consumes emails queue, kind: async, features: [async] }
+    - { from: worker_process, to: email_job, label: executes, features: [deployment] }
+    - { from: email_job, to: repositories, label: load booking }
+    - { from: email_job, to: mailpost, label: HTTPS /messages }
+    - { from: repositories, to: models, label: maps, essential: false }
+    - { from: repositories, to: postgres, label: SQL (SQLAlchemy) }
+  flows:
+    - title: Booking a room
+      steps:
+        - { from: member, to: booking_page, label: fills the booking form }
+        - { from: booking_page, to: api_client, label: createBooking() }
+        - { from: api_client, to: bookings_route, label: POST /api/bookings }
+        - { from: bookings_route, to: booking_service, label: create_booking }
+        - { from: booking_service, to: payments_client, label: charge deposit }
+        - { from: payments_client, to: payflow, label: POST /charges }
+        - { from: booking_service, to: repositories, label: save booking }
+        - { from: repositories, to: postgres, label: INSERT booking }
+        - { from: booking_service, to: redis, label: enqueue confirmation }
+  forbidden: [Celery, RabbitMQ, Kafka, Kubernetes, MongoDB, MySQL, Nginx, GraphQL, Stripe, SendGrid, Django, Memcached, Elasticsearch]
+
+questions:
+  - id: q1
+    type: list
+    question: Which code modules call an external service directly?
+    answer: [payments_client, email_job]
+  - id: q2
+    type: list
+    question: After a booking is saved, which elements does the confirmation e-mail go through until it leaves the system?
+    answer: [redis, worker_process, email_job, mailpost]
+  - id: q3
+    type: text
+    question: Why does a slow e-mail provider not slow down the booking request?
+    keywords: [queue, worker]
+  - id: q4
+    type: list
+    question: Which elements does BookingService depend on directly?
+    answer: [repositories, payments_client, redis]
+  - id: q5
+    type: list
+    question: Which code module is the only one that talks to PostgreSQL?
+    answer: [repositories]
+
+updates:
+  - id: u1
+    instruction: We are switching e-mail provider. Mailpost is replaced by Postbird (api.postbird.example); the confirmation job now calls Postbird.
+    remove_nodes: [mailpost]
+    add_nodes:
+      - { id: postbird, title: Postbird, type: external, parent: external, aliases: [Postbird API, api.postbird.example] }
+    add_edges:
+      - { from: email_job, to: postbird, label: HTTPS /messages }
+  - id: u2
+    instruction: Add a staff admin area. A new route module admin.py (Admin routes, under Routes) is used by the centre staff and lists bookings through the repositories.
+    add_nodes:
+      - { id: staff, title: Staff, type: person, aliases: [Centre staff, Admin users] }
+      - { id: admin_route, title: Admin routes, type: module, parent: routes, aliases: [admin.py, routes/admin.py, Admin router] }
+    add_edges:
+      - { from: staff, to: admin_route, label: manages bookings }
+      - { from: admin_route, to: repositories, label: list bookings }
+  - id: u3
+    instruction: Move the deposit out of the request. A new charge_deposit job (in Jobs, run by the worker) now calls the PayFlow client; BookingService no longer calls the PayFlow client and only enqueues jobs.
+    add_nodes:
+      - { id: charge_job, title: charge_deposit job, type: module, parent: jobs, aliases: [charge_deposit, Charge deposit job, Deposit job] }
+    remove_edges:
+      - { from: booking_service, to: payments_client }
+    add_edges:
+      - { from: worker_process, to: charge_job, label: executes }
+      - { from: charge_job, to: payments_client, label: charge deposit }

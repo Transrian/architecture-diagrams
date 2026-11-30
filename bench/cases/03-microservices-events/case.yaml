@@ -1,0 +1,149 @@
+id: 03-microservices-events
+title: Event-driven shop on Kubernetes
+domain: dev
+language: en
+features: [hierarchy, async, flows, deployment, exposure]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Here is the deployment config and some code of our shop platform. Explain to me with a diagram
+  how these services communicate: the synchronous calls, the events and which topics they go
+  through, and what is exposed through the ingress.
+
+gold:
+  nodes:
+    - { id: customers, title: Customers, type: person, aliases: [Customer, Users, User, Internet, Browser, Shoppers, Mobile app users] }
+
+    - { id: external, title: External services, aliases: [External, External APIs, Third parties, Third-party services, SaaS] }
+    - { id: idp, title: Quillmart ID, parent: external, type: external, aliases: [id.example, Identity provider, IdP, OIDC provider, Quillmart ID (id.example), OpenID Connect provider] }
+    - { id: paygrid, title: PayGrid, parent: external, type: external, aliases: [PayGrid API, api.paygrid.example, Payment provider, PSP] }
+    - { id: mailrelay, title: SMTP relay, parent: external, type: external, aliases: [smtp.mailrelay.example, Mail relay, SMTP, E-mail relay, Email relay, mailrelay] }
+
+    - { id: cluster, title: Kubernetes cluster, aliases: [Cluster, K8s cluster, Kubernetes, Production cluster, k8s] }
+    - id: ns_shop
+      title: Namespace shop
+      parent: cluster
+      aliases: [shop, shop namespace, ns shop, Shop (namespace), "Namespace: shop"]
+      features: [deployment]
+    - id: ingress
+      title: Ingress shop
+      parent: ns_shop
+      type: ingress
+      aliases: [Ingress, shop Ingress, Traefik ingress, Ingress controller, shop.quillmart.example, Traefik]
+      description: only Internet entry point, TLS for shop.quillmart.example
+      features: [deployment]
+    - { id: storefront, title: storefront, parent: ns_shop, type: service, aliases: [Storefront, Storefront service, Web frontend, Web shop, BFF] }
+    - { id: catalog, title: catalog-service, parent: ns_shop, type: service, aliases: [Catalog service, Catalog, catalog] }
+    - { id: orders, title: order-service, parent: ns_shop, type: service, aliases: [Order service, Orders service, Orders, orders] }
+    - { id: payment, title: payment-service, parent: ns_shop, type: service, aliases: [Payment service, Payments, payments, Payments service] }
+    - id: ns_fulfilment
+      title: Namespace fulfilment
+      parent: cluster
+      aliases: [fulfilment, fulfillment, fulfilment namespace, Namespace fulfillment, Logistics, "Namespace: fulfilment"]
+      features: [deployment]
+    - { id: inventory, title: inventory-service, parent: ns_fulfilment, type: service, aliases: [Inventory service, Inventory, inventory, Stock service] }
+    - { id: notification, title: notification-service, parent: ns_fulfilment, type: service, aliases: [Notification service, Notifications, notifications, Notifications service] }
+    - id: ns_platform
+      title: Namespace platform
+      parent: cluster
+      aliases: [platform, platform namespace, Platform services, Platform, "Namespace: platform"]
+      features: [deployment]
+    - { id: kafka, title: Kafka, parent: ns_platform, aliases: [Kafka cluster, Kafka broker, Apache Kafka, kafka.platform.svc, Kafka topics, Topics] }
+    - { id: order_placed, title: order.placed, parent: kafka, type: topic, aliases: [order placed, OrderPlaced, order.placed topic, Topic order.placed] }
+    - { id: payment_completed, title: payment.completed, parent: kafka, type: topic, aliases: [payment completed, PaymentCompleted, payment.completed topic, Topic payment.completed] }
+    - { id: stock_reserved, title: stock.reserved, parent: kafka, type: topic, aliases: [stock reserved, StockReserved, stock.reserved topic, Topic stock.reserved] }
+    - { id: order_confirmed, title: order.confirmed, parent: kafka, type: topic, aliases: [order confirmed, OrderConfirmed, order.confirmed topic, Topic order.confirmed] }
+    - { id: postgres, title: PostgreSQL, parent: ns_platform, type: database, aliases: [Postgres, PostgreSQL server, Shared PostgreSQL, Database, postgres] }
+
+  edges:
+    # Exposure: the ingress is the only entry point from the Internet
+    - { from: customers, to: ingress, label: HTTPS shop.quillmart.example, features: [exposure] }
+    - { from: ingress, to: storefront, label: /, features: [exposure] }
+    - { from: ingress, to: catalog, label: /api/catalog, features: [exposure] }
+    - { from: ingress, to: orders, label: /api/orders, features: [exposure] }
+    # OIDC
+    - { from: customers, to: idp, label: logs in (OIDC) }
+    - { from: storefront, to: idp, label: exchanges code for tokens }
+    - { from: orders, to: idp, label: JWKS (verifies JWT) }
+    # Synchronous HTTP inside the cluster
+    - { from: storefront, to: catalog, label: GET /products }
+    - { from: storefront, to: orders, label: POST /orders (Bearer) }
+    - { from: orders, to: catalog, label: 'GET /products/{sku}' }
+    - { from: payment, to: paygrid, label: POST /charges }
+    - { from: notification, to: mailrelay, label: SMTP 587 }
+    - { from: catalog, to: postgres, label: SQL (catalog DB) }
+    - { from: orders, to: postgres, label: SQL (orders DB) }
+    - { from: inventory, to: postgres, label: SQL (inventory DB) }
+    # Events
+    - { from: orders, to: order_placed, label: publishes, kind: async, features: [async] }
+    - { from: order_placed, to: payment, label: consumes (group payments), kind: async, features: [async] }
+    - { from: order_placed, to: inventory, label: consumes (group inventory), kind: async, features: [async] }
+    - { from: payment, to: payment_completed, label: publishes, kind: async, features: [async] }
+    - { from: payment_completed, to: orders, label: consumes, kind: async, features: [async] }
+    - { from: inventory, to: stock_reserved, label: publishes, kind: async, features: [async] }
+    - { from: stock_reserved, to: orders, label: consumes, kind: async, features: [async] }
+    - { from: orders, to: order_confirmed, label: publishes, kind: async, features: [async] }
+    - { from: order_confirmed, to: notification, label: consumes, kind: async, features: [async] }
+  flows:
+    - title: Customer login (OIDC)
+      steps:
+        - { from: customers, to: ingress, label: GET /login }
+        - { from: ingress, to: storefront, label: /login }
+        - { from: customers, to: idp, label: authenticates (redirect) }
+        - { from: storefront, to: idp, label: exchanges code for tokens }
+        - { from: storefront, to: orders, label: calls with Bearer token }
+        - { from: orders, to: idp, label: verifies JWT with JWKS }
+    - title: Placing an order
+      steps:
+        - { from: storefront, to: orders, label: POST /orders }
+        - { from: orders, to: catalog, label: checks prices }
+        - { from: orders, to: order_placed, label: publishes order.placed }
+        - { from: order_placed, to: payment, label: consumes }
+        - { from: payment, to: paygrid, label: charges the card }
+        - { from: payment, to: payment_completed, label: publishes }
+        - { from: order_placed, to: inventory, label: consumes }
+        - { from: inventory, to: stock_reserved, label: publishes }
+        - { from: payment_completed, to: orders, label: marks paid }
+        - { from: stock_reserved, to: orders, label: marks reserved }
+        - { from: orders, to: order_confirmed, label: publishes }
+        - { from: order_confirmed, to: notification, label: consumes }
+        - { from: notification, to: mailrelay, label: sends the e-mail }
+  forbidden: [RabbitMQ, Redis, NATS, ZooKeeper, gRPC, Istio, API Gateway, MongoDB, Elasticsearch, Keycloak, Auth0, Schema Registry, Nginx, payment.failed]
+
+questions:
+  - id: q1
+    type: list
+    question: Which services can be reached from the Internet through the ingress?
+    answer: [storefront, catalog, orders]
+  - id: q2
+    type: list
+    question: Which services consume the order.placed topic?
+    answer: [payment, inventory]
+  - id: q3
+    type: list
+    question: Which services publish the events that order-service consumes?
+    answer: [payment, inventory]
+  - id: q4
+    type: text
+    question: How does order-service check that a request comes from a logged-in customer?
+    keywords: [JWT, JWKS]
+  - id: q5
+    type: list
+    question: Which services are internal only (not reachable through the ingress)?
+    answer: [payment, inventory, notification]
+
+updates:
+  - id: u1
+    instruction: payment-service now publishes a payment.failed event when a charge is refused, and notification-service consumes it to warn the customer.
+    add_nodes:
+      - { id: payment_failed, title: payment.failed, type: topic, parent: kafka, aliases: [payment failed, PaymentFailed, payment.failed topic] }
+    add_edges:
+      - { from: payment, to: payment_failed, label: publishes, kind: async }
+      - { from: payment_failed, to: notification, label: consumes, kind: async }
+  - id: u2
+    instruction: Stop exposing /api/catalog through the ingress; the mobile app now gets the catalogue through the storefront.
+    remove_edges:
+      - { from: ingress, to: catalog }
+  - id: u3
+    instruction: The logistics team hands inventory-service over to the shop team; it moves to the shop namespace.
+    move:
+      - { id: inventory, parent: ns_shop }

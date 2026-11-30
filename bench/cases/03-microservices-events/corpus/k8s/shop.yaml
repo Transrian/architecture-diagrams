@@ -1,0 +1,80 @@
+# Namespace shop. Deployments abbreviated: probes, resources and securityContext omitted.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: storefront, namespace: shop }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: storefront } }
+  template:
+    metadata: { labels: { app: storefront } }
+    spec:
+      containers:
+        - name: storefront
+          image: registry.quillmart.example/storefront:4.2.0
+          ports: [{ containerPort: 3000 }]
+          envFrom: [{ secretRef: { name: storefront-oidc } }]   # OIDC client secret for id.example
+---
+apiVersion: v1
+kind: Service
+metadata: { name: storefront, namespace: shop }
+spec: { type: ClusterIP, selector: { app: storefront }, ports: [{ port: 3000 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: catalog-service, namespace: shop }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: catalog-service } }
+  template:
+    metadata: { labels: { app: catalog-service } }
+    spec:
+      containers:
+        - name: catalog
+          image: registry.quillmart.example/catalog-service:2.9.1
+          ports: [{ containerPort: 8080 }]
+          env: [{ name: DATABASE_URL, valueFrom: { secretKeyRef: { name: catalog-db, key: url } } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: catalog-service, namespace: shop }
+spec: { type: ClusterIP, selector: { app: catalog-service }, ports: [{ port: 8080 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: order-service, namespace: shop }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: order-service } }
+  template:
+    metadata: { labels: { app: order-service } }
+    spec:
+      containers:
+        - name: orders
+          image: registry.quillmart.example/order-service:3.0.4
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: KAFKA_BROKERS, value: kafka.platform.svc:9092 }
+            - { name: CATALOG_URL, value: http://catalog-service.shop.svc:8080 }
+            - { name: OIDC_JWKS_URL, value: https://id.example/.well-known/jwks.json }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: order-service, namespace: shop }
+spec: { type: ClusterIP, selector: { app: order-service }, ports: [{ port: 8080 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: payment-service, namespace: shop }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: payment-service } }
+  template:
+    metadata: { labels: { app: payment-service } }
+    spec:
+      containers:
+        - name: payments
+          image: registry.quillmart.example/payment-service:1.7.0
+          env:
+            - { name: KAFKA_BROKERS, value: kafka.platform.svc:9092 }
+            - { name: PAYGRID_URL, value: https://api.paygrid.example/v1 }
+# payment-service has no Service object: it only consumes and produces Kafka events.

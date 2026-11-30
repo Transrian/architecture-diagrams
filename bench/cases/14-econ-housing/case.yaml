@@ -1,0 +1,193 @@
+id: 14-econ-housing
+title: Dynamique du logement à Valmerre
+domain: economics
+language: fr
+features: [hierarchy, polarity, cycles, stocks_flows, time]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Voici l'étude de dynamique des systèmes sur le marché du logement de Valmerre. Fais-moi un schéma
+  causal du modèle : les stocks et les flux, les liens avec leur sens (+ ou −), les délais, les
+  boucles de renforcement et d'équilibrage, et les leviers dont dispose la ville.
+
+gold:
+  nodes:
+    - id: offre
+      title: Offre de logements
+      aliases: [Offre, Secteur de l'offre, Secteur offre]
+    - id: logements
+      title: Logements disponibles
+      parent: offre
+      type: stock
+      aliases: [Stock de logements disponibles, Logements vacants, Stock de logements, Logements disponibles (stock)]
+      features: [stocks_flows]
+    - id: constructions
+      title: Constructions
+      parent: offre
+      type: flux
+      aliases: [Livraisons, Constructions neuves, Livraisons de logements neufs, Mises en chantier]
+      features: [stocks_flows]
+    - id: demolitions
+      title: Démolitions
+      parent: offre
+      type: flux
+      aliases: [Démolitions d'immeubles vétustes]
+      features: [stocks_flows]
+    - id: retraits
+      title: Retraits du marché
+      parent: offre
+      type: flux
+      aliases: [Retraits, Rétention spéculative, Logements retirés du marché, Meublés touristiques]
+      features: [stocks_flows]
+    - id: rentabilite
+      title: Rentabilité des projets
+      parent: offre
+      type: variable
+      aliases: [Rentabilité, Rentabilité des promoteurs, Rentabilité de la construction]
+    - id: cout
+      title: Coût de construction
+      parent: offre
+      type: variable
+      aliases: [Coût de la construction, Coûts de construction, Coût du foncier et des matériaux]
+
+    - id: demande
+      title: Demande de logements
+      aliases: [Demande, Secteur de la demande, Secteur demande]
+    - id: menages
+      title: Ménages en recherche
+      parent: demande
+      type: stock
+      aliases: [Ménages en recherche de logement, Ménages chercheurs, Demandeurs, Stock de ménages en recherche]
+      features: [stocks_flows]
+    - id: arrivees
+      title: Arrivées de ménages
+      parent: demande
+      type: flux
+      aliases: [Arrivées, Arrivées de nouveaux ménages]
+      features: [stocks_flows]
+    - id: departs
+      title: Départs
+      parent: demande
+      type: flux
+      aliases: [Départs de ménages, Départs découragés, Renoncements]
+      features: [stocks_flows]
+    - id: installations
+      title: Installations
+      parent: demande
+      type: flux
+      aliases: [Installations de ménages, Emménagements]
+      features: [stocks_flows]
+    - id: emploi
+      title: Créations d'emplois
+      parent: demande
+      type: variable
+      aliases: [Emplois, Emploi, Créations d'emploi, Emplois dans l'agglomération]
+
+    - id: prix_grp
+      title: Formation des prix
+      aliases: [Prix, Marché, Secteur des prix]
+    - id: prix
+      title: Prix moyen
+      parent: prix_grp
+      type: stock
+      aliases: [Prix moyen des logements, Prix moyen (€/m²), Prix des logements]
+      features: [stocks_flows]
+    - id: anticipations
+      title: Anticipations de hausse
+      parent: prix_grp
+      type: variable
+      aliases: [Anticipations, Anticipations de hausse des prix, Spéculation]
+
+    - id: leviers
+      title: Leviers publics
+      aliases: [Leviers, Politiques publiques, Leviers de la ville, Politiques]
+    - id: encadrement
+      title: Encadrement des loyers
+      parent: leviers
+      type: levier
+      description: en vigueur depuis 2024
+      aliases: [Encadrement, Contrôle des loyers]
+    - id: permis
+      title: Permis de construire
+      parent: leviers
+      type: levier
+      description: objectif de délivrance révisé en 2025
+      aliases: [Objectif de permis de construire, Délivrance de permis, Permis]
+    - id: taxe
+      title: Taxe sur les logements vacants
+      parent: leviers
+      type: levier
+      tags: [planned]
+      description: proposition à l'étude
+      aliases: [Taxe vacance, Taxe sur la vacance, Taxe logements vacants, TLV]
+
+  edges:
+    # Stock-flow structure
+    - { from: constructions, to: logements, label: remplit, polarity: '+', features: [polarity, stocks_flows] }
+    - { from: demolitions, to: logements, label: vide, polarity: '-', features: [polarity, stocks_flows] }
+    - { from: retraits, to: logements, label: vide, polarity: '-', features: [polarity, stocks_flows] }
+    - { from: installations, to: logements, label: occupe, polarity: '-', features: [polarity, stocks_flows] }
+    - { from: installations, to: menages, label: vide, polarity: '-', features: [polarity, stocks_flows] }
+    - { from: arrivees, to: menages, label: remplit, polarity: '+', features: [polarity, stocks_flows] }
+    - { from: departs, to: menages, label: vide, polarity: '-', features: [polarity, stocks_flows] }
+    # Causal links
+    - { from: logements, to: prix, label: fait baisser, polarity: '-', features: [polarity] }
+    - { from: menages, to: prix, label: tension, polarity: '+', features: [polarity] }
+    - { from: prix, to: rentabilite, label: augmente, polarity: '+', features: [polarity] }
+    - { from: rentabilite, to: constructions, label: décision d'investir, polarity: '+', attrs: { delai: 3 ans }, features: [polarity, time] }
+    - { from: cout, to: rentabilite, label: réduit, polarity: '-', features: [polarity] }
+    - { from: prix, to: arrivees, label: décourage, polarity: '-', attrs: { delai: 1 an }, features: [polarity, time] }
+    - { from: emploi, to: arrivees, label: attire, polarity: '+', features: [polarity] }
+    - { from: prix, to: anticipations, label: alimente, polarity: '+', features: [polarity] }
+    - { from: anticipations, to: retraits, label: augmente, polarity: '+', features: [polarity] }
+    - { from: menages, to: departs, label: découragement, polarity: '+', features: [polarity] }
+    - { from: logements, to: installations, label: permet, polarity: '+', features: [polarity] }
+    - { from: menages, to: installations, label: alimente, polarity: '+', features: [polarity] }
+    # Policy levers
+    - { from: encadrement, to: prix, label: fait baisser, polarity: '-', attrs: { when: '2024', delai: immédiat }, features: [polarity, time] }
+    - { from: encadrement, to: rentabilite, label: réduit, polarity: '-', attrs: { delai: 2 ans }, features: [polarity, time] }
+    - { from: permis, to: constructions, label: augmente, polarity: '+', attrs: { when: '2025', delai: 3 ans }, features: [polarity, time] }
+    - { from: taxe, to: retraits, label: rend coûteux, polarity: '-', attrs: { delai: 1 an }, features: [polarity, time] }
+  cycles:
+    - { nodes: [prix, rentabilite, constructions, logements], type: balancing }
+    - { nodes: [prix, arrivees, menages], type: balancing }
+    - { nodes: [prix, anticipations, retraits, logements], type: reinforcing }
+  forbidden: [Décohabitation, Prêt à taux zéro, PTZ, Résidences secondaires, Surélévation, Taux d'intérêt, Logement social, Loyers HLM]
+
+questions:
+  - id: q1
+    type: list
+    question: Quels leviers la ville peut-elle actionner ?
+    answer: [encadrement, permis, taxe]
+  - id: q2
+    type: text
+    question: Pourquoi une hausse des permis de construire met-elle longtemps à faire baisser les prix ?
+    keywords: [délai, ans]
+  - id: q3
+    type: list
+    question: Quels flux font diminuer le stock de logements disponibles ?
+    answer: [demolitions, retraits, installations]
+  - id: q4
+    type: text
+    question: Décrivez la boucle de renforcement identifiée par l'étude.
+    keywords: [anticipations, retraits]
+  - id: q5
+    type: list
+    question: Quelles variables influencent directement le prix moyen ?
+    answer: [logements, menages, encadrement]
+
+updates:
+  - id: u1
+    instruction: >-
+      Ajoute un nouveau levier, un programme municipal de logement social, qui augmente directement
+      les constructions avec un délai de 4 ans.
+    add_nodes:
+      - { id: social, title: Logement social, parent: leviers, type: levier, aliases: [Programme de logement social, Logements sociaux] }
+    add_edges:
+      - { from: social, to: constructions, label: augmente, polarity: '+', attrs: { delai: 4 ans } }
+  - id: u2
+    instruction: L'encadrement des loyers vient d'être abrogé. Supprime-le du schéma.
+    remove_nodes: [encadrement]
+  - id: u3
+    instruction: Le modèle suit désormais les loyers plutôt que les prix de vente. Renomme « Prix moyen » en « Loyer moyen ».
+    rename:
+      - { id: prix, title: Loyer moyen }

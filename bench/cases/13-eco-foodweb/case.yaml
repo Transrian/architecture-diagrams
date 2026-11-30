@@ -1,0 +1,199 @@
+id: 13-eco-foodweb
+title: Lake Varnholm food web
+domain: ecology
+language: en
+features: [hierarchy, weights, cycles, stocks_flows]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Here is our station's 2026 field report on Lake Varnholm. I need one diagram of the lake's food
+  web: the species grouped by role, who eats whom with the diet shares, the invasive species, and
+  how phosphorus moves between the pools and gets recycled by the decomposers.
+
+gold:
+  nodes:
+    - id: producers
+      title: Primary producers
+      aliases: [Producers, Plants and algae, Autotrophs]
+    - id: phyto
+      title: Phytoplankton
+      parent: producers
+      type: species group
+      aliases: [Algae, Planktonic algae, Diatoms and green algae]
+    - id: macrophytes
+      title: Macrophytes
+      parent: producers
+      type: species group
+      aliases: [Aquatic plants, Pondweeds, Pondweeds and stoneworts, Water plants]
+
+    - id: zooplankton
+      title: Zooplankton
+      aliases: [Grazers, Zooplankton grazers]
+    - id: daphnia
+      title: Daphnia
+      parent: zooplankton
+      type: species
+      aliases: [Water fleas, Water flea]
+    - id: copepods
+      title: Copepods
+      parent: zooplankton
+      type: species
+      aliases: [Copepod, Copepoda]
+
+    - id: benthos
+      title: Benthic invertebrates
+      aliases: [Benthos, Bottom invertebrates, Invertebrates, Benthic fauna]
+    - id: chironomids
+      title: Chironomid larvae
+      parent: benthos
+      type: species
+      aliases: [Chironomids, Midge larvae, Non-biting midges, Chironomidae]
+    - id: zebra
+      title: Zebra mussel
+      parent: benthos
+      type: species
+      tags: [invasive]
+      description: invasive since 2023, filters phytoplankton
+      aliases: [Zebra mussels, Dreissena polymorpha, Dreissena, Invasive mussel]
+
+    - id: fish
+      title: Fish
+      aliases: [Fishes, Fish community]
+    - id: roach
+      title: Roach
+      parent: fish
+      type: species
+    - id: perch
+      title: Perch
+      parent: fish
+      type: species
+    - id: pike
+      title: Pike
+      parent: fish
+      type: species
+      aliases: [Northern pike]
+
+    - id: birds
+      title: Birds
+      aliases: [Waterbirds, Water birds]
+    - id: cormorant
+      title: Great cormorant
+      parent: birds
+      type: species
+      aliases: [Cormorant, Cormorants]
+    - id: duck
+      title: Tufted duck
+      parent: birds
+      type: species
+      aliases: [Tufted ducks, Duck]
+
+    - id: decomposers
+      title: Decomposers
+      aliases: [Decomposition, Microbial loop]
+    - id: bacteria
+      title: Bacteria
+      parent: decomposers
+      type: decomposer
+      aliases: [Bacterial decomposers, Benthic bacteria]
+
+    - id: pools
+      title: Phosphorus pools
+      aliases: [Nutrient pools, Phosphorus stocks, Phosphorus cycle, Nutrients, Phosphorus budget]
+    - id: dissolved_p
+      title: Dissolved phosphorus
+      parent: pools
+      type: stock
+      aliases: [Dissolved phosphate, Dissolved P, Phosphate, Phosphorus in water, Water phosphorus]
+      features: [stocks_flows]
+    - id: detritus
+      title: Detritus
+      parent: pools
+      type: stock
+      aliases: [Dead organic matter, Organic detritus]
+      features: [stocks_flows]
+    - id: sediment_p
+      title: Sediment phosphorus
+      parent: pools
+      type: stock
+      aliases: [Sediment, Sediment P, Sediment store, Lake sediment]
+      features: [stocks_flows]
+
+    - id: brook
+      title: Mill Brook
+      type: external
+      aliases: [Inflow, Farm runoff, Mill Brook inflow, Inflow from Mill Brook]
+
+  edges:
+    # Diet: food -> consumer, weight = share of the consumer's diet (%)
+    - { from: phyto, to: daphnia, label: eaten by, weight: 85, features: [weights] }
+    - { from: bacteria, to: daphnia, label: filtered by, weight: 15, features: [weights] }
+    - { from: phyto, to: copepods, label: eaten by, weight: 75, features: [weights] }
+    - { from: detritus, to: copepods, label: eaten by, weight: 25, features: [weights] }
+    - { from: detritus, to: chironomids, label: eaten by, weight: 90, features: [weights] }
+    - { from: phyto, to: chironomids, label: settled cells, weight: 10, features: [weights] }
+    - { from: phyto, to: zebra, label: filtered by, weight: 95, features: [weights] }
+    - { from: daphnia, to: roach, label: eaten by, weight: 40, features: [weights] }
+    - { from: chironomids, to: roach, label: eaten by, weight: 30, features: [weights] }
+    - { from: macrophytes, to: roach, label: eaten by, weight: 20, features: [weights] }
+    - { from: zebra, to: roach, label: eaten by, weight: 10, features: [weights] }
+    - { from: roach, to: perch, label: eaten by, weight: 45, features: [weights] }
+    - { from: chironomids, to: perch, label: eaten by, weight: 35, features: [weights] }
+    - { from: copepods, to: perch, label: eaten by, weight: 20, features: [weights] }
+    - { from: roach, to: pike, label: eaten by, weight: 70, features: [weights] }
+    - { from: perch, to: pike, label: eaten by, weight: 30, features: [weights] }
+    - { from: roach, to: cormorant, label: eaten by, weight: 60, features: [weights] }
+    - { from: perch, to: cormorant, label: eaten by, weight: 40, features: [weights] }
+    - { from: zebra, to: duck, label: eaten by, weight: 80, features: [weights] }
+    - { from: chironomids, to: duck, label: eaten by, weight: 20, features: [weights] }
+    # Phosphorus: flows between pools and organisms
+    - { from: dissolved_p, to: phyto, label: uptake, features: [stocks_flows] }
+    - { from: dissolved_p, to: macrophytes, label: uptake, features: [stocks_flows] }
+    - { from: phyto, to: detritus, label: dead cells sink, features: [stocks_flows] }
+    - { from: macrophytes, to: detritus, label: autumn dieback, features: [stocks_flows] }
+    - { from: zebra, to: detritus, label: pseudofaeces, features: [stocks_flows] }
+    - { from: detritus, to: bacteria, label: decomposed by, features: [stocks_flows] }
+    - { from: bacteria, to: dissolved_p, label: mineralisation, features: [stocks_flows] }
+    - { from: detritus, to: sediment_p, label: burial, weight: 310, features: [stocks_flows, weights] }
+    - { from: sediment_p, to: dissolved_p, label: summer release, weight: 260, features: [stocks_flows, weights] }
+    - { from: brook, to: dissolved_p, label: inflow, weight: 420, features: [stocks_flows, weights] }
+  cycles:
+    - { nodes: [dissolved_p, phyto, detritus, bacteria], type: recycling }
+    - { nodes: [dissolved_p, phyto, detritus, sediment_p], type: internal loading }
+  forbidden: [Cyanobacteria, Rotifers, Noble crayfish, Crayfish, Eel, Grey heron, Heron, Kingfisher, River Ost, Outflow, Fungi]
+
+questions:
+  - id: q1
+    type: list
+    question: What does the roach eat?
+    answer: [daphnia, chironomids, macrophytes, zebra]
+  - id: q2
+    type: list
+    question: Which predators eat roach?
+    answer: [perch, pike, cormorant]
+  - id: q3
+    type: text
+    question: How does the invasive species affect the phosphorus cycle?
+    keywords: [phytoplankton, detritus]
+  - id: q4
+    type: list
+    question: Which elements feed phosphorus into the dissolved phosphorus pool?
+    answer: [bacteria, sediment_p, brook]
+  - id: q5
+    type: text
+    question: What share of the pike's diet is roach?
+    keywords: ['70']
+
+updates:
+  - id: u1
+    instruction: Add the European eel to the fish; new data show it eats chironomid larvae (60 % of its diet) and roach (40 %).
+    add_nodes:
+      - { id: eel, title: European eel, parent: fish, type: species, aliases: [Eel, Eels] }
+    add_edges:
+      - { from: chironomids, to: eel, label: eaten by, weight: 60 }
+      - { from: roach, to: eel, label: eaten by, weight: 40 }
+  - id: u2
+    instruction: The zebra mussels were eradicated after the winter drawdown. Remove them from the diagram.
+    remove_nodes: [zebra]
+  - id: u3
+    instruction: Move the chironomid larvae into the decomposers group, since they mainly process detritus.
+    move:
+      - { id: chironomids, parent: decomposers }

@@ -1,0 +1,114 @@
+id: 18-lit-characters
+title: Personnages des Misérables et leurs relations
+domain: literature
+language: fr
+features: [hierarchy, asymmetry, reciprocity, time]
+tasks: [create, update, qa, memory, reorganize]
+brief: |
+  Fais-moi une carte des personnages des Misérables de Victor Hugo : regroupe-les par famille ou
+  par cercle (les Thénardier, la famille de Marius, les Amis de l'ABC…) et montre leurs relations
+  dans le bon sens — qui aime qui, qui poursuit qui, qui sauve qui —, en distinguant les sentiments
+  réciproques de ceux qui ne le sont pas, et en datant les relations qui changent au fil du roman.
+
+gold:
+  nodes:
+    - { id: myriel, title: Mgr Myriel, type: person, aliases: [Myriel, Monseigneur Myriel, L'évêque de Digne, Évêque Myriel, Monseigneur Bienvenu] }
+    - { id: javert, title: Javert, type: person, aliases: [Inspecteur Javert] }
+    - { id: fauchelevent, title: Fauchelevent, type: person, aliases: [Père Fauchelevent, Le vieux Fauchelevent] }
+
+    - { id: foyer_valjean, title: Valjean et les siens, aliases: [Foyer de Valjean, Famille de Cosette, Valjean et Cosette, Famille de Valjean, Fantine et Cosette] }
+    - { id: valjean, title: Jean Valjean, parent: foyer_valjean, type: person, aliases: [Valjean, M. Madeleine, Monsieur Madeleine, M. Leblanc] }
+    - { id: cosette, title: Cosette, parent: foyer_valjean, type: person, aliases: [Euphrasie] }
+    - { id: fantine, title: Fantine, parent: foyer_valjean, type: person }
+
+    - { id: fam_thenardier, title: Famille Thénardier, aliases: [Les Thénardier, Thénardier (famille), Foyer Thénardier] }
+    - { id: thenardier, title: Thénardier, parent: fam_thenardier, type: person, aliases: [M. Thénardier, Monsieur Thénardier, Jondrette, Le père Thénardier] }
+    - { id: mme_thenardier, title: Mme Thénardier, parent: fam_thenardier, type: person, aliases: [Madame Thénardier, La Thénardier] }
+    - { id: eponine, title: Éponine, parent: fam_thenardier, type: person, aliases: [Eponine, Éponine Thénardier] }
+    - { id: azelma, title: Azelma, parent: fam_thenardier, type: person, aliases: [Azelma Thénardier] }
+    - { id: gavroche, title: Gavroche, parent: fam_thenardier, type: person, aliases: [Gavroche Thénardier] }
+
+    - { id: fam_marius, title: Famille de Marius, aliases: [Famille Gillenormand, Famille Pontmercy, Gillenormand et Pontmercy, Famille Gillenormand-Pontmercy] }
+    - { id: marius, title: Marius, parent: fam_marius, type: person, aliases: [Marius Pontmercy] }
+    - { id: gillenormand, title: M. Gillenormand, parent: fam_marius, type: person, aliases: [Gillenormand, Monsieur Gillenormand, Le grand-père] }
+    - { id: pontmercy, title: Georges Pontmercy, parent: fam_marius, type: person, aliases: [Pontmercy, Colonel Pontmercy] }
+
+    - { id: abc, title: Les Amis de l'ABC, aliases: [Amis de l'ABC, ABC, Société de l'ABC, Les Amis de l ABC] }
+    - { id: enjolras, title: Enjolras, parent: abc, type: person }
+    - { id: combeferre, title: Combeferre, parent: abc, type: person }
+    - { id: courfeyrac, title: Courfeyrac, parent: abc, type: person }
+    - { id: grantaire, title: Grantaire, parent: abc, type: person }
+
+    - { id: patron_minette, title: Patron-Minette, aliases: [Bande de Patron-Minette, Patron Minette] }
+    - { id: montparnasse, title: Montparnasse, parent: patron_minette, type: person }
+    - { id: babet, title: Babet, parent: patron_minette, type: person, essential: false }
+
+  edges:
+    - { from: myriel, to: valjean, label: "pardonne et rachète son âme", attrs: { when: '1815' }, features: [asymmetry, time] }
+    - { id: e_poursuit, from: javert, to: valjean, label: poursuit, attrs: { when: 1823-1832 }, features: [time] }
+    - { from: valjean, to: javert, label: épargne à la barricade, attrs: { when: juin 1832 }, features: [time] }
+    - { id: e_libere, from: javert, to: valjean, label: le laisse partir, attrs: { when: juin 1832 }, features: [time] }
+    - { from: valjean, to: fantine, label: "soigne, promet Cosette", features: [asymmetry] }
+    - { from: javert, to: fantine, label: fait arrêter, features: [asymmetry] }
+    - { from: fantine, to: mme_thenardier, label: confie Cosette, attrs: { when: '1818' }, features: [asymmetry, time] }
+    - { from: thenardier, to: fantine, label: extorque de l'argent, features: [asymmetry] }
+    - { from: mme_thenardier, to: cosette, label: maltraite, features: [asymmetry] }
+    - { from: valjean, to: thenardier, label: rachète Cosette, attrs: { when: '1823' }, features: [time] }
+    - { from: valjean, to: cosette, label: adopte et élève, attrs: { when: '1823' }, features: [time] }
+    - { from: thenardier, to: valjean, label: guet-apens Gorbeau, attrs: { when: février 1832 }, features: [time] }
+    - { from: valjean, to: fauchelevent, label: sauve de la charrette }
+    - { from: fauchelevent, to: valjean, label: cache au couvent, attrs: { when: '1823' }, features: [time] }
+    - { from: thenardier, to: pontmercy, label: dépouille à Waterloo, attrs: { when: '1815' }, features: [asymmetry, time] }
+    - { from: pontmercy, to: marius, label: père de, features: [asymmetry] }
+    - { from: gillenormand, to: marius, label: "grand-père, l'élève", features: [asymmetry] }
+    - { from: gillenormand, to: pontmercy, label: l'écarte de son fils, features: [asymmetry] }
+    - { from: eponine, to: marius, label: aime sans retour, features: [asymmetry] }
+    - { from: eponine, to: marius, label: meurt pour le sauver, attrs: { when: juin 1832 }, features: [time] }
+    - { from: marius, to: cosette, label: s'aiment, dir: both, features: [reciprocity] }
+    - { from: courfeyrac, to: marius, label: "amis, l'héberge", dir: both, features: [reciprocity] }
+    - { from: enjolras, to: combeferre, label: amis inséparables, dir: both, features: [reciprocity] }
+    - { from: thenardier, to: montparnasse, label: complices, dir: both, features: [reciprocity] }
+    - { from: grantaire, to: enjolras, label: admire, features: [asymmetry] }
+    - { from: gavroche, to: javert, label: démasque, attrs: { when: juin 1832 }, features: [asymmetry, time] }
+    - { from: valjean, to: marius, label: sauve dans les égouts, attrs: { when: juin 1832 }, features: [time] }
+    - { from: marius, to: valjean, label: l'écarte de Cosette, attrs: { when: '1833' }, features: [time] }
+  forbidden: [Victor Hugo, Napoléon, Louis-Philippe, Esmeralda, Quasimodo, Frollo]
+
+questions:
+  - id: q1
+    type: list
+    question: Quels personnages aiment Marius ?
+    answer: [cosette, eponine]
+  - id: q2
+    type: list
+    question: Quels personnages Jean Valjean protège-t-il, épargne-t-il ou sauve-t-il ?
+    answer: [cosette, marius, javert, fauchelevent, fantine]
+  - id: q3
+    type: text
+    question: Comment l'attitude de Javert envers Valjean évolue-t-elle, et quand ?
+    keywords: [poursuit, partir, '1832']
+  - id: q4
+    type: list
+    question: Quels personnages sont les enfants des Thénardier ?
+    answer: [eponine, azelma, gavroche]
+  - id: q5
+    type: list
+    question: Quels membres des Amis de l'ABC figurent dans le schéma ?
+    answer: [enjolras, combeferre, courfeyrac, grantaire]
+
+updates:
+  - id: u1
+    instruction: Ajoute Jean Prouvaire, poète, membre des Amis de l'ABC.
+    add_nodes:
+      - { id: prouvaire, title: Jean Prouvaire, parent: abc, type: person, aliases: [Prouvaire, Jehan Prouvaire] }
+  - id: u2
+    instruction: Retire la bande de Patron-Minette et ses membres du schéma.
+    remove_nodes: [montparnasse, babet, patron_minette]
+  - id: u3
+    instruction: >-
+      Ajoute Toussaint, la servante qui vit avec Valjean et Cosette rue Plumet, dans le foyer de
+      Valjean, avec un lien « sert » vers Jean Valjean.
+    add_nodes:
+      - { id: toussaint, title: Toussaint, parent: foyer_valjean, type: person, aliases: [La servante Toussaint] }
+    add_edges:
+      - { from: toussaint, to: valjean, label: sert }

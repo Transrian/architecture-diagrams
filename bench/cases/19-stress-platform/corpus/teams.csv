@@ -1,0 +1,28 @@
+team,department,domain,chat_channel,on_call
+Team Atlas,Commerce,Catalog,#team-atlas,no
+Team Borealis,Commerce,Orders,#team-borealis,no
+Team Comet,Commerce,Cart & Checkout,#team-comet,no
+Team Dune,Commerce,Pricing,#team-dune,no
+Team Ember,Payments,Payments (EU),#team-ember,yes
+Team Fjord,Payments,Payments (US),#team-fjord,yes
+Team Garnet,Payments,Ledger,#team-garnet,yes
+Team Halo,Payments,Fraud,#team-halo,yes
+Team Iris,Logistics,Warehouse,#team-iris,no
+Team Jade,Logistics,Shipping,#team-jade,no
+Team Kestrel,Logistics,Returns,#team-kestrel,no
+Team Lumen,Customer,Accounts,#team-lumen,no
+Team Mistral,Customer,Notifications,#team-mistral,no
+Team Nova,Customer,Support,#team-nova,no
+Team Onyx,Customer,Loyalty,#team-onyx,no
+Team Prism,Data,Ingestion,#team-prism,no
+Team Quartz,Data,Analytics,#team-quartz,no
+Team Raven,Data,ML platform,#team-raven,no
+Team Saffron,Data,Experimentation,#team-saffron,no
+Team Tundra,Platform Engineering,Edge,#team-tundra,yes
+Team Umber,Platform Engineering,Integration,#team-umber,yes
+Team Vega,Platform Engineering,CI/CD,#team-vega,yes
+Team Willow,Platform Engineering,Observability,#team-willow,yes
+Team Xenon,Platform Engineering,Environments,#team-xenon,yes
+Team Yarrow,Platform Engineering,Runtime,#team-yarrow,yes
+Team Zephyr,Internal Tools,Ops tooling,#team-zephyr,no
+Team Aurora,Internal Tools,Developer portal,#team-aurora,no

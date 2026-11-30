@@ -1,0 +1,12 @@
+{
+  "models": [
+    { "name": "mock-perfect", "provider": "mock", "mode": "perfect", "concurrency": 4 },
+    { "name": "mock-noisy", "provider": "mock", "mode": "noisy", "concurrency": 4 }
+  ],
+  "formats": ["likec4", "mermaid", "yaml", "json", "outline"],
+  "tasks": ["create", "update", "qa", "reorganize", "memory"],
+  "reps": 2,
+  "maxRepairs": 2,
+  "policy": "syntax",
+  "followupQA": true
+}

@@ -1,0 +1,31 @@
+# The one example every format guide shows, serialized automatically into each format,
+# so that no format gets a better example than another. Invented, domain-neutral subject.
+nodes:
+  - { id: library, title: City library }
+  - { id: desk, title: Front desk, parent: library }
+  - { id: librarian, title: Librarian, type: person, parent: desk }
+  - { id: mediator, title: Digital mediator, type: person, parent: [desk, digital], description: helps with online services }
+  - { id: collections, title: Collections, parent: library }
+  - { id: books, title: Book stock, type: data, parent: collections, attrs: { source: annual report 2025 } }
+  - { id: archive, title: Local archive, type: data, parent: collections, tags: [assumed] }
+  - { id: digital, title: Digital services, parent: library }
+  - { id: portal, title: Loan portal, type: service, parent: digital, tags: [planned], attrs: { why: replaces paper loan cards } }
+  - { id: crowding, title: Crowding, type: factor, parent: library }
+  - { id: waiting, title: Waiting time, type: factor, parent: library }
+  - { id: reader, title: Reader, type: person }
+  - { id: council, title: City council, type: external }
+  - { id: association, title: Neighbourhood association, type: external }
+edges:
+  - { id: x1, from: reader, to: portal, label: borrows online }
+  - { id: x2, from: portal, to: books, label: reserves, kind: data }
+  - { id: x3, from: crowding, to: waiting, label: lengthens, polarity: '+' }
+  - { id: x4, from: council, to: x3, label: offsets with staff, polarity: '-' }
+  - { id: x5, from: librarian, to: association, label: partnership, dir: none }
+  - { id: x6, from: librarian, to: mediator, label: share requests, dir: both, attrs: { when: since 2024 } }
+  - { id: x7, from: reader, to: librarian, label: asks for help }
+flows:
+  - title: Borrowing a book
+    steps:
+      - { from: reader, to: portal, label: searches the catalogue }
+      - { from: portal, to: books, label: reserves }
+      - { from: reader, to: librarian, label: picks up }

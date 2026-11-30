@@ -1,0 +1,61 @@
+# Local development only. Production runs on Kubernetes (k8s/).
+services:
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_PROCESS_ROLES: broker,controller     # KRaft, no ZooKeeper
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+    ports: ["9092:9092"]
+
+  kafka-ui:                                       # handy for browsing topics, local only
+    image: provectuslabs/kafka-ui:latest
+    environment: { KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092 }
+    ports: ["8089:8080"]
+
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_PASSWORD: dev }
+    volumes: ["./dev/init-dbs.sql:/docker-entrypoint-initdb.d/init.sql"]   # catalog, orders, inventory
+    ports: ["5432:5432"]
+
+  storefront:
+    build: ./services/storefront
+    environment:
+      CATALOG_URL: http://catalog-service:8080
+      ORDERS_URL: http://order-service:8080
+      OIDC_ISSUER: https://id.example
+      OIDC_CLIENT_ID: storefront
+    ports: ["3000:3000"]
+
+  catalog-service:
+    build: ./services/catalog-service
+    environment: { DATABASE_URL: postgres://postgres:dev@postgres/catalog }
+
+  order-service:
+    build: ./services/order-service
+    environment:
+      DATABASE_URL: postgres://postgres:dev@postgres/orders
+      KAFKA_BROKERS: kafka:9092
+      CATALOG_URL: http://catalog-service:8080
+      OIDC_JWKS_URL: https://id.example/.well-known/jwks.json
+
+  payment-service:
+    build: ./services/payment-service
+    environment:
+      KAFKA_BROKERS: kafka:9092
+      PAYGRID_URL: https://api.paygrid.example/v1
+
+  inventory-service:
+    build: ./services/inventory-service
+    environment:
+      DATABASE_URL: postgres://postgres:dev@postgres/inventory
+      KAFKA_BROKERS: kafka:9092
+
+  notification-service:
+    build: ./services/notification-service
+    environment:
+      KAFKA_BROKERS: kafka:9092
+      SMTP_HOST: smtp.mailrelay.example
+      SMTP_PORT: "587"

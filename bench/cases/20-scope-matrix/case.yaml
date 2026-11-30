@@ -1,0 +1,110 @@
+id: 20-scope-matrix
+title: Matrice des parties prenantes et calendrier d'une voie verte
+domain: scope
+language: fr
+features: [hierarchy, out_of_scope, time]
+tasks: [create, qa]
+brief: |
+  Voici l'analyse des parties prenantes et le calendrier du projet de voie verte. J'aimerais tout
+  voir sur un seul schéma : la matrice influence / intérêt avec la stratégie de chaque quadrant et
+  où se situe chaque acteur, puis l'enchaînement des jalons avec leurs dates.
+
+gold:
+  nodes:
+    - { id: matrice, title: Matrice influence / intérêt, aliases: [Parties prenantes, Matrice des parties prenantes, Matrice influence-intérêt, Acteurs], essential: false }
+    - id: q_cles
+      title: Acteurs clés
+      parent: matrice
+      description: influence haute, intérêt haut — gérer étroitement
+      aliases: [Gérer étroitement, Influence haute / intérêt haut, Acteurs clés (gérer étroitement)]
+    - id: q_satisfaire
+      title: À satisfaire
+      parent: matrice
+      description: influence haute, intérêt bas — maintenir satisfaits
+      aliases: [Maintenir satisfaits, Influence haute / intérêt bas, A satisfaire]
+    - id: q_informer
+      title: À informer
+      parent: matrice
+      description: influence basse, intérêt haut — tenir informés
+      aliases: [Tenir informés, Influence basse / intérêt haut, A informer]
+    - id: q_surveiller
+      title: À surveiller
+      parent: matrice
+      description: influence basse, intérêt bas — suivre de loin
+      aliases: [Suivre de loin, Surveiller, Influence basse / intérêt bas, A surveiller]
+
+    - { id: cc, title: CC de l'Arnelle, parent: q_cles, type: institution, attrs: { influence: haute, interet: haut }, check: [attrs], features: [out_of_scope], aliases: [Communauté de communes de l'Arnelle, Communauté de communes, Maître d'ouvrage, CC Arnelle] }
+    - { id: departement, title: Conseil départemental, parent: q_cles, type: institution, attrs: { influence: haute, interet: haut }, check: [attrs], features: [out_of_scope], aliases: [Département, Le Département] }
+    - { id: agriculteurs, title: Exploitants agricoles riverains, parent: q_cles, type: groupe, attrs: { influence: haute, interet: haut }, check: [attrs], features: [out_of_scope], aliases: [Exploitants agricoles, Agriculteurs, Agriculteurs riverains] }
+    - { id: prefecture, title: Préfecture, parent: q_satisfaire, type: institution, attrs: { influence: haute, interet: bas }, check: [attrs], features: [out_of_scope] }
+    - { id: agence_eau, title: Agence de l'eau, parent: q_satisfaire, type: institution, attrs: { influence: haute, interet: bas }, check: [attrs], features: [out_of_scope] }
+    - { id: region, title: Conseil régional, parent: q_satisfaire, type: institution, attrs: { influence: haute, interet: bas }, check: [attrs], features: [out_of_scope], aliases: [Région, La Région] }
+    - { id: asso_velo, title: Association Roue Libre Arnelle, parent: q_informer, type: association, attrs: { influence: basse, interet: haut }, check: [attrs], features: [out_of_scope], aliases: [Roue Libre Arnelle, Roue Libre, Association de cyclistes, Association vélo] }
+    - { id: riverains, title: Riverains du chemin de halage, parent: q_informer, type: groupe, attrs: { influence: basse, interet: haut }, check: [attrs], features: [out_of_scope], aliases: [Riverains, Habitants riverains] }
+    - { id: tourisme, title: Office de tourisme, parent: q_informer, type: institution, attrs: { influence: basse, interet: haut }, check: [attrs], features: [out_of_scope] }
+    - { id: presse, title: Presse locale, parent: q_surveiller, type: média, attrs: { influence: basse, interet: bas }, check: [attrs], features: [out_of_scope], aliases: [Presse, Hebdomadaire local, Journal local] }
+    - { id: rando, title: Club de randonnée, parent: q_surveiller, type: association, attrs: { influence: basse, interet: bas }, check: [attrs], features: [out_of_scope], aliases: [Randonneurs, Club rando] }
+    - { id: commercants, title: Commerçants du bourg, parent: q_surveiller, type: groupe, attrs: { influence: basse, interet: bas }, check: [attrs], features: [out_of_scope], aliases: [Commerçants] }
+
+    - { id: calendrier, title: Calendrier des jalons, aliases: [Calendrier, Jalons, Calendrier prévisionnel, Planning, Chronologie] }
+    - { id: m_etudes, title: Lancement des études, parent: calendrier, type: jalon, attrs: { date: janvier 2025 }, check: [attrs], features: [time], aliases: [Études, Lancement études] }
+    - { id: m_concertation, title: Concertation publique, parent: calendrier, type: jalon, attrs: { date: avril 2025 }, check: [attrs], features: [time], aliases: [Concertation] }
+    - { id: m_autorisation, title: Autorisation environnementale, parent: calendrier, type: jalon, attrs: { date: octobre 2025 }, check: [attrs], features: [time], aliases: [Arrêté d'autorisation, Autorisation] }
+    - { id: m_entreprises, title: Choix des entreprises, parent: calendrier, type: jalon, attrs: { date: janvier 2026 }, check: [attrs], features: [time], aliases: [Attribution des marchés, Choix entreprises] }
+    - { id: m_travaux, title: Début des travaux, parent: calendrier, type: jalon, attrs: { date: mars 2026 }, check: [attrs], features: [time], aliases: [Démarrage des travaux, Travaux] }
+    - { id: m_nord, title: Ouverture du tronçon nord, parent: calendrier, type: jalon, attrs: { date: septembre 2026 }, check: [attrs], features: [time], aliases: [Tronçon nord, Ouverture tronçon nord] }
+    - { id: m_inauguration, title: Inauguration, parent: calendrier, type: jalon, attrs: { date: mai 2027 }, check: [attrs], features: [time], aliases: [Ouverture complète, Inauguration des 34 km] }
+
+  edges:
+    - { from: m_etudes, to: m_concertation, label: précède, attrs: { when: janvier 2025 } }
+    - { from: m_concertation, to: m_autorisation, label: précède, attrs: { when: avril 2025 } }
+    - { from: m_autorisation, to: m_entreprises, label: précède, attrs: { when: octobre 2025 } }
+    - { from: m_entreprises, to: m_travaux, label: précède, attrs: { when: janvier 2026 } }
+    - { from: m_travaux, to: m_nord, label: précède, attrs: { when: mars 2026 } }
+    - { from: m_nord, to: m_inauguration, label: précède, attrs: { when: septembre 2026 } }
+    - { from: cc, to: m_concertation, label: organise }
+    - { from: prefecture, to: m_autorisation, label: délivre }
+    - { from: riverains, to: m_concertation, label: participent, essential: false }
+    - { from: agence_eau, to: m_autorisation, label: rend un avis, essential: false }
+  forbidden: [Commune de Pont-Ravel, État, Fédération de chasse, Associations environnementales, Mise en service du tronçon sud, Enquête publique]
+
+questions:
+  - id: q1
+    type: list
+    question: Quelles parties prenantes faut-il gérer étroitement ?
+    answer: [cc, departement, agriculteurs]
+  - id: q2
+    type: list
+    question: Quelles parties prenantes ont une influence haute mais un intérêt bas ?
+    answer: [prefecture, agence_eau, region]
+  - id: q3
+    type: text
+    question: Quand les travaux doivent-ils commencer ?
+    keywords: [mars, '2026']
+  - id: q4
+    type: list
+    question: Quel jalon précède immédiatement le début des travaux ?
+    answer: [m_entreprises]
+  - id: q5
+    type: text
+    question: Quelle stratégie adopter envers les riverains du chemin de halage ?
+    keywords: [inform]
+
+updates:
+  - id: u1
+    instruction: >-
+      La presse locale a lancé une campagne contre le projet : son intérêt est désormais haut.
+      Déplace-la dans le quadrant « À informer ».
+    move:
+      - { id: presse, parent: q_informer }
+  - id: u2
+    instruction: >-
+      Ajoute un jalon « Ouverture du tronçon sud » en mars 2027, entre l'ouverture du tronçon nord
+      et l'inauguration.
+    add_nodes:
+      - { id: m_sud, title: Ouverture du tronçon sud, parent: calendrier, type: jalon, attrs: { date: mars 2027 }, aliases: [Tronçon sud] }
+    remove_edges:
+      - { from: m_nord, to: m_inauguration }
+    add_edges:
+      - { from: m_nord, to: m_sud, label: précède, attrs: { when: septembre 2026 } }
+      - { from: m_sud, to: m_inauguration, label: précède, attrs: { when: mars 2027 } }

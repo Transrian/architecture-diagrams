@@ -1,0 +1,174 @@
+id: 05-psy-cognitive
+title: Anxiété sociale, modèle TCC
+domain: psychology
+language: fr
+features: [hierarchy, polarity, cycles, uncertainty]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Voici mes notes de séances pour une patiente que je suis en TCC. Peux-tu me faire un schéma
+  du modèle de maintien de son anxiété sociale ? Je veux voir les déclencheurs, les pensées,
+  les croyances, les réactions et les comportements, et surtout faire apparaître les cercles
+  vicieux, pour pouvoir le lui expliquer.
+
+gold:
+  nodes:
+    - { id: declencheurs, title: Situations déclenchantes, aliases: [Déclencheurs, Situations, Situations redoutées, Situations sociales] }
+    - { id: reunion, title: Réunions d'équipe, parent: declencheurs, type: situation, aliases: [Réunion d'équipe, Réunion du lundi, Réunions du lundi, Prise de parole en réunion, Réunion] }
+    - { id: pots, title: Pots entre collègues, parent: declencheurs, type: situation, aliases: [Pots et soirées, Soirées entre collègues, Pots, Soirées, Pot de départ] }
+
+    - { id: cognitions, title: Cognitions, aliases: [Pensées et croyances, Niveau cognitif, Cognitif] }
+    - { id: croyances, title: Croyances, parent: cognitions, aliases: [Croyances profondes, Schémas, Croyances et règles] }
+    - id: croyance_noyau
+      title: Je suis inintéressante
+      parent: croyances
+      type: croyance
+      aliases: [Croyance centrale, « Je suis inintéressante », Suis inintéressante, Inintéressante, Croyance de base]
+    - id: croyance_regle
+      title: Si je rougis, on me rejettera
+      parent: croyances
+      type: croyance
+      aliases: [Croyance conditionnelle, Si je rougis on me rejette, On me rejettera, Rougir = rejet, Règle conditionnelle, Peur du rejet]
+    - { id: pensees, title: Pensées automatiques, parent: cognitions, aliases: [Pensées automatiques négatives, PAN, Pensées] }
+    - id: pa_betise
+      title: Je vais dire une bêtise
+      parent: pensees
+      type: pensée
+      aliases: [Dire une bêtise, Peur de dire une bêtise, Je vais dire des bêtises, Bêtise]
+    - id: pa_rougir
+      title: Ils voient que je rougis
+      parent: pensees
+      type: pensée
+      aliases: [Ils voient que je rougis, Ça se voit, On voit que je rougis, Voient que je rougis, Peur que le rougissement se voie]
+    - id: pa_juge
+      title: Ils me trouvent bizarre
+      parent: pensees
+      type: pensée
+      aliases: [Me trouvent bizarre, Ils me jugent, On me trouve bizarre, Bizarre, Peur du jugement]
+    - { id: processus, title: Processus cognitifs, parent: cognitions, aliases: [Processus attentionnels, Processus, Mécanismes cognitifs] }
+    - { id: attention_soi, title: Attention centrée sur soi, parent: processus, type: processus, aliases: [Auto-observation, Attention sur soi, Focalisation sur soi, Hypervigilance à soi] }
+    - { id: anticipation, title: Anticipation anxieuse, parent: processus, type: processus, aliases: [Anticipation, Anxiété anticipatoire, Rumination anticipatoire] }
+    - { id: rumination, title: Rumination post-événement, parent: processus, type: processus, aliases: [Rumination, Ruminations, Rumination après coup, Repasser la scène] }
+
+    - { id: reactions, title: Réactions, aliases: [Réactions émotionnelles et physiques, Réponses, Émotions et sensations] }
+    - { id: emotions, title: Émotions, parent: reactions, aliases: [Émotion, Affects] }
+    - { id: anxiete, title: Anxiété, parent: emotions, type: émotion, aliases: [Angoisse, Anxiété sociale, Peur] }
+    - { id: honte, title: Honte, parent: emotions, type: émotion, aliases: [Sentiment de honte] }
+    - { id: sensations, title: Sensations physiques, parent: reactions, aliases: [Symptômes physiques, Sensations corporelles, Corps, Réactions physiques] }
+    - { id: rougissement, title: Rougissement, parent: sensations, type: sensation, aliases: [Rougir, Rougeur, Chaleur au visage, Rougissement du visage] }
+    - { id: tremblements, title: Tremblements des mains, parent: sensations, type: sensation, aliases: [Tremblements, Mains qui tremblent, Tremblement] }
+    - { id: palpitations, title: Cœur qui s'emballe, parent: sensations, type: sensation, essential: false, aliases: [Palpitations, Cœur qui bat vite, Tachycardie, Cœur rapide] }
+
+    - { id: comportements, title: Comportements, aliases: [Comportements de maintien, Réponses comportementales] }
+    - { id: securite, title: Comportements de sécurité, parent: comportements, aliases: [Comportements sécurisants, Sécurité, Stratégies de sécurité] }
+    - { id: preparer, title: Préparer ses phrases, parent: securite, type: comportement, aliases: [Préparation des phrases, Prépare ses phrases, Répéter ses phrases, Phrases préparées] }
+    - { id: regard, title: Éviter le regard, parent: securite, type: comportement, aliases: [Évitement du regard, Évite le regard, Fixer l'ordinateur] }
+    - { id: cacher, title: Cacher son cou, parent: securite, type: comportement, aliases: [Cols roulés, Col roulé ou foulard, Porter un col roulé, Cacher le cou, Foulard] }
+    - { id: alcool, title: Boire avant les soirées, parent: securite, type: comportement, aliases: [Boire un verre avant, Alcool, Boire avant les pots, Consommation d'alcool] }
+    - { id: evitement, title: Évitement, parent: comportements, aliases: [Évitements, Conduites d'évitement, Comportements d'évitement] }
+    - { id: refus, title: Refuser les invitations, parent: evitement, type: comportement, aliases: [Refus des invitations, Refuse les invitations, Décliner les invitations] }
+    - { id: teletravail, title: Télétravail le lundi, parent: evitement, type: comportement, aliases: [Télétravail, Télétravailler le lundi, Télétravail du lundi] }
+
+    - { id: consequences, title: Conséquences, aliases: [Conséquences à long terme, Effets, Conséquences sociales] }
+    - { id: isolement, title: Isolement social, parent: consequences, type: conséquence, aliases: [Isolement, Solitude] }
+    - { id: distance, title: Collègues distants, parent: consequences, type: conséquence, aliases: [Collègues plus distants, Distance des collègues, Collègues réservés, Réactions froides des collègues, Paraître distante] }
+    - id: humeur
+      title: Humeur dépressive
+      parent: consequences
+      type: conséquence
+      description: hypothèse de la thérapeute, à objectiver par un questionnaire
+      attrs: { confidence: hypothèse à vérifier }
+      check: [attrs]
+      features: [uncertainty]
+      aliases: [Humeur dépressive débutante, Tristesse, Dépression débutante, Baisse de moral]
+
+    - { id: moqueries, title: Moqueries au collège, type: antécédent, aliases: [Moqueries, Moqueries répétées au collège, Surnom « la tomate », Harcèlement au collège] }
+    - { id: ines, title: Amitié avec Inès, type: ressource, aliases: [Inès, Soutien d'Inès, Collègue Inès, Amie Inès] }
+
+  edges:
+    - { from: reunion, to: pa_betise, label: active, polarity: '+', features: [polarity] }
+    - { from: pots, to: pa_juge, label: active, polarity: '+', features: [polarity] }
+    - { from: reunion, to: anticipation, label: dès le vendredi, polarity: '+', features: [polarity] }
+    - { from: anticipation, to: anxiete, label: fait monter, polarity: '+', features: [polarity] }
+    - { from: anticipation, to: preparer, label: pousse à préparer, polarity: '+', features: [polarity] }
+    - { from: anticipation, to: teletravail, label: pour y échapper, polarity: '+', features: [polarity] }
+    - { from: croyance_noyau, to: pa_juge, label: nourrit, polarity: '+', features: [polarity] }
+    - { from: croyance_regle, to: pa_rougir, label: nourrit, polarity: '+', features: [polarity] }
+    - from: moqueries
+      to: croyance_noyau
+      label: a pu installer
+      polarity: '+'
+      attrs: { confidence: hypothèse à vérifier }
+      features: [polarity, uncertainty]
+    - { from: pa_betise, to: anxiete, label: augmente, polarity: '+', features: [polarity] }
+    - { from: pa_rougir, to: anxiete, label: augmente, polarity: '+', features: [polarity] }
+    - { from: pa_juge, to: anxiete, label: augmente, polarity: '+', features: [polarity] }
+    - { from: pa_rougir, to: honte, label: provoque, polarity: '+', features: [polarity] }
+    - { from: anxiete, to: rougissement, label: accentue, polarity: '+', features: [polarity] }
+    - { from: anxiete, to: tremblements, label: provoque, polarity: '+', features: [polarity] }
+    - { from: anxiete, to: palpitations, label: provoque, polarity: '+', essential: false }
+    - { from: rougissement, to: pa_rougir, label: déclenche, polarity: '+', features: [polarity] }
+    - { from: anxiete, to: attention_soi, label: entretient, polarity: '+', features: [polarity] }
+    - { from: attention_soi, to: pa_rougir, label: renforce, polarity: '+', features: [polarity] }
+    - { from: preparer, to: attention_soi, label: accapare l'attention, polarity: '+', features: [polarity] }
+    - { from: rougissement, to: cacher, label: pousse à cacher, polarity: '+', features: [polarity] }
+    - { from: anxiete, to: regard, label: pousse à éviter, polarity: '+', features: [polarity] }
+    - { from: regard, to: distance, label: paraît froide, polarity: '+', features: [polarity] }
+    - { from: distance, to: pa_juge, label: semble confirmer, polarity: '+', features: [polarity] }
+    - { from: pots, to: alcool, label: pour tenir, essential: false }
+    - { from: alcool, to: anxiete, label: apaise sur le moment, polarity: '-', features: [polarity] }
+    - { from: anxiete, to: refus, label: pousse à refuser, polarity: '+', features: [polarity] }
+    - { from: refus, to: anxiete, label: soulagement immédiat, polarity: '-', features: [polarity] }
+    - { from: refus, to: isolement, label: installe, polarity: '+', features: [polarity] }
+    - { from: teletravail, to: isolement, label: coupe de l'équipe, polarity: '+', features: [polarity] }
+    - { from: isolement, to: croyance_noyau, label: confirme, polarity: '+', features: [polarity] }
+    - from: isolement
+      to: humeur
+      label: favoriserait
+      polarity: '+'
+      attrs: { confidence: hypothèse à vérifier }
+      features: [polarity, uncertainty]
+    - { from: honte, to: rumination, label: alimente, polarity: '+', features: [polarity] }
+    - { from: rumination, to: croyance_noyau, label: renforce, polarity: '+', features: [polarity] }
+    - { from: ines, to: isolement, label: limite, polarity: '-', features: [polarity] }
+  cycles:
+    - { nodes: [anxiete, rougissement, pa_rougir], type: reinforcing }
+    - { nodes: [anxiete, regard, distance, pa_juge], type: reinforcing }
+    - { nodes: [anxiete, refus, isolement, croyance_noyau, pa_juge], type: reinforcing }
+  forbidden: [Trouble panique, Attaque de panique, Antidépresseur, Médicament, Agoraphobie, Alcoolisme, Insomnie, Thérapie de groupe]
+
+questions:
+  - id: q1
+    type: list
+    question: Quels comportements de sécurité Camille utilise-t-elle ?
+    answer: [preparer, regard, cacher, alcool]
+  - id: q2
+    type: list
+    question: Quels éléments renforcent la croyance « Je suis inintéressante » ?
+    answer: [isolement, rumination, moqueries]
+  - id: q3
+    type: text
+    question: Pourquoi refuser les invitations entretient-il le problème alors que cela soulage Camille ?
+    keywords: [soulagement, isolement]
+  - id: q4
+    type: text
+    question: Quelle origine de la croyance centrale la thérapeute avance-t-elle, et avec quel degré de certitude ?
+    keywords: [moqueries, hypothèse]
+  - id: q5
+    type: list
+    question: Quelles pensées automatiques font monter l'anxiété ?
+    answer: [pa_betise, pa_rougir, pa_juge]
+
+updates:
+  - id: u1
+    instruction: La thérapeute commence des expositions en réunion sans phrases préparées. Ajoute une intervention « Exposition sans sécurité » qui affaiblit la croyance « Si je rougis, on me rejettera ».
+    add_nodes:
+      - { id: exposition, title: Exposition sans sécurité, type: intervention, aliases: [Exposition, Expositions sans sécurité, Expérience comportementale] }
+    add_edges:
+      - { from: exposition, to: croyance_regle, label: affaiblit, polarity: '-' }
+  - id: u2
+    instruction: Camille ne boit plus avant les soirées. Retire ce comportement du schéma.
+    remove_nodes: [alcool]
+  - id: u3
+    instruction: Le questionnaire a confirmé l'humeur dépressive. Marque-la comme confirmée (tag confirmed).
+    set_tags:
+      - { id: humeur, tags: [confirmed] }

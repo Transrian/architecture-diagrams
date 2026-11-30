@@ -32,6 +32,8 @@ npm --prefix build run typecheck         # scoped pure-module JSDoc checks, no e
 node skills/architecture-diagrams/scripts/diagram.mjs check <file.c4>   # verdict for any diagram
 ```
 
+`bench/` is a separate format benchmark (own `package.json`, see `bench/README.md`); it imports `src/core/vocab.js` and the built engine but is not part of the build, `npm test` or the source budgets.
+
 The generated files (`skills/architecture-diagrams/scripts/`, `skills/architecture-diagrams/assets/`, `build/generated/`) are git-ignored. Never edit them by hand: edit `src/` and rebuild. `src/cli/assets.mjs` points at `skills/architecture-diagrams/` from the source tree; `build/build.mjs` replaces it in the bundled CLI so the script finds `SKILL.md` and its assets in its own skill directory. The engine stays out of the CLI bundle: it is imported from a computed URL.
 
 The engine bundles replace LikeC4 dependencies the engine never runs (`@likec4/config`, `@likec4/generators`, `picomatch`, `@logtape/logtape`; with them zod and json5) with the stubs in `build/stubs/` (`unused-modules` plugin in `build/build.mjs`). A stubbed function the engine should never call throws "not available in architecture-diagrams": if a LikeC4 upgrade starts calling one, remove that stub instead of extending it. `test/engine-bundle.test.mjs` keeps the removed packages out and the offline engine under 2.7 MB.

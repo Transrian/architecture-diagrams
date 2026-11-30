@@ -1,0 +1,210 @@
+id: 10-hist-causes
+title: Causes de la révolte de Sarrevel (1891)
+domain: history
+language: fr
+features: [hierarchy, attribution, time, uncertainty, edge_on_edge]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Je prépare un TD sur la révolte de Sarrevel de 1891 à partir de ces trois extraits d'historiens.
+  Fais-moi un schéma des causes : causes de fond, conjoncture, déclencheurs et acteurs, avec les
+  liens de cause à effet. Je veux voir qui affirme quoi, les dates, les liens dont les auteurs ne
+  sont pas sûrs, et les points où un historien en contredit un autre.
+
+gold:
+  nodes:
+    - id: revolte
+      title: Révolte de Sarrevel
+      aliases: [Révolte de 1891, Révolte de Sarrevel (1891), Insurrection de Sarrevel, Soulèvement de Sarrevel, Révolte, Insurrection de 1891]
+      type: event
+      attrs: { when: mars 1891 }
+      check: [attrs]
+      features: [time]
+
+    - id: structurelles
+      title: Causes structurelles
+      aliases: [Causes de fond, Causes profondes, Structurel, Causes de longue durée, Longue durée]
+    - id: declin
+      title: Déclin du tissage à domicile
+      parent: structurelles
+      type: cause
+      aliases: [Déclin du tissage, Crise du tissage à domicile, Mécanisation, Déclin du travail à domicile]
+    - id: impot_sel
+      title: Impôt sur le sel
+      parent: structurelles
+      type: cause
+      aliases: [Hausse de l'impôt sur le sel, Impôt du sel, Taxe sur le sel, Gabelle, Pression fiscale]
+    - id: suffrage
+      title: Suffrage censitaire
+      parent: structurelles
+      type: cause
+      aliases: [Charte de 1852, Exclusion politique, Exclusion du vote, Suffrage censitaire (1852)]
+    - id: exode
+      title: Exode rural
+      parent: structurelles
+      type: cause
+      aliases: [Afflux de ruraux, Migration rurale, Afflux de paysans]
+
+    - id: conjoncturelles
+      title: Causes conjoncturelles
+      aliases: [Conjoncture, Crise de 1889-1891, Causes de court terme, Crise conjoncturelle]
+    - id: recoltes
+      title: Mauvaises récoltes
+      parent: conjoncturelles
+      type: cause
+      aliases: [Mauvaises récoltes 1889-1890, Récoltes de 1889-1890, Disette]
+    - id: prix_pain
+      title: Hausse du prix du pain
+      parent: conjoncturelles
+      type: cause
+      aliases: [Prix du pain, Cherté du pain, Vie chère, Émeutes de la faim]
+    - id: krach
+      title: Krach de la Banque de Sarrevel
+      parent: conjoncturelles
+      type: event
+      aliases: [Krach bancaire, Krach de 1890, Banque de Sarrevel, Faillite de la Banque, Crise financière]
+    - id: fermeture
+      title: Fermeture des filatures Daubrac
+      parent: conjoncturelles
+      type: event
+      aliases: [Fermeture des filatures, Filatures Daubrac, Licenciements Daubrac, Fermeture Daubrac]
+    - id: chomage
+      title: Chômage ouvrier
+      parent: conjoncturelles
+      type: cause
+      aliases: [Chômage, Chômage de masse]
+
+    - id: declencheurs
+      title: Déclencheurs
+      aliases: [Causes immédiates, Événements déclencheurs, Étincelles]
+    - id: octroi
+      title: Décret sur l'octroi des grains
+      parent: declencheurs
+      type: event
+      aliases: [Octroi des grains, Décret d'octroi, Octroi, Taxe d'octroi]
+    - id: arrestation
+      title: Arrestation de Mathis Orlan
+      parent: declencheurs
+      type: event
+      aliases: [Arrestation d'Orlan, Arrestation du meneur, Arrestation]
+    - id: fusillade
+      title: Fusillade du pont des Carmes
+      parent: declencheurs
+      type: event
+      aliases: [Fusillade, Pont des Carmes, Massacre du pont des Carmes]
+
+    - id: acteurs
+      title: Acteurs
+      aliases: [Protagonistes, Forces en présence, Acteurs politiques]
+    - id: tisserands
+      title: Ouvriers tisserands
+      parent: acteurs
+      type: group
+      aliases: [Tisserands, Ouvriers, Insurgés, Ouvriers du textile]
+    - id: ligue
+      title: Ligue des Compagnons
+      parent: acteurs
+      type: organisation
+      aliases: [Compagnons, La Ligue, Ligue, Société secrète]
+    - id: garde
+      title: Garde grand-ducale
+      parent: acteurs
+      type: institution
+      aliases: [Garde, Garde ducale, Troupe]
+    - id: grand_duc
+      title: Grand-duc Albéric III
+      parent: acteurs
+      type: person
+      aliases: [Albéric III, Le grand-duc, Grand-duc]
+
+    - id: historiens
+      title: Historiens
+      aliases: [Historiographie, Interprétations, Thèses, Auteurs]
+    - id: brassac
+      title: Odile Brassac
+      parent: historiens
+      type: person
+      description: Les Métiers brisés (1958), lecture de longue durée
+      aliases: [Brassac, Thèse de Brassac, Brassac (1958)]
+    - id: kreutz
+      title: Anselm Kreutz
+      parent: historiens
+      type: person
+      description: La Faim et le Fusil (1971), crise de subsistance
+      aliases: [Kreutz, Thèse de Kreutz, Kreutz (1971)]
+    - id: ferrandier
+      title: Lucien Ferrandier
+      parent: historiens
+      type: person
+      description: Sarrevel, mars 1891 (1994), histoire politique
+      aliases: [Ferrandier, Thèse de Ferrandier, Ferrandier (1994)]
+
+  edges:
+    - { from: declin, to: fermeture, label: fragilise, attrs: { source: Brassac, when: 1860-1890 }, features: [attribution, time] }
+    - { id: e_krach, from: krach, to: fermeture, label: prive de crédit, attrs: { source: Kreutz, when: novembre 1890 }, features: [attribution, time] }
+    - { from: brassac, to: e_krach, label: conteste, features: [edge_on_edge] }
+    - { from: fermeture, to: chomage, label: licenciements, attrs: { when: décembre 1890 }, features: [time] }
+    - { from: chomage, to: revolte, label: nourrit la colère, attrs: { source: Kreutz }, features: [attribution] }
+    - { from: exode, to: chomage, label: gonfle la main-d'œuvre, attrs: { source: Brassac, confidence: probable }, features: [attribution, uncertainty] }
+    - { from: recoltes, to: prix_pain, label: fait monter, attrs: { source: Kreutz, when: 1889-1890 }, features: [attribution, time] }
+    - { from: octroi, to: prix_pain, label: renchérit le grain, attrs: { when: 1er mars 1891 }, features: [time] }
+    - { from: prix_pain, to: revolte, label: provoque, attrs: { source: Kreutz }, features: [attribution] }
+    - { id: e_impot, from: impot_sel, to: revolte, label: ressentiment fiscal, attrs: { source: Brassac, when: '1874' }, features: [attribution, time] }
+    - { from: ferrandier, to: e_impot, label: conteste, features: [edge_on_edge] }
+    - { from: suffrage, to: ligue, label: pousse à la clandestinité, attrs: { source: Ferrandier }, features: [attribution] }
+    - { id: e_ligue, from: ligue, to: revolte, label: organise, attrs: { source: Ferrandier }, features: [attribution] }
+    - { from: kreutz, to: e_ligue, label: conteste, features: [edge_on_edge] }
+    - { from: grand_duc, to: octroi, label: promulgue, attrs: { when: 1er mars 1891 }, features: [time] }
+    - { from: grand_duc, to: arrestation, label: aurait ordonné, attrs: { source: Ferrandier, confidence: hypothèse, when: 3 mars 1891 }, features: [attribution, uncertainty, time] }
+    - { from: arrestation, to: fusillade, label: provoque une manifestation, attrs: { when: 5 mars 1891 }, features: [time] }
+    - { from: garde, to: fusillade, label: tire sur la foule }
+    - { id: e_fusillade, from: fusillade, to: revolte, label: déclenche, attrs: { source: Ferrandier, when: 5 mars 1891 }, features: [attribution, time] }
+    - { from: brassac, to: e_fusillade, label: simple prétexte, features: [edge_on_edge] }
+    - { from: tisserands, to: revolte, label: se soulèvent }
+  forbidden: [Épidémie, Choléra, Exposition universelle, Exposition de Brévance, Comité de salut, Régiments de province]
+
+questions:
+  - id: q1
+    type: list
+    question: Quels événements de mars 1891 ont précédé ou déclenché la révolte ?
+    answer: [octroi, arrestation, fusillade]
+  - id: q2
+    type: text
+    question: Quel lien causal Anselm Kreutz conteste-t-il, et quelle explication propose-t-il à la place ?
+    keywords: [Ligue, spontané]
+  - id: q3
+    type: list
+    question: Quelles causes de fond Odile Brassac avance-t-elle pour expliquer la révolte ?
+    answer: [declin, impot_sel, exode]
+  - id: q4
+    type: text
+    question: Pourquoi Lucien Ferrandier rejette-t-il le rôle de l'impôt sur le sel ?
+    keywords: ['1886', réduit]
+  - id: q5
+    type: list
+    question: Quels historiens contestent explicitement un lien causal affirmé par un autre ?
+    answer: [brassac, kreutz, ferrandier]
+
+updates:
+  - id: u1
+    instruction: >-
+      De nouvelles archives montrent que l'arrestation de Mathis Orlan a été ordonnée par le préfet de
+      police Vauquelin, et non par le grand-duc. Ajoute le préfet parmi les acteurs et corrige le lien.
+    add_nodes:
+      - { id: prefet, title: Préfet Vauquelin, parent: acteurs, type: person, aliases: [Vauquelin, Préfet de police, Préfet de police Vauquelin] }
+    remove_edges:
+      - { from: grand_duc, to: arrestation }
+    add_edges:
+      - { from: prefet, to: arrestation, label: ordonne, attrs: { when: 3 mars 1891 } }
+  - id: u2
+    instruction: >-
+      Ajoute une quatrième historienne, Marthe Quillon (2009), selon qui la presse ouvrière, en
+      particulier le journal L'Aube de Sarrevel, a contribué à la révolte (cause conjoncturelle).
+    add_nodes:
+      - { id: quillon, title: Marthe Quillon, parent: historiens, type: person, aliases: [Quillon, Thèse de Quillon] }
+      - { id: presse, title: Presse ouvrière, parent: conjoncturelles, type: cause, aliases: [L'Aube de Sarrevel, Journal L'Aube, Presse] }
+    add_edges:
+      - { from: presse, to: revolte, label: mobilise, attrs: { source: Quillon } }
+  - id: u3
+    instruction: Renomme « Fusillade du pont des Carmes » en « Massacre du pont des Carmes », comme dans les sources ouvrières.
+    rename:
+      - { id: fusillade, title: Massacre du pont des Carmes }

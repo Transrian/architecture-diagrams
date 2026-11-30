@@ -1,0 +1,268 @@
+id: 11-law-eligibility
+title: Éligibilité à la Prime Habitat Varenne
+domain: law
+language: fr
+features: [hierarchy, logic, edge_on_edge]
+tasks: [create, update, qa]
+brief: |
+  Voici le règlement de la nouvelle aide régionale à la rénovation. Fais-moi un schéma des règles
+  d'éligibilité : quelles conditions se cumulent (ET), lesquelles sont alternatives (OU), quelles
+  dérogations s'appliquent à quelle règle, et ce qui détermine le montant. Range tout par article.
+
+gold:
+  nodes:
+    - id: eligibilite
+      title: Éligibilité à l'aide
+      type: ET
+      description: art. 2, conditions cumulatives des articles 3 à 6 et 9
+      aliases: [Éligibilité, Demandeur éligible, Principe d'éligibilité, Article 2, Art. 2, Éligibilité à la prime, Aide accordée]
+      check: [type]
+      features: [logic]
+
+    - id: art3
+      title: Article 3
+      aliases: [Art. 3, Article 3 — Qualité du demandeur, Qualité du demandeur (art. 3)]
+    - id: qualite
+      title: Qualité du demandeur
+      parent: art3
+      type: OU
+      aliases: [Demandeur, Qualité, Bénéficiaires, Demandeur éligible (art. 3)]
+      check: [type]
+      features: [logic]
+    - id: occupant
+      title: Propriétaire occupant
+      parent: art3
+      type: condition
+      aliases: [Occupant, Propriétaire occupant du logement]
+    - id: bailleur
+      title: Propriétaire bailleur
+      parent: art3
+      type: condition
+      aliases: [Bailleur, Propriétaire bailleur du logement]
+
+    - id: art4
+      title: Article 4
+      aliases: [Art. 4, Article 4 — Logement, Conditions relatives au logement]
+    - id: logement
+      title: Logement éligible
+      parent: art4
+      type: ET
+      aliases: [Conditions logement, Logement, Conditions relatives au logement (ET)]
+      check: [type]
+      features: [logic]
+    - id: region
+      title: Situé en Haute-Varenne
+      parent: art4
+      type: condition
+      aliases: [Situé dans la région, Logement en Haute-Varenne, Localisation, Haute-Varenne]
+    - id: anciennete
+      title: Achevé depuis plus de 15 ans
+      parent: art4
+      type: condition
+      aliases: [Achevé depuis plus de quinze ans, Plus de 15 ans, Ancienneté du logement, Logement de plus de 15 ans]
+    - id: residence
+      title: Résidence principale
+      parent: art4
+      type: condition
+      aliases: [Résidence principale du propriétaire ou du locataire]
+
+    - id: art5
+      title: Article 5
+      aliases: [Art. 5, Article 5 — Ressources, Condition de ressources (art. 5)]
+    - id: ressources
+      title: Ressources sous le plafond
+      parent: art5
+      type: condition
+      aliases: [Condition de ressources, Plafond de ressources, Revenu sous plafond, RFR sous plafond, Revenu fiscal sous plafond]
+    - id: conventionnement
+      title: Loyer conventionné
+      parent: art5
+      type: dérogation
+      description: bailleur engagé 9 ans par convention avec l'ARH (loyer plafonné)
+      aliases: [Convention de loyer, Conventionnement, Loyer conventionné 9 ans, Bailleur conventionné, Loyer plafonné]
+
+    - id: art6
+      title: Article 6
+      aliases: [Art. 6, Article 6 — Travaux, Conditions relatives aux travaux]
+    - id: travaux
+      title: Travaux éligibles
+      parent: art6
+      type: ET
+      aliases: [Conditions travaux, Travaux, Conditions relatives aux travaux (ET)]
+      check: [type]
+      features: [logic]
+    - id: nature
+      title: Nature des travaux
+      parent: art6
+      type: OU
+      aliases: [Natures de travaux, Type de travaux, Travaux éligibles par nature]
+      check: [type]
+      features: [logic]
+    - id: isolation
+      title: Isolation thermique
+      parent: art6
+      type: condition
+      aliases: [Isolation, Isolation des murs]
+    - id: chauffage
+      title: Chauffage performant
+      parent: art6
+      type: condition
+      aliases: [Installation d'un chauffage performant, Chauffage, Pompe à chaleur, Chaudière biomasse]
+    - id: ventilation
+      title: Ventilation
+      parent: art6
+      type: condition
+      aliases: [VMC, Ventilation mécanique contrôlée, Installation d'une ventilation]
+    - id: qualivert
+      title: Entreprise labellisée Qualivert
+      parent: art6
+      type: condition
+      aliases: [Label Qualivert, Qualivert, Entreprise Qualivert, Entreprise labellisée]
+    - id: autorenov
+      title: Auto-rénovation accompagnée
+      parent: art6
+      type: dérogation
+      description: isolation des combles par le propriétaire, avec un conseiller
+      aliases: [Auto-rénovation, Accompagnement par un conseiller, Isolation des combles par le propriétaire]
+
+    - id: art7
+      title: Article 7
+      aliases: [Art. 7, Article 7 — Montant, Montant de l'aide, Montants]
+    - id: prime_base
+      title: Prime de base
+      parent: art7
+      type: montant
+      description: 20 % des travaux HT, max 6 000 €
+      aliases: [Prime de base 20 %, Taux de base]
+    - id: majoration
+      title: Critères de majoration
+      parent: art7
+      type: OU
+      aliases: [Majoration, Conditions de majoration, Conditions du taux majoré]
+      check: [type]
+      features: [logic]
+    - id: modeste
+      title: Ménage modeste
+      parent: art7
+      type: condition
+      aliases: [Ménage aux revenus modestes, Plafond modeste, Revenus modestes]
+    - id: zrr
+      title: Zone de revitalisation rurale
+      parent: art7
+      type: condition
+      aliases: [ZRR, Logement en ZRR, Zone rurale]
+    - id: prime_majoree
+      title: Prime majorée
+      parent: art7
+      type: montant
+      description: 35 % des travaux HT, max 10 000 €, non cumulable avec la base
+      aliases: [Prime majorée 35 %, Taux majoré]
+    - id: passoire
+      title: Sortie de passoire thermique
+      parent: art7
+      type: condition
+      aliases: [Sortie de passoire, Passage de F/G à D, Étiquette F ou G vers D, Gain d'étiquette]
+    - id: bonus
+      title: Bonus sortie de passoire
+      parent: art7
+      type: montant
+      description: 1 500 € en plus de la prime
+      aliases: [Bonus passoire, Bonus 1 500 €, Bonus « sortie de passoire »]
+
+    - id: art8
+      title: Article 8
+      aliases: [Art. 8, Article 8 — Exclusion, Exclusions]
+    - id: deja_versee
+      title: Prime déjà versée (5 ans)
+      parent: art8
+      type: exclusion
+      aliases: [Prime versée depuis moins de 5 ans, Prime déjà versée, Aide perçue dans les 5 ans, Versement dans les cinq ans, Exclusion, Prime versée il y a moins de 5 ans]
+    - id: sinistre
+      title: Sinistre reconnu
+      parent: art8
+      type: dérogation
+      aliases: [Catastrophe naturelle, Sinistre catastrophe naturelle, Arrêté de catastrophe naturelle]
+
+    - id: art9
+      title: Article 9
+      aliases: [Art. 9, Article 9 — Dépôt, Dépôt de la demande]
+    - id: depot
+      title: Dépôt avant travaux
+      parent: art9
+      type: condition
+      aliases: [Demande avant travaux, Dépôt de la demande avant travaux, Dépôt préalable]
+    - id: urgence
+      title: Travaux d'urgence
+      parent: art9
+      type: dérogation
+      description: panne totale de chauffage entre novembre et mars, dépôt sous 3 mois
+      aliases: [Urgence, Panne de chauffage, Travaux d'urgence (panne de chauffage)]
+
+  edges:
+    - { from: occupant, to: qualite, label: ou, features: [logic] }
+    - { from: bailleur, to: qualite, label: ou, features: [logic] }
+    - { from: qualite, to: eligibilite, label: condition (art. 3), features: [logic] }
+    - { from: region, to: logement, label: et, features: [logic] }
+    - { from: anciennete, to: logement, label: et, features: [logic] }
+    - { from: residence, to: logement, label: et, features: [logic] }
+    - { from: logement, to: eligibilite, label: condition (art. 4), features: [logic] }
+    - { id: e_ressources, from: ressources, to: eligibilite, label: condition (art. 5), features: [logic] }
+    - { from: conventionnement, to: e_ressources, label: par dérogation, features: [edge_on_edge] }
+    - { from: isolation, to: nature, label: ou, features: [logic] }
+    - { from: chauffage, to: nature, label: ou, features: [logic] }
+    - { from: ventilation, to: nature, label: ou, features: [logic] }
+    - { from: nature, to: travaux, label: et, features: [logic] }
+    - { id: e_qualivert, from: qualivert, to: travaux, label: et, features: [logic] }
+    - { from: autorenov, to: e_qualivert, label: par dérogation, features: [edge_on_edge] }
+    - { from: travaux, to: eligibilite, label: condition (art. 6), features: [logic] }
+    - { id: e_depot, from: depot, to: eligibilite, label: condition (art. 9), features: [logic] }
+    - { from: urgence, to: e_depot, label: par dérogation, features: [edge_on_edge] }
+    - { id: e_exclusion, from: deja_versee, to: eligibilite, label: exclut, polarity: '-' }
+    - { from: sinistre, to: e_exclusion, label: par dérogation, features: [edge_on_edge] }
+    - { from: eligibilite, to: prime_base, label: ouvre droit à }
+    - { from: modeste, to: majoration, label: ou, features: [logic] }
+    - { from: zrr, to: majoration, label: ou, features: [logic] }
+    - { from: majoration, to: prime_majoree, label: taux porté à 35 % }
+    - { from: eligibilite, to: prime_majoree, label: si éligible }
+    - { from: passoire, to: bonus, label: déclenche }
+    - { from: eligibilite, to: bonus, label: si éligible }
+  forbidden: [Société civile immobilière, SCI, Remplacement de fenêtres, Fenêtres, Résidence secondaire, Usufruitier, Contrôle sur place, Plafond 80 %]
+
+questions:
+  - id: q1
+    type: list
+    question: Quelles natures de travaux peuvent être financées ?
+    answer: [isolation, chauffage, ventilation]
+  - id: q2
+    type: text
+    question: Un propriétaire bailleur dont les locataires dépassent le plafond de ressources peut-il obtenir l'aide, et à quelle condition ?
+    keywords: [convention, loyer]
+  - id: q3
+    type: list
+    question: Quelles conditions permettent d'obtenir le taux majoré de 35 % ?
+    answer: [modeste, zrr]
+  - id: q4
+    type: text
+    question: Un propriétaire a reçu la prime il y a trois ans ; sa maison vient d'être inondée. Peut-il la redemander, et pourquoi ?
+    keywords: [dérogation, catastrophe]
+  - id: q5
+    type: list
+    question: Quelles conditions relatives au logement doivent être réunies ?
+    answer: [region, anciennete, residence]
+
+updates:
+  - id: u1
+    instruction: Le conseil régional ajoute une condition à l'article 4, le logement doit avoir fait l'objet d'un audit énergétique préalable.
+    add_nodes:
+      - { id: audit, title: Audit énergétique préalable, parent: art4, type: condition, aliases: [Audit énergétique, Audit préalable] }
+    add_edges:
+      - { from: audit, to: logement, label: et }
+  - id: u2
+    instruction: La dérogation pour l'auto-rénovation accompagnée est supprimée du règlement.
+    remove_nodes: [autorenov]
+  - id: u3
+    instruction: Les logements situés en quartier prioritaire de la ville ouvrent eux aussi droit à la prime majorée (nouvelle condition alternative à l'article 7).
+    add_nodes:
+      - { id: qpv, title: Quartier prioritaire, parent: art7, type: condition, aliases: [QPV, Quartier prioritaire de la ville] }
+    add_edges:
+      - { from: qpv, to: majoration, label: ou }

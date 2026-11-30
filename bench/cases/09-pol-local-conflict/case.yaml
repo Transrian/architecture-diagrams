@@ -1,0 +1,155 @@
+id: 09-pol-local-conflict
+title: Conflit de la retenue de Pré-Rond
+domain: politics
+language: fr
+features: [hierarchy, attribution, uncertainty, asymmetry, polarity]
+tasks: [create, update, qa, reorganize]
+brief: |
+  Je dois animer une réunion de médiation sur le projet de retenue de Pré-Rond. À partir de
+  ces articles, communiqués et de la synthèse de l'enquête publique, fais-moi une carte neutre
+  du conflit : les acteurs et leurs camps, qui soutient ou s'oppose au projet, qui pèse sur qui,
+  et les affirmations contestées, en indiquant qui affirme quoi et ce qui reste incertain.
+
+gold:
+  nodes:
+    - { id: projet, title: Retenue de Pré-Rond, type: projet, aliases: [Projet de retenue, Retenue d'eau de Pré-Rond, Projet de Pré-Rond, Bassin de Pré-Rond, Retenue] }
+
+    - { id: pour, title: Partisans du projet, aliases: [Partisans, Camp des partisans, Coalition favorable, Pour le projet, Soutiens du projet, Pro-projet] }
+    - { id: cooperative, title: Coopérative du Val de Vionne, parent: pour, type: acteur, aliases: [Coopérative, Coopérative agricole, Coopérative agricole du Val de Vionne, CAVV, Coopérative agricole Val de Vionne] }
+    - { id: hydrosol, title: Hydrosol Ingénierie, parent: pour, type: entreprise, aliases: [Hydrosol, Bureau d'études Hydrosol, Bureau d'études] }
+    - { id: conseil_regional, title: Conseil régional, parent: pour, type: institution, aliases: [Région, Le conseil régional] }
+
+    - { id: contre, title: Opposants au projet, aliases: [Opposants, Coalition d'opposants, Coalition des opposants, Contre le projet, Anti-projet] }
+    - { id: collectif, title: Collectif Vionne Vivante, parent: contre, type: acteur, aliases: [Collectif, Vionne Vivante, Collectif environnemental] }
+    - { id: peche, title: Fédération de pêche, parent: contre, type: acteur, aliases: [Fédération départementale de pêche, Pêcheurs, Fédération de pêche départementale] }
+    - { id: riverains, title: Riverains de Pré-Rond, parent: contre, type: acteur, aliases: [Riverains, Association des riverains, Association des riverains de Pré-Rond] }
+
+    - { id: etat, title: État et arbitres, aliases: [Services de l'État, Autorités, Arbitres, Pouvoirs publics, Acteurs publics, Financeurs publics et État, Institutions] }
+    - { id: prefecture, title: Préfecture, parent: etat, type: institution, aliases: [Préfet, La préfecture] }
+    - { id: agence_eau, title: Agence de l'eau, parent: etat, type: institution, aliases: [L'agence de l'eau, Agence de l'eau du bassin] }
+    - { id: commissaire, title: Commissaire enquêteur, parent: etat, type: personne, aliases: [Enquête publique, Commissaire-enquêteur, Le commissaire enquêteur] }
+
+    - { id: affirmations, title: Affirmations contestées, aliases: [Affirmations, Faits contestés, Points contestés, Controverses, Chiffres contestés, Arguments] }
+    - id: debit_coop
+      title: Débit réduit de 3 % au plus
+      parent: affirmations
+      type: affirmation
+      attrs: { source: coopérative, confidence: incertain }
+      check: [attrs]
+      features: [attribution, uncertainty]
+      aliases: [Débit -3 %, Baisse de débit de 3 %, Baisse du débit de 3 %, Baisse de 3 % du débit, Débit d'été -3 %, Débit réduit de 3 %, Impact sur le débit 3 %, -3 % de débit]
+    - id: debit_coll
+      title: Débit réduit jusqu'à 20 %
+      parent: affirmations
+      type: affirmation
+      attrs: { source: collectif, confidence: incertain }
+      check: [attrs]
+      features: [attribution, uncertainty]
+      aliases: [Débit -20 %, Baisse de débit jusqu'à 20 %, Baisse du débit jusqu'à 20 %, Baisse de 20 % du débit, Débit d'été -20 %, Débit réduit de 20 %, Impact sur le débit 20 %, -20 % de débit, Jusqu'à 20 % en août]
+    - id: benef_coop
+      title: 38 exploitations bénéficiaires
+      parent: affirmations
+      type: affirmation
+      attrs: { source: coopérative }
+      check: [attrs]
+      features: [attribution]
+      aliases: [38 exploitations, 38 bénéficiaires, 38 exploitations servies]
+    - id: benef_coll
+      title: 12 exploitations captent 80 %
+      parent: affirmations
+      type: affirmation
+      attrs: { source: collectif }
+      check: [attrs]
+      features: [attribution]
+      aliases: [12 exploitations, 12 exploitations captent 80 % de l'eau, 80 % pour 12 exploitations, 12 exploitations 80 %]
+    - id: frayeres_peche
+      title: Frayères de truite menacées
+      parent: affirmations
+      type: affirmation
+      attrs: { source: fédération de pêche, confidence: incertain }
+      check: [attrs]
+      features: [attribution, uncertainty]
+      aliases: [Frayères menacées, Frayères de truite fario menacées, Truite fario menacée, Présence de frayères]
+    - id: frayeres_hydro
+      title: Aucune frayère sur le site
+      parent: affirmations
+      type: affirmation
+      attrs: { source: Hydrosol, confidence: incertain }
+      check: [attrs]
+      features: [attribution, uncertainty]
+      aliases: [Pas de frayère, Aucune frayère, Absence de frayères, Aucune frayère observée]
+    - id: emplois
+      title: 150 emplois préservés
+      parent: affirmations
+      type: affirmation
+      attrs: { source: conseil régional, confidence: incertain }
+      check: [attrs]
+      features: [attribution, uncertainty]
+      aliases: [150 emplois, 150 emplois sauvés, Préserver 150 emplois]
+
+  edges:
+    # Positions on the project
+    - { from: cooperative, to: projet, label: porte le projet, polarity: '+', features: [polarity] }
+    - { from: hydrosol, to: projet, label: conçoit et défend, polarity: '+', features: [polarity] }
+    - { from: conseil_regional, to: projet, label: soutient (subvention 20 %), polarity: '+', features: [polarity] }
+    - { from: collectif, to: projet, label: s'oppose, polarity: '-', features: [polarity] }
+    - { from: peche, to: projet, label: s'oppose, polarity: '-', features: [polarity] }
+    - { from: riverains, to: projet, label: s'opposent, polarity: '-', features: [polarity] }
+    - { from: agence_eau, to: projet, label: finance 60 % sous conditions, polarity: '+', features: [polarity] }
+    - { from: prefecture, to: projet, label: autorise par arrêté, polarity: '+', features: [polarity] }
+    - { from: commissaire, to: projet, label: avis favorable avec réserves, polarity: '+', features: [polarity] }
+    # Influence (one way)
+    - { from: cooperative, to: hydrosol, label: commande l'étude d'impact, features: [asymmetry] }
+    - { from: agence_eau, to: cooperative, label: conditionne son aide, features: [asymmetry] }
+    - { from: prefecture, to: cooperative, label: impose des conditions, features: [asymmetry] }
+    - { from: collectif, to: prefecture, label: recours gracieux (rejeté), features: [asymmetry] }
+    # Who claims what
+    - { from: cooperative, to: debit_coop, label: affirme }
+    - { from: collectif, to: debit_coll, label: affirme }
+    - { from: cooperative, to: benef_coop, label: affirme }
+    - { from: collectif, to: benef_coll, label: affirme }
+    - { from: peche, to: frayeres_peche, label: affirme }
+    - { from: hydrosol, to: frayeres_hydro, label: affirme }
+    - { from: conseil_regional, to: emplois, label: affirme }
+    # Contested claims
+    - { from: debit_coll, to: debit_coop, label: contredit, polarity: '-', features: [polarity] }
+    - { from: benef_coll, to: benef_coop, label: relativise, polarity: '-', features: [polarity] }
+    - { from: frayeres_hydro, to: frayeres_peche, label: contredit, polarity: '-', features: [polarity] }
+    - { from: collectif, to: emplois, label: conteste, polarity: '-', features: [polarity] }
+  forbidden: [Tribunal administratif, Ministère de l'Écologie, Office français de la biodiversité, Chambre d'agriculture, Syndicat agricole, Député, Parti politique, Agence régionale de santé]
+
+questions:
+  - id: q1
+    type: list
+    question: Quels acteurs s'opposent au projet ?
+    answer: [collectif, peche, riverains]
+  - id: q2
+    type: list
+    question: Quels acteurs financent le projet ?
+    answer: [agence_eau, conseil_regional]
+  - id: q3
+    type: text
+    question: Que disent la coopérative et le collectif sur l'effet de la retenue sur le débit de la Vionne, et que sait-on vraiment ?
+    keywords: ['3', '20', incertain]
+  - id: q4
+    type: list
+    question: Quels acteurs imposent des conditions à la coopérative ?
+    answer: [agence_eau, prefecture]
+
+updates:
+  - id: u1
+    instruction: La commune de Montaurel a voté une motion contre le projet. Ajoute-la parmi les opposants.
+    add_nodes:
+      - { id: commune, title: Commune de Montaurel, parent: contre, type: institution, aliases: [Montaurel, Mairie de Montaurel, Conseil municipal de Montaurel] }
+    add_edges:
+      - { from: commune, to: projet, label: motion contre, polarity: '-' }
+  - id: u2
+    instruction: Le conseil régional se retire du dossier. Supprime-le, ainsi que son affirmation sur les emplois.
+    remove_nodes: [conseil_regional, emplois]
+  - id: u3
+    instruction: Saisi par le collectif, le tribunal administratif a suspendu l'arrêté préfectoral. Ajoute le tribunal avec les acteurs de l'État et ses liens.
+    add_nodes:
+      - { id: tribunal, title: Tribunal administratif, parent: etat, type: institution, aliases: [TA, Le tribunal administratif] }
+    add_edges:
+      - { from: collectif, to: tribunal, label: saisit }
+      - { from: tribunal, to: projet, label: suspend l'arrêté, polarity: '-' }

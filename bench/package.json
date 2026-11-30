@@ -1,0 +1,18 @@
+{
+  "name": "diagram-format-bench",
+  "private": true,
+  "type": "module",
+  "description": "Benchmark: which diagram source format can LLMs, including small ones, write reliably?",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "validate": "node run.mjs validate",
+    "plan": "node run.mjs plan",
+    "selftest": "node run.mjs run --config config.mock.json --run selftest --fresh"
+  },
+  "dependencies": {
+    "jsdom": "^26.1.0",
+    "mermaid": "^11.12.0",
+    "yaml": "^2.8.1"
+  }
+}

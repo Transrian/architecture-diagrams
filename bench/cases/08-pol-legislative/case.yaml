@@ -1,0 +1,155 @@
+id: 08-pol-legislative
+title: Procédure législative en France
+domain: politics
+language: fr
+features: [hierarchy, flows, cycles, logic, reciprocity]
+tasks: [create, update, qa, memory, reorganize]
+brief: |
+  Fais-moi un schéma de la procédure législative ordinaire en France, de l'initiative d'un
+  projet de loi jusqu'à sa publication : les institutions qui interviennent, les étapes,
+  la navette entre les deux assemblées et ses issues possibles, et les contrôles mutuels
+  entre l'exécutif et l'Assemblée nationale.
+
+gold:
+  nodes:
+    - { id: executif, title: Exécutif, aliases: [Pouvoir exécutif] }
+    - { id: president, title: Président de la République, parent: executif, type: institution, aliases: [Président, Chef de l'État, PR] }
+    - { id: gouvernement, title: Gouvernement, parent: executif, type: institution, aliases: [Le Gouvernement] }
+    - { id: premier_ministre, title: Premier ministre, parent: executif, type: institution, aliases: [PM, Chef du Gouvernement] }
+    - { id: conseil_ministres, title: Conseil des ministres, parent: executif, type: instance, aliases: [Délibération en Conseil des ministres, Conseil des ministres (délibération)] }
+
+    - { id: textes, title: Initiative, aliases: [Initiative des lois, Textes, Origine du texte] }
+    - { id: projet, title: Projet de loi, parent: textes, type: texte, aliases: [Projet, Projet de loi (Gouvernement)] }
+    - { id: proposition, title: Proposition de loi, parent: textes, type: texte, aliases: [Proposition, Proposition de loi (parlementaires)] }
+
+    - { id: conseil_etat, title: Conseil d'État, type: institution, aliases: [Avis du Conseil d'État, CE] }
+
+    - { id: parlement, title: Parlement, aliases: [Pouvoir législatif, Les deux assemblées] }
+    - { id: an, title: Assemblée nationale, parent: parlement, aliases: [AN, Assemblée] }
+    - { id: deputes, title: Députés, parent: an, type: acteur, aliases: [Les députés, Député] }
+    - { id: commission_an, title: Commission de l'Assemblée, parent: an, type: étape, aliases: [Commission AN, Commission (AN), Commission permanente AN, Examen en commission AN, Commission de l'Assemblée nationale] }
+    - { id: seance_an, title: Séance publique de l'AN, parent: an, type: étape, aliases: [Séance publique AN, Séance publique (AN), Lecture à l'Assemblée, Vote de l'Assemblée, Séance de l'Assemblée, Hémicycle de l'Assemblée] }
+    - { id: lecture_definitive, title: Lecture définitive, parent: an, type: étape, aliases: [Lecture définitive (AN), Dernier mot de l'AN, Dernier mot de l'Assemblée, Dernier mot, Statuer définitivement] }
+    - { id: senat, title: Sénat, parent: parlement, aliases: [Le Sénat] }
+    - { id: senateurs, title: Sénateurs, parent: senat, type: acteur, aliases: [Les sénateurs, Sénateur] }
+    - { id: commission_senat, title: Commission du Sénat, parent: senat, type: étape, aliases: [Commission Sénat, Commission (Sénat), Commission permanente Sénat, Examen en commission Sénat] }
+    - { id: seance_senat, title: Séance publique du Sénat, parent: senat, type: étape, aliases: [Séance publique Sénat, Séance publique (Sénat), Lecture au Sénat, Vote du Sénat, Séance du Sénat] }
+    - { id: cmp, title: Commission mixte paritaire, parent: parlement, type: instance, aliases: [CMP, Commission mixte paritaire (CMP), 7 députés et 7 sénateurs] }
+    - id: cond_conforme
+      title: Texte adopté conforme ?
+      parent: parlement
+      type: condition
+      check: [type]
+      features: [logic]
+      aliases: [Adopté conforme ?, Texte identique ?, Mêmes termes ?, Accord des deux chambres ?, Adoption conforme, Texte conforme ?, Accord entre les assemblées ?]
+    - id: cond_cmp
+      title: Accord en CMP ?
+      parent: parlement
+      type: condition
+      check: [type]
+      features: [logic]
+      aliases: [Texte commun ?, CMP conclusive ?, Accord de la CMP ?, Succès de la CMP ?, Texte commun adopté ?]
+
+    - { id: apres, title: Contrôle et promulgation, aliases: [Après l'adoption, Entrée en vigueur, Fin de procédure, Contrôle et entrée en vigueur] }
+    - id: cond_saisine
+      title: Saisine du Conseil ?
+      parent: apres
+      type: condition
+      check: [type]
+      features: [logic]
+      aliases: [Saisine ?, Conseil constitutionnel saisi ?, Saisine du Conseil constitutionnel ?, Saisine éventuelle]
+    - { id: cc, title: Conseil constitutionnel, parent: apres, type: institution, aliases: [CC, Le Conseil constitutionnel, Contrôle de constitutionnalité] }
+    - { id: promulgation, title: Promulgation, parent: apres, type: étape, aliases: [Promulgation de la loi, Promulgation (15 jours)] }
+    - { id: jo, title: Journal officiel, parent: apres, type: étape, aliases: [Publication au Journal officiel, Publication au JO, JO, Publication] }
+
+  edges:
+    - { from: premier_ministre, to: projet, label: prend l'initiative }
+    - { from: deputes, to: proposition, label: déposent }
+    - { from: senateurs, to: proposition, label: déposent }
+    - { from: projet, to: conseil_etat, label: soumis pour avis }
+    - { from: conseil_etat, to: conseil_ministres, label: avis rendu }
+    - { from: conseil_ministres, to: commission_an, label: dépôt à l'Assemblée }
+    - { from: proposition, to: commission_an, label: dépôt, essential: false }
+    - { from: commission_an, to: seance_an, label: texte de la commission }
+    - { from: seance_an, to: commission_senat, label: transmis au Sénat }
+    - { from: commission_senat, to: seance_senat, label: texte de la commission }
+    - { from: seance_senat, to: cond_conforme, label: vote, features: [logic] }
+    - { from: cond_conforme, to: cond_saisine, label: 'oui : loi adoptée', features: [logic] }
+    - { from: cond_conforme, to: commission_an, label: 'non : nouvelle lecture', features: [logic] }
+    - { from: cond_conforme, to: cmp, label: désaccord après 2 lectures, features: [logic] }
+    - { from: premier_ministre, to: cmp, label: convoque }
+    - { from: cmp, to: cond_cmp, label: cherche un texte commun, features: [logic] }
+    - { from: cond_cmp, to: cond_saisine, label: 'oui : approuvé par les 2', features: [logic] }
+    - { from: cond_cmp, to: lecture_definitive, label: 'non : dernier mot à l''AN', features: [logic] }
+    - { from: premier_ministre, to: lecture_definitive, label: demande le dernier mot }
+    - { from: lecture_definitive, to: cond_saisine, label: loi adoptée }
+    - { from: cond_saisine, to: cc, label: 'oui : saisine', features: [logic] }
+    - { from: cond_saisine, to: promulgation, label: 'non : pas de saisine', features: [logic] }
+    - { from: cc, to: promulgation, label: loi jugée conforme }
+    - { from: president, to: promulgation, label: promulgue sous 15 jours }
+    - { from: promulgation, to: jo, label: publication }
+    - { from: deputes, to: cc, label: saisine (60 députés), essential: false }
+    - { from: senateurs, to: cc, label: saisine (60 sénateurs), essential: false }
+    - { from: premier_ministre, to: gouvernement, label: dirige, essential: false }
+    - { from: an, to: gouvernement, label: censure / responsabilité, dir: both, features: [reciprocity] }
+    - { from: president, to: an, label: peut dissoudre }
+  cycles:
+    - { nodes: [commission_an, seance_an, commission_senat, seance_senat, cond_conforme], type: navette }
+  flows:
+    - title: Projet de loi jusqu'au dernier mot
+      steps:
+        - { from: projet, to: conseil_etat, label: avis }
+        - { from: conseil_etat, to: conseil_ministres, label: délibération }
+        - { from: conseil_ministres, to: commission_an, label: dépôt }
+        - { from: commission_an, to: seance_an, label: examen en commission }
+        - { from: seance_an, to: commission_senat, label: 1re lecture AN }
+        - { from: commission_senat, to: seance_senat, label: examen en commission }
+        - { from: seance_senat, to: cond_conforme, label: 1re lecture Sénat }
+        - { from: cond_conforme, to: cmp, label: désaccord persistant }
+        - { from: cmp, to: cond_cmp, label: CMP }
+        - { from: cond_cmp, to: lecture_definitive, label: échec de la CMP }
+        - { from: lecture_definitive, to: cond_saisine, label: loi adoptée }
+        - { from: cond_saisine, to: cc, label: saisine }
+        - { from: cc, to: promulgation, label: conformité }
+        - { from: promulgation, to: jo, label: publication }
+  forbidden: [Référendum, CESE, Conseil économique social et environnemental, Cour de cassation, Ordonnance, Cour des comptes, Loi organique, Question écrite]
+
+questions:
+  - id: q1
+    type: list
+    question: Par quelles instances passe un projet de loi avant d'être déposé au Parlement ?
+    answer: [conseil_etat, conseil_ministres]
+  - id: q2
+    type: list
+    question: Qui convoque la commission mixte paritaire ?
+    answer: [premier_ministre]
+  - id: q3
+    type: text
+    question: Que se passe-t-il si la commission mixte paritaire ne parvient pas à un texte commun ?
+    keywords: [Assemblée, définitive]
+  - id: q4
+    type: text
+    question: Quels moyens d'action réciproques existent entre l'Assemblée nationale et l'exécutif ?
+    keywords: [censure, dissolution]
+  - id: q5
+    type: list
+    question: Qui peut déposer une proposition de loi ?
+    answer: [deputes, senateurs]
+
+updates:
+  - id: u1
+    instruction: Ajoute la procédure accélérée, que le Gouvernement peut engager et qui permet de convoquer la CMP après une seule lecture dans chaque assemblée.
+    add_nodes:
+      - { id: acceleree, title: Procédure accélérée, type: procédure, aliases: [Procédure accélérée (1 lecture), Procédure d'urgence] }
+    add_edges:
+      - { from: gouvernement, to: acceleree, label: engage }
+      - { from: acceleree, to: cmp, label: CMP après 1 lecture }
+  - id: u2
+    instruction: Simplifie le schéma en retirant le Conseil d'État ; le projet de loi va directement en Conseil des ministres.
+    remove_nodes: [conseil_etat]
+    add_edges:
+      - { from: projet, to: conseil_ministres, label: délibéré }
+  - id: u3
+    instruction: Renomme « Lecture définitive » en « Dernier mot de l'Assemblée ».
+    rename:
+      - { id: lecture_definitive, title: Dernier mot de l'Assemblée }

@@ -1,0 +1,27 @@
+# The only entry point from the Internet. TLS terminates at the ingress controller (traefik).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  namespace: shop
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [shop.quillmart.example]
+      secretName: shop-tls
+  rules:
+    - host: shop.quillmart.example
+      http:
+        paths:
+          - path: /api/catalog
+            pathType: Prefix
+            backend: { service: { name: catalog-service, port: { number: 8080 } } }
+          - path: /api/orders
+            pathType: Prefix
+            backend: { service: { name: order-service, port: { number: 8080 } } }
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: storefront, port: { number: 3000 } } }
+# payment-service, inventory-service and notification-service have no ingress rule.
