@@ -104,6 +104,36 @@ describe('CLI regressions', { concurrency: Math.min(2, availableParallelism()) }
     assert.match(refused.stderr, /check needs exactly one <file\.txt or file\.c4>/)
   })
 
+  test('check accepts v2 outlines in .txt files with v2 lines and the v2 reminder', async (t) => {
+    const dir = workspace(t)
+    const file = path.join(dir, 'x.txt')
+    writeFileSync(
+      file,
+      `// diagram v2
+Shop [system]
+  api [service]
+Buyer [person]
+db [data]
+Buyer -> api : asks
+api -> ghost : missing
+`,
+    )
+    const failed = await run(['check', file])
+    assert.equal(failed.status, 1, failed.stdout + failed.stderr)
+    assert.match(failed.stdout, /x\.txt:7:1  "ghost" does not name any element/, 'v2 lines, 1-based in the report')
+    assert.match(failed.stdout, /Reminder: first line `\/\/ diagram v2`; one element per line/)
+    writeFileSync(
+      file,
+      `// diagram v2
+Shop [system]
+  api [service]
+Buyer [person]
+Buyer -> api : asks
+`,
+    )
+    assert.match(success(await run(['check', file])), /\[diagram\] Diagram valid/)
+  })
+
   test('a .c4 and a .txt side by side share one history and are noted in the verdict', async (t) => {
     const dir = workspace(t)
     const c4 = path.join(dir, 'x.c4')

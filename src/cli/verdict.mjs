@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { errorReport, refusalReport, okReport, adviceLines, iconLine, changeLine, lossLine, unlabeledLine } from './report.mjs'
+import { errorReport, refusalReport, okReport, adviceLines, noteLines, iconLine, changeLine, lossLine, unlabeledLine } from './report.mjs'
 import { snapshot, ensureIgnored, lastSnapshot, stripDiagramExtension } from './history.mjs'
 import { diffModels } from '../core/diff.js'
 import { ASSETS, buildHint } from './assets.mjs'
@@ -49,13 +49,14 @@ export async function verdict(file, { history = true } = {}) {
     const result = await eng.compute(source)
     const errors = result.errors
     const common = { result, source }
-    if (errors.length) return { ...common, ok: false, code: 1, text: errorReport({ rel: file, errors, maxErrors: 8 }) }
+    if (errors.length)
+      return { ...common, ok: false, code: 1, text: errorReport({ rel: file, errors, maxErrors: 8, format: result.format }) }
     if (result.problems.length)
       return {
         ...common,
         ok: false,
         code: 1,
-        text: refusalReport({ rel: file, problems: result.problems, rules: eng.RULES, maxErrors: 8 }),
+        text: refusalReport({ rel: file, problems: result.problems, rules: eng.RULES, maxErrors: 8, format: result.format }),
       }
     const { absolute, dir, historyDir } = locations(file)
     // Even `check` may read an existing baseline, but it must never write one.
@@ -83,10 +84,11 @@ export async function verdict(file, { history = true } = {}) {
       text: okReport({
         result,
         version,
-        icons: iconLine(result.icons),
+        icons: iconLine(result.icons, 6, result.names),
         advice: adviceLines({ rel: file, advisories: result.advisories }),
+        notes: noteLines({ rel: file, notes: result.notes }),
         changes: changeLine(diff, { version: last.index }),
-        warning: lossLine(diff, { snapshot: previousPath }),
+        warning: lossLine(diff, { snapshot: previousPath, format: result.format }),
         unlabeled: unlabeledLine(result.model),
         sibling: await siblingNote(file),
       }),

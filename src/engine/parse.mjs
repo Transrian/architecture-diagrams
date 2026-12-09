@@ -1,10 +1,10 @@
 import { configureLogger } from '@likec4/log'
 import ICON_INDEX from '../../build/generated/icon-index.json'
 import { iconIndexFor as reduceIndex } from './iconmatch.js'
-import { FORMAT_VERSION } from '../core/vocab.js'
-import { PRELUDE, formatOf } from './vocabulary.mjs'
+import { PRELUDE } from './vocabulary.mjs'
 import { load, collectErrors } from './load.mjs'
 import { summarize } from './model.mjs'
+import { prepare } from './source.mjs'
 let iconIndex = ICON_INDEX
 /** Replaces the icon index (offline HTML); cached parses used the previous one. */
 export function setIconIndex(index) {
@@ -65,8 +65,9 @@ export function cachedParse(source) {
 /** Parsed summary only, or null for invalid input: no generated views or layout. */
 export async function modelOf(source) {
   quiet()
-  if (formatOf(source) !== FORMAT_VERSION) return null
-  const { errors, model } = await cachedParse(source)
+  const p = prepare(source)
+  if (p.errors.length) return null
+  const { errors, model } = await cachedParse(p.likec4)
   return errors.length ? null : model
 }
 
@@ -80,8 +81,9 @@ export async function iconIndexFor(sources) {
 /** Icon ids from the parsed model only: no generated views or Graphviz layout. */
 export async function iconIds(source) {
   quiet()
-  if (formatOf(source) !== FORMAT_VERSION) return new Set()
-  const { errors, model } = await cachedParse(source)
+  const p = prepare(source)
+  if (p.errors.length) return new Set()
+  const { errors, model } = await cachedParse(p.likec4)
   return new Set(
     errors.length || !model
       ? []

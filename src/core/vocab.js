@@ -9,6 +9,8 @@ export const RELATION_KINDS = ['async', 'data']
 export const FORMAT = 'diagram v1'
 /** Current format version. */
 export const FORMAT_VERSION = 1
+/** Format versions this engine reads (v1 text and v2 outlines). */
+export const FORMATS = [1, 2]
 /** Kinds allowed at the root of the model without being a group. */
 export const ROOT_LEAF_KINDS = new Set(['person', 'external'])
 /** State tags, by display precedence (first wins, also for the roll-up). */

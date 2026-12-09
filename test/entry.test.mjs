@@ -379,8 +379,8 @@ model {
     'first line must be `// diagram v1`',
   )
   assert.equal(
-    (await engine.compute(source.replace('// diagram v1', '// diagram v2'))).errors[0].message,
-    'this format version is not supported: this viewer reads `// diagram v1`',
+    (await engine.compute(source.replace('// diagram v1', '// diagram v3'))).errors[0].message,
+    'this format version is not supported: this viewer reads `// diagram v1` and `// diagram v2`',
   )
 })
 

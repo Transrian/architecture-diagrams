@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile, readdir, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { errorReport, refusalReport, okReport } from '../src/cli/report.mjs'
+import { errorReport, refusalReport, okReport, lossLine, noteLines } from '../src/cli/report.mjs'
 import { ensureIgnored, lastSnapshot, differsFromLastSnapshot, snapshot, GITIGNORE } from '../src/cli/history.mjs'
 import { RULES } from '../skills/architecture-diagrams/assets/engine.mjs'
 
@@ -33,6 +33,46 @@ test('parse and refusal reports keep locations and truncation', () => {
         `technology ≤${RULES.technology}, relation label ≤${RULES.relation}, detail in metadata.`,
     ].join('\n'),
   )
+})
+
+test('error and refusal reports switch their reminders and rules per format', () => {
+  const error = { line: 6, character: 1, message: '"ghost" does not name any element' }
+  assert.equal(
+    errorReport({ rel: 'x.txt', errors: [error], format: 2 }),
+    [
+      '[diagram] x.txt does not parse. Fix them now:',
+      '  x.txt:7:1  "ghost" does not name any element',
+      'Reminder: first line `// diagram v2`; one element per line, children indented under their group; ' +
+        'links `A -> B : label` use names written in the file.',
+    ].join('\n'),
+  )
+  assert.match(errorReport({ rel: 'x.txt', errors: [error], format: 3 }), /Reminder: first line `\/\/ diagram v1`/)
+  const problem = { line: 3, character: 1, message: 'too long' }
+  assert.equal(
+    refusalReport({ rel: 'x.txt', problems: [problem], rules: RULES, format: 2 }),
+    [
+      '[diagram] x.txt refused: hard for the user to read (not kept as a version). Fix it now:',
+      '  x.txt:4  too long',
+      `Rules: architecture only (no task/proof boxes), every element indented under a group except [person]/[external], ` +
+        `titles ≤${RULES.title} chars, description ≤${RULES.description}, ` +
+        `technology ≤${RULES.technology}, relation label ≤${RULES.relation}, detail in "key: value" lines.`,
+    ].join('\n'),
+  )
+  assert.match(
+    refusalReport({ rel: 'x.txt', problems: [problem], rules: RULES }),
+    /inside a schema group except person\/external[\s\S]*detail in metadata\./,
+  )
+})
+
+test('mass-deletion notes print v2 titles, v1 ids otherwise', () => {
+  const diff = {
+    beforeCount: 20,
+    elements: { removed: Array.from({ length: 10 }, (_, i) => ({ id: `g.n${i}`, title: `Node ${i}` })) },
+  }
+  const v2note = /removed: Node 0, Node 1, Node 2, Node 3, Node 4, Node 5, Node 6, Node 7 \(\+2 more\)\./
+  const v1note = /removed: g\.n0, g\.n1, g\.n2, g\.n3, g\.n4, g\.n5, g\.n6, g\.n7 \(\+2 more\)\./
+  assert.match(lossLine(diff, { snapshot: 's.c4', format: 2 }), v2note)
+  assert.match(lossLine(diff, { snapshot: 's.c4' }), v1note)
 })
 
 test('valid reports list schemas, drill-downs, flows and notes without carrying state', () => {
@@ -129,4 +169,10 @@ test('snapshot indices remain monotonic beyond four digits', async (t) => {
   assert.equal(await snapshot(dir, 'newest'), 10000)
   assert.equal(await snapshot(dir, 'next'), 10001)
   assert.equal((await lastSnapshot(dir)).index, 10001)
+})
+
+test('v2 notes are reported apart from the readability advice', () => {
+  assert.equal(noteLines({ rel: 'x.txt', notes: [] }), '')
+  const text = noteLines({ rel: 'x.txt', notes: [{ message: '"API" read as "Shop/API gateway"', line: 9, character: 1 }] })
+  assert.equal(text, 'Notes (accepted): check them; write a guessed name as it is in the file.\n  x.txt:10  "API" read as "Shop/API gateway"')
 })

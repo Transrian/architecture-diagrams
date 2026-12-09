@@ -18,6 +18,7 @@
     "../src/core/outline-write.js",
     "../src/core/translate.js",
     "../src/core/translate-ids.js",
+    "../src/engine/source.mjs",
     "../src/core/iconrules.js",
     "../src/viewer/zoom.js",
     "../src/viewer/pointer-drag.js",
