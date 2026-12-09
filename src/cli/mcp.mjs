@@ -8,12 +8,16 @@ import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import * as z from 'zod/v4'
 import pkg from '../../package.json' with { type: 'json' }
 import { SKILL_DIR } from './assets.mjs'
+import { DIAGRAM_FILE } from './history.mjs'
 import { verdict } from './verdict.mjs'
 import { render } from './render.mjs'
 import { serve } from './serve.mjs'
 import { mcpTexts } from './mcp-text.mjs'
 
-const file = z.string().regex(/\.c4$/i, 'must be a .c4 file').describe('Absolute path to the diagram (.c4)')
+const file = z
+  .string()
+  .regex(DIAGRAM_FILE, 'must be a .txt or .c4 file')
+  .describe('Absolute path to the diagram (.txt, or .c4 for older diagrams)')
 const lang = z.enum(['en', 'fr', 'zh']).optional().describe('Page language (default: the browser preference)')
 const text = (value, isError = false) => ({ content: [{ type: 'text', text: value }], isError })
 
@@ -27,7 +31,7 @@ export async function runMcp() {
   server.registerTool(
     'guide',
     {
-      description: 'File locations and format rules for architecture diagrams (.c4). Read them before writing a diagram.',
+      description: 'File locations and format rules for architecture diagrams (.txt or .c4). Read them before writing a diagram.',
       inputSchema: z.object({}),
     },
     async () => text(guide),
@@ -36,7 +40,7 @@ export async function runMcp() {
   server.registerTool(
     'check',
     {
-      description: 'Validate an architecture diagram (.c4) without writing anything; returns its [diagram] verdict.',
+      description: 'Validate an architecture diagram (.txt or .c4) without writing anything; returns its [diagram] verdict.',
       inputSchema: z.object({ file }),
     },
     async ({ file }) => {
@@ -49,7 +53,7 @@ export async function runMcp() {
     'render',
     {
       description:
-        'Validate an architecture diagram (.c4), save the accepted version and write its self-contained HTML page next to it. ' +
+        'Validate an architecture diagram (.txt or .c4), save the accepted version and write its self-contained HTML page next to it. ' +
         'Returns the [diagram] verdict and the page link. Call after every edit.',
       inputSchema: z.object({ file, lang }),
     },
@@ -63,7 +67,7 @@ export async function runMcp() {
     'serve',
     {
       description:
-        'Follow an architecture diagram (.c4) live on a localhost page (127.0.0.1) and return its URL. ' +
+        'Follow an architecture diagram (.txt or .c4) live on a localhost page (127.0.0.1) and return its URL. ' +
         'One server per file; it stops with this MCP server.',
       inputSchema: z.object({ file, lang }),
     },

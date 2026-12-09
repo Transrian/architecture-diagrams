@@ -83,9 +83,17 @@ test('MCP server: instructions, tools, check and render', { timeout: 60_000 }, a
   const missing = await call(client, 'check', { file: path.join(dir, 'missing.c4') })
   assert.equal(missing.isError, true)
   assert.match(textOf(missing), /cannot read/)
-  const wrongType = await call(client, 'render', { file: path.join(dir, 'x.txt') })
+
+  const txt = path.join(dir, '.diagram', 'shop.txt')
+  writeFileSync(txt, source)
+  const validTxt = await call(client, 'check', { file: txt })
+  assert.ok(!validTxt.isError, textOf(validTxt))
+  assert.match(textOf(validTxt), /valid/)
+  assert.match(textOf(validTxt), /note: shop\.c4 and shop\.txt both exist and share the history shop\//)
+
+  const wrongType = await call(client, 'check', { file: path.join(dir, 'x.md') })
   assert.equal(wrongType.isError, true)
-  assert.match(textOf(wrongType), /\.c4/)
+  assert.match(textOf(wrongType), /must be a \.txt or \.c4 file/)
 })
 
 test('MCP server: serve follows the file until the client disconnects', { timeout: 60_000 }, async (t) => {

@@ -4,7 +4,16 @@ import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir, homedir } from 'node:os'
 import path from 'node:path'
 import vm from 'node:vm'
-import { assembleHtml, PACKED_TYPE, buildHtml, escapeScript, escapeJson, selectIcons, readHistory } from '../src/cli/html.mjs'
+import {
+  assembleHtml,
+  PACKED_TYPE,
+  buildHtml,
+  escapeScript,
+  escapeJson,
+  selectIcons,
+  readHistory,
+  snapshotName,
+} from '../src/cli/html.mjs'
 import { ASSETS } from '../src/cli/assets.mjs'
 import { compute } from '../skills/architecture-diagrams/assets/engine.mjs'
 import { shardOf, shardFile } from '../src/core/iconrules.js'
@@ -184,17 +193,26 @@ test('icons unique to the oldest of twelve snapshots are embedded', async () => 
   assert.equal(Object.keys(data.history).length, 12)
 })
 
-test('HTML history limits select the numerically newest snapshots', async () => {
+test('HTML history selects the numerically newest snapshots of either extension', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'archd-html-history-'))
   try {
     await writeFile(path.join(dir, '9999-x.c4'), 'old')
     await writeFile(path.join(dir, '10000-y.c4'), 'new')
+    await writeFile(path.join(dir, '0002-20260102T000000Z.txt'), 'mid')
     assert.deepEqual(await readHistory(dir, 1), { '10000-y.c4': 'new' })
+    assert.deepEqual(await readHistory(dir, 2), { '9999-x.c4': 'old', '10000-y.c4': 'new' })
+    assert.deepEqual(await readHistory(dir, 3), { '0002-20260102T000000Z.txt': 'mid', '9999-x.c4': 'old', '10000-y.c4': 'new' })
   } finally {
     assert.equal(path.dirname(dir), path.resolve(tmpdir()))
     assert.match(path.basename(dir), /^archd-html-history-/)
     await rm(dir, { recursive: true, force: true })
   }
+})
+
+test('snapshot names accept .c4 and .txt and refuse traversal or other extensions', () => {
+  assert.ok(snapshotName.test('0001-20260101T000000Z.c4'))
+  assert.ok(snapshotName.test('0002-20260101T000000Z.txt'))
+  for (const name of ['../x.txt', 'x.txt.html', 'x.md', 'x.c4.js']) assert.ok(!snapshotName.test(name), name)
 })
 
 

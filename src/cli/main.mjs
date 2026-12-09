@@ -4,18 +4,20 @@ import { spawn } from 'node:child_process'
 import { verdict } from './verdict.mjs'
 import { render } from './render.mjs'
 import { serve } from './serve.mjs'
+import { DIAGRAM_FILE } from './history.mjs'
 
 const HELP = `Usage: node scripts/diagram.mjs <command> [options]
+Diagram files: .diagram/<topic>.txt (or .c4 for older diagrams); the first line names the format.
 
-  check <file.c4>                  Validate, without writing anything
-  render <file.c4>                  Write a self-contained offline HTML page
-    -o <out.html>                  Output (default: next to the .c4 file)
+  check <file>                     Validate, without writing anything
+  render <file>                    Write a self-contained offline HTML page
+    -o <out.html>                  Output (default: next to the diagram file)
     --no-history                   Do not create a new history snapshot
     --history-max <N>              Embed the last N snapshots (default: 50)
     --lang <en|fr|zh>              Language (default: browser preference)
     --open                         Open the result in your default browser
     --force                        Also render an invalid diagram
-  serve <file.c4>                   Follow a diagram live over localhost
+  serve <file>                     Follow a diagram live over localhost
     --port <N>                     Port (default: 0, chosen automatically)
     --host <address>                Bind address (default: 127.0.0.1)
     --lang <en|fr|zh> --open
@@ -60,7 +62,8 @@ function parse(argv) {
     if (positional.length || Object.keys(options).length) throw new Error('mcp takes no arguments')
     return { command }
   }
-  if (positional.length !== 1 || !/\.c4$/i.test(positional[0])) throw new Error(`${command} needs exactly one <file.c4>`)
+  if (positional.length !== 1 || !DIAGRAM_FILE.test(positional[0]))
+    throw new Error(`${command} needs exactly one <file.txt or file.c4>`)
   if (options.lang && !['en', 'fr', 'zh'].includes(options.lang)) throw new Error('--lang must be en, fr or zh')
   for (const key of ['history-max', 'port'])
     if (options[key] !== undefined) {

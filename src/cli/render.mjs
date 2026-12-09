@@ -2,7 +2,7 @@ import { writeFile, rename, unlink, realpath } from 'node:fs/promises'
 import path from 'node:path'
 import { verdict, locations } from './verdict.mjs'
 import { buildHtml, readHistory } from './html.mjs'
-import { ensureIgnored } from './history.mjs'
+import { ensureIgnored, stripDiagramExtension } from './history.mjs'
 
 /**
  * Validates `file` and, when valid (or `force`), writes its offline HTML page.
@@ -12,7 +12,7 @@ export async function render(file, { history = true, historyMax = 50, lang = nul
   const report = await verdict(file, { history })
   if (report.code === 2 || (!report.ok && !force)) return { report, output: null }
   const { absolute, dir, historyDir } = locations(file)
-  const target = path.resolve(output ?? absolute.replace(/\.c4$/i, '.html'))
+  const target = path.resolve(output ?? stripDiagramExtension(absolute) + '.html')
   // Resolve directory aliases too: a symlinked output parent must not bypass
   // the source-overwrite guard. rename replaces an output symlink, not its target.
   const resolvedOutput = path.join(await realpath(path.dirname(target)), path.basename(target))

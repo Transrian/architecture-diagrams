@@ -25,7 +25,7 @@ export function refusalReport({ rel, problems, rules, maxErrors = 8 }) {
 }
 
 /** Optional notes are already formatted lines. */
-export function okReport({ result, version, icons, changes, warning, unlabeled, advice }) {
+export function okReport({ result, version, icons, changes, warning, unlabeled, advice, sibling }) {
   const byId = new Map(result.views.map((v) => [v.id, v]))
   const drill = Object.keys(result.viewOfElement ?? {}).length - result.schemas.filter((s) => s.element).length
   const schemas = result.schemas.map((s) => `${s.title} (${byId.get(s.view)?.nodes.length ?? 0} boxes)`).join(', ')
@@ -35,7 +35,7 @@ export function okReport({ result, version, icons, changes, warning, unlabeled, 
       (result.extras.length ? `, flows: ${result.extras.map((e) => e.title).join(', ')}` : '') +
       '.',
   ]
-  for (const note of [advice, changes, warning, unlabeled, icons]) if (note) lines.push(note)
+  for (const note of [sibling, advice, changes, warning, unlabeled, icons]) if (note) lines.push(note)
   return lines.join('\n')
 }
 

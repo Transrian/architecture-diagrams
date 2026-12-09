@@ -1,8 +1,8 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { errorReport, refusalReport, okReport, adviceLines, iconLine, changeLine, lossLine, unlabeledLine } from './report.mjs'
-import { snapshot, ensureIgnored, lastSnapshot } from './history.mjs'
+import { snapshot, ensureIgnored, lastSnapshot, stripDiagramExtension } from './history.mjs'
 import { diffModels } from '../core/diff.js'
 import { ASSETS, buildHint } from './assets.mjs'
 
@@ -18,7 +18,23 @@ export async function loadEngine() {
 
 export function locations(file) {
   const absolute = path.resolve(file)
-  return { absolute, dir: path.dirname(absolute), historyDir: absolute.replace(/\.c4$/i, '') }
+  return { absolute, dir: path.dirname(absolute), historyDir: stripDiagramExtension(absolute) }
+}
+
+/** One note line when `<base>.c4` and `<base>.txt` sit side by side and share the history `<base>/`. */
+async function siblingNote(file) {
+  const { absolute } = locations(file)
+  const ext = path.extname(absolute).toLowerCase()
+  const base = absolute.slice(0, -ext.length)
+  let sibling
+  try {
+    sibling = await stat(base + (ext === '.txt' ? '.c4' : '.txt'))
+  } catch {
+    return ''
+  }
+  if (!sibling.isFile()) return ''
+  const name = path.basename(base)
+  return `note: ${name}.c4 and ${name}.txt both exist and share the history ${name}/; keep one.`
 }
 
 export async function verdict(file, { history = true } = {}) {
@@ -41,7 +57,7 @@ export async function verdict(file, { history = true } = {}) {
         code: 1,
         text: refusalReport({ rel: file, problems: result.problems, rules: eng.RULES, maxErrors: 8 }),
       }
-    const { dir, historyDir } = locations(file)
+    const { absolute, dir, historyDir } = locations(file)
     // Even `check` may read an existing baseline, but it must never write one.
     const last = await lastSnapshot(historyDir)
     const previousPath = last.last ? path.join(historyDir, last.last) : undefined
@@ -57,7 +73,7 @@ export async function verdict(file, { history = true } = {}) {
     let version
     if (history) {
       if (path.basename(dir) === '.diagram') await ensureIgnored(dir)
-      version = await snapshot(historyDir, source)
+      version = await snapshot(historyDir, source, path.extname(absolute).toLowerCase())
     }
     return {
       ...common,
@@ -72,6 +88,7 @@ export async function verdict(file, { history = true } = {}) {
         changes: changeLine(diff, { version: last.index }),
         warning: lossLine(diff, { snapshot: previousPath }),
         unlabeled: unlabeledLine(result.model),
+        sibling: await siblingNote(file),
       }),
     }
   } catch (error) {

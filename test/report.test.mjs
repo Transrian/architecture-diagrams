@@ -88,6 +88,22 @@ test('history uses explicit directories, unchanged names and source deduplicatio
   assert.equal(await readFile(path.join(dir, second.last), 'utf8'), changed)
 })
 
+test('history mixes .c4 and .txt snapshots in one directory', async (t) => {
+  const dir = path.join(await workspace(t), 'history')
+  await mkdir(dir)
+  await writeFile(path.join(dir, '0001-20260101T000000Z.c4'), 'a')
+  await writeFile(path.join(dir, '0002-20260102T000000Z.txt'), 'b')
+  await writeFile(path.join(dir, '0010-20260110T000000Z.c4'), 'c')
+  assert.deepEqual(await lastSnapshot(dir), { count: 3, last: '0010-20260110T000000Z.c4', index: 10 })
+  assert.equal(await snapshot(dir, 'c'), 10, 'an identical last snapshot of the other extension is not duplicated')
+  assert.equal(await snapshot(dir, 'd', '.txt'), 11)
+  const latest = await lastSnapshot(dir)
+  assert.equal(latest.count, 4)
+  assert.match(latest.last, /^0011-\d{8}T\d{6}Z\.txt$/)
+  assert.equal(await snapshot(dir, 'd'), 11, 'the .txt last snapshot deduplicates by content')
+  assert.equal((await readdir(dir)).length, 4)
+})
+
 test('ignore creation preserves existing files', async (t) => {
   const dir = await workspace(t)
   const created = path.join(dir, '.diagram')

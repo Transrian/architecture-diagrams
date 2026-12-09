@@ -8,7 +8,7 @@ import { ASSETS, buildHint } from './assets.mjs'
 import { loadEngine } from './verdict.mjs'
 import { pack } from './pack.mjs'
 
-export const snapshotName = /^[\w.-]+\.c4$/
+export const snapshotName = /^[\w.-]+\.(c4|txt)$/
 
 export const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 export const escapeScript = (text) =>

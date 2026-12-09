@@ -44,7 +44,8 @@ describe('CLI regressions', { concurrency: Math.min(2, availableParallelism()) }
   test('CLI help and usage errors', async () => {
     const help = success(await run(['--help']))
     assert.match(help, /^Usage: node scripts\/diagram\.mjs <command>/)
-    for (const command of ['check', 'render', 'serve']) assert.match(help, new RegExp(`^  ${command} <file\\.c4>`, 'm'), command)
+    assert.match(help, /^Diagram files: \.diagram\/<topic>\.txt \(or \.c4 for older diagrams\); the first line names the format\./m)
+    for (const command of ['check', 'render', 'serve']) assert.match(help, new RegExp(`^  ${command} <file>`, 'm'), command)
     for (const removed of ['install-skill', 'skill', '--version']) success(await run([removed]), 2)
     assert.match(help, /^  mcp  /m)
     success(await run(['mcp', 'x.c4']), 2)
@@ -84,6 +85,39 @@ describe('CLI regressions', { concurrency: Math.min(2, availableParallelism()) }
     writeFileSync(file, `// diagram v1\nmodel {\n s = system 'S' {\n n = service '${'x'.repeat(40)}'\n }\n}`)
     assert.match(success(await run(['check', file]), 1), /refused/)
     assert.deepEqual(readdirSync(dir), ['x.c4'])
+  })
+
+  test('check and render accept .txt diagrams with v1 content; other extensions are refused', async (t) => {
+    const dir = workspace(t)
+    const file = path.join(dir, 'x.txt')
+    writeFileSync(file, source)
+    assert.match(success(await run(['check', file])), /\[diagram\].*valid/)
+    assert.match(success(await run(['render', file])), /HTML:.*x\.html[\s\S]*Open: file:/)
+    assert.ok(existsSync(path.join(dir, 'x.html')))
+    const snapshots = readdirSync(path.join(dir, 'x'))
+    assert.equal(snapshots.length, 1)
+    assert.match(snapshots[0], /^0001-\d{8}T\d{6}Z\.txt$/, 'the history keeps the source extension')
+    const json = path.join(dir, 'y.json')
+    writeFileSync(json, source)
+    const refused = await run(['check', json])
+    assert.equal(refused.status, 2)
+    assert.match(refused.stderr, /check needs exactly one <file\.txt or file\.c4>/)
+  })
+
+  test('a .c4 and a .txt side by side share one history and are noted in the verdict', async (t) => {
+    const dir = workspace(t)
+    const c4 = path.join(dir, 'x.c4')
+    const txt = path.join(dir, 'x.txt')
+    writeFileSync(c4, source)
+    assert.doesNotMatch(success(await run(['check', c4])), /both exist/)
+    writeFileSync(txt, source)
+    const note = /note: x\.c4 and x\.txt both exist and share the history x\/; keep one\./
+    assert.match(success(await run(['check', c4])), note)
+    assert.match(success(await run(['check', txt])), note)
+    assert.match(success(await run(['render', c4])), note)
+    assert.equal(readdirSync(path.join(dir, 'x')).length, 1)
+    rmSync(txt)
+    assert.doesNotMatch(success(await run(['check', c4])), /both exist/)
   })
 
   test('render snapshots, deduplicates, ignores only .diagram and preserves valid output', async (t) => {

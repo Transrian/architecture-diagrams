@@ -1,7 +1,13 @@
-/** Accepted versions of a diagram, kept beside it in `<name>/NNNN-<date>.c4`. */
+/** Accepted versions of a diagram, kept beside it in `<name>/NNNN-<date>.<ext>` (the source extension). */
 import { readFile, writeFile, mkdir, readdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { bySnapshotIndex } from '../core/shared.js'
+
+/** What a diagram file name ends with: `.txt` for new diagrams, `.c4` for older ones. */
+export const DIAGRAM_FILE = /\.(c4|txt)$/i
+
+/** The diagram path without that extension: its history directory and default HTML output. */
+export const stripDiagramExtension = (file) => file.replace(DIAGRAM_FILE, '')
 
 /** Written into the diagram directory so it ignores itself in any git repository. */
 export const GITIGNORE = '# Created by architecture-diagrams: diagrams can name internal hosts and stay out of git.\n*\n'
@@ -30,7 +36,7 @@ export async function ensureIgnored(dir) {
 export async function lastSnapshot(dir) {
   let names
   try {
-    names = (await readdir(dir)).filter((n) => n.endsWith('.c4')).sort(bySnapshotIndex)
+    names = (await readdir(dir)).filter((n) => DIAGRAM_FILE.test(n)).sort(bySnapshotIndex)
   } catch {
     return { count: 0 }
   }
@@ -49,7 +55,11 @@ export async function differsFromLastSnapshot(dir, source) {
   }
 }
 
-export async function snapshot(dir, source) {
+/**
+ * Accept `source` into the history as the next version, or keep the index of the
+ * identical last snapshot (whatever its extension). `ext` is the lower-cased source extension.
+ */
+export async function snapshot(dir, source, ext = '.c4') {
   const last = await lastSnapshot(dir)
   if (last.count > 0) {
     try {
@@ -59,6 +69,6 @@ export async function snapshot(dir, source) {
   const index = (last.index ?? 0) + 1
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z')
   await mkdir(dir, { recursive: true })
-  await writeFile(path.join(dir, `${String(index).padStart(4, '0')}-${stamp}.c4`), source)
+  await writeFile(path.join(dir, `${String(index).padStart(4, '0')}-${stamp}${ext}`), source)
   return index
 }
