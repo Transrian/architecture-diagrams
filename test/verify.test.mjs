@@ -14,7 +14,7 @@ test('complete verification builds first and schedules every core and browser fi
   const steps = verificationSteps()
   assert.equal(steps[0][2], 'build/build.mjs')
   assert.deepEqual(steps.find((step) => step.includes('--tests')).slice(2), ['test/verify.mjs', '--tests', 'full'])
-  for (const example of ['examples/web-shop.c4', 'examples/reference.c4']) {
+  for (const example of ['examples/web-shop.c4', 'examples/web-shop-v2.txt', 'examples/reference.c4']) {
     assert.ok(
       steps.find((step) => step[2] === 'skills/architecture-diagrams/scripts/diagram.mjs' && step[3] === 'check' && step[4] === example),
       example,

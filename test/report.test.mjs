@@ -14,7 +14,7 @@ test('parse and refusal reports keep locations and truncation', () => {
     { line: 8, character: 0, message: 'Expected closing brace' },
   ]
   assert.equal(
-    errorReport({ rel: '.diagram/S.c4', errors, maxErrors: 1 }),
+    errorReport({ rel: '.diagram/S.c4', errors, maxErrors: 1, format: 1 }),
     [
       '[diagram] .diagram/S.c4 does not parse. Fix them now:',
       '  .diagram/S.c4:3:4  Unexpected token',
@@ -46,7 +46,7 @@ test('error and refusal reports switch their reminders and rules per format', ()
         'links `A -> B : label` use names written in the file.',
     ].join('\n'),
   )
-  assert.match(errorReport({ rel: 'x.txt', errors: [error], format: 3 }), /Reminder: first line `\/\/ diagram v1`/)
+  assert.match(errorReport({ rel: 'x.txt', errors: [error], format: 3 }), /Reminder: first line `\/\/ diagram v2`/)
   const problem = { line: 3, character: 1, message: 'too long' }
   assert.equal(
     refusalReport({ rel: 'x.txt', problems: [problem], rules: RULES, format: 2 }),

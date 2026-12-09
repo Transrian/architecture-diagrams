@@ -59,9 +59,9 @@ test('the README file-format table documents every state and mark', async () => 
   assert.ok(section, 'the README contains the File format section')
   const relationKinds = section.split('\n').find((line) => line.startsWith('| relation kinds |'))
   assert.ok(relationKinds, 'the format table has a relation kinds row')
-  for (const kind of RELATION_KINDS) assert.ok(relationKinds.includes(`-[${kind}]->`), kind)
+  for (const kind of RELATION_KINDS) assert.ok(relationKinds.includes(`A -> B [${kind}]`) && relationKinds.includes(`-[${kind}]->`), kind)
   assert.ok(relationKinds.includes('`= data`'), 'element data and relation data are distinct')
-  const metadata = section.split('\n').find((line) => line.startsWith('| metadata |'))
+  const metadata = section.split('\n').find((line) => line.startsWith('| details |'))
   assert.ok(metadata.includes('optional `source`'), 'provenance is optional, not a required confidence schema')
   for (const [name, values] of [
     ['states', STATES],

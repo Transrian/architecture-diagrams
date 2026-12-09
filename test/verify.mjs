@@ -72,6 +72,7 @@ export function verificationSteps(mode = 'full') {
       ? []
       : [
           ['Validate examples', process.execPath, SCRIPT, 'check', 'examples/web-shop.c4'],
+          ['Validate the v2 example', process.execPath, SCRIPT, 'check', 'examples/web-shop-v2.txt'],
           ['Validate reference', process.execPath, SCRIPT, 'check', 'examples/reference.c4'],
         ]),
     [

@@ -2,10 +2,10 @@
 
 /** @param {number|undefined} format */
 const errorReminder = (format) =>
-  format === 2
-    ? 'Reminder: first line `// diagram v2`; one element per line, children indented under their group; ' +
+  format === 1
+    ? 'Reminder: first line `// diagram v1`; tags go first inside braces; ids use letters/digits/_; no `specification` block needed.'
+    : 'Reminder: first line `// diagram v2`; one element per line, children indented under their group; ' +
       'links `A -> B : label` use names written in the file.'
-    : 'Reminder: first line `// diagram v1`; tags go first inside braces; ids use letters/digits/_; no `specification` block needed.'
 
 /** @param {{title: number, description: number, technology: number, relation: number}} rules
  * @param {number|undefined} format */

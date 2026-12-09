@@ -36,7 +36,7 @@ test('project packages and GitHub links share the skill identity', async () => {
 test('the skill runs its own script by absolute path', () => {
   for (const command of ['render', 'check', 'serve'])
     assert.ok(skill.includes(`\`node <this skill's directory>/scripts/diagram.mjs ${command} <file>\``), command)
-  assert.ok(skill.includes('list `.diagram/*.c4`'))
+  assert.ok(skill.includes('list `.diagram/*.txt` and `.diagram/*.c4`'))
   assert.ok(skill.includes('`file://` link'))
 })
 
@@ -45,7 +45,7 @@ test('the skill names no former host', () => {
 })
 
 test('the skill example is a valid diagram', async () => {
-  const examples = [...skill.matchAll(/^```\n(\/\/ diagram v1\n[\s\S]*?)^```$/gm)].map((m) => m[1])
+  const examples = [...skill.matchAll(/^```\n(\/\/ diagram v2\n[\s\S]*?)^```$/gm)].map((m) => m[1])
   assert.ok(examples.length > 0, 'the skill contains a fenced example with a format header')
   for (const example of examples) {
     const result = await compute(example)
@@ -67,8 +67,8 @@ test('the skill quotes the engine readability limits', () => {
 })
 
 test('the skill teaches every vocabulary kind, state and mark', () => {
-  const kinds = line('- kinds: ')
-  assert.ok(kinds, 'the skill contains a kinds list')
+  const kinds = line('- types: ')
+  assert.ok(kinds, 'the skill contains a types list')
   for (const kind of KINDS) {
     assert.ok(skill.includes(`\`${kind}\``) || new RegExp(`\\b${kind}\\b`).test(kinds), kind)
   }
@@ -80,16 +80,15 @@ test('assumed is a state-combinable provenance mark taught with optional source 
   assert.ok(!STATES.includes('assumed'), 'inference is not progress/runtime state')
   assert.match(line('- state tags,'), /#assumed combine with a state/)
   assert.match(line('- state tags,'), /inferred it, did not see it in code, config or output/)
-  assert.ok(line('- metadata: ').includes('optional `source`'))
+  assert.ok(line('- details: ').includes('optional `source`'))
 })
 
 test('the skill teaches the two relation kinds and keeps data namespaces distinct', () => {
   assert.deepEqual(RELATION_KINDS, ['async', 'data'])
-  const kinds = line('- relation kinds (optional): ')
-  assert.ok(kinds, 'one compact relation-kind line')
-  for (const kind of RELATION_KINDS) assert.ok(kinds.includes(`a -[${kind}]-> b`), kind)
-  assert.match(kinds, /plain `->` is a call or use \(caller → callee\)/)
+  const kinds = line('- link types (optional, before the colon): ')
+  assert.ok(kinds, 'one compact link-type line')
+  for (const kind of RELATION_KINDS) assert.ok(kinds.includes(`A -> B [${kind}]`), kind)
+  assert.match(kinds, /plain `A -> B` is a call or use \(caller → callee\)/)
   assert.match(kinds, /producer → queue → consumer/)
   assert.match(kinds, /source → destination/)
-  assert.ok(kinds.includes('`= data` declares an element'))
 })

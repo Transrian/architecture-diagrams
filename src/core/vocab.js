@@ -5,10 +5,10 @@
 export const KINDS = ['system', 'machine', 'service', 'component', 'data', 'doc', 'person', 'external', 'hardware']
 /** Optional relation kinds; an untyped arrow is a call or use. */
 export const RELATION_KINDS = ['async', 'data']
-/** First line of every diagram file. Files without it are not loaded. */
-export const FORMAT = 'diagram v1'
+/** First line of every new diagram file (what the skill teaches). Files without a known header are not loaded. */
+export const FORMAT = 'diagram v2'
 /** Current format version. */
-export const FORMAT_VERSION = 1
+export const FORMAT_VERSION = 2
 /** Format versions this engine reads (v1 text and v2 outlines). */
 export const FORMATS = [1, 2]
 /** Kinds allowed at the root of the model without being a group. */

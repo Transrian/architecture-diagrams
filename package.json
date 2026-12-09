@@ -19,7 +19,7 @@
   },
   "scripts": {
     "build": "cd build && node build.mjs",
-    "check": "node skills/architecture-diagrams/scripts/diagram.mjs check examples/web-shop.c4 && node skills/architecture-diagrams/scripts/diagram.mjs check examples/reference.c4",
+    "check": "node skills/architecture-diagrams/scripts/diagram.mjs check examples/web-shop.c4 && node skills/architecture-diagrams/scripts/diagram.mjs check examples/web-shop-v2.txt && node skills/architecture-diagrams/scripts/diagram.mjs check examples/reference.c4",
     "test": "node test/verify.mjs --tests core",
     "verify": "node test/verify.mjs",
     "verify:fast": "node test/verify.mjs --fast",

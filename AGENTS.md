@@ -16,7 +16,7 @@ A locally installed Agent Skill. The build turns `src/` into a self-contained sk
 | Viewer | `src/viewer/main.js` | `assets/viewer.js` (IIFE with production React) | the browser, on `file://` or `serve`'s localhost |
 | Icon pack | `build/icons.mjs` + `src/core/iconrules.js` | `assets/icons-NNN.js` (256 shards) + `build/generated/icon-index.json` (bundled into the engine) | both |
 
-Data flow: the agent writes `.diagram/<topic>.c4` and runs `node <skill>/scripts/diagram.mjs render <file>`. The CLI validates the file with the engine, prints a `[diagram]` verdict, snapshots accepted versions into `<file without .c4>/NNNN-<date>.c4`, and writes an offline HTML page embedding the source, its history, the viewer, the lean engine, the icons used and the icon-index entries those sources read. `serve` instead serves a remote-mode page plus a small JSON API (`/api/source`, `/api/history`, `/api/history/<name>`) and the engine/icon chunks. `mcp` runs the same commands as MCP tools over stdio (`check`, `render`, `serve`, `guide`), with `SKILL.md` as the server instructions.
+Data flow: the agent writes `.diagram/<topic>.txt` (`// diagram v2`; older diagrams: `.c4`, `// diagram v1`) and runs `node <skill>/scripts/diagram.mjs render <file>`. The CLI validates the file with the engine, prints a `[diagram]` verdict, snapshots accepted versions into `<file without extension>/NNNN-<date>.<ext>`, and writes an offline HTML page embedding the source, its history, the viewer, the lean engine, the icons used and the icon-index entries those sources read. `serve` instead serves a remote-mode page plus a small JSON API (`/api/source`, `/api/history`, `/api/history/<name>`) and the engine/icon chunks. `mcp` runs the same commands as MCP tools over stdio (`check`, `render`, `serve`, `guide`), with `SKILL.md` as the server instructions.
 
 Chunks (engine, icon shards) register themselves with `window.__ARCHD__.define(name, factory)`, installed by the page shim in `src/cli/html.mjs`. The viewer's loader (`src/viewer/main.js`) asks for `engine.js` and `icons-NNN.js` by name; page data is the `#archd-data` JSON (`v: 1`, `mode: embedded|remote`).
 
@@ -26,10 +26,10 @@ Chunks (engine, icon shards) register themselves with `window.__ARCHD__.define(n
 cd build && npm ci --legacy-peer-deps   # once
 cd build && node build.mjs              # everything (CLI, viewer, engine, icon pack if stale)
 cd build && node build.mjs client       # viewer + CLI only (needs a prior full build)
-npm run check                           # validate examples/web-shop.c4 and examples/reference.c4
+npm run check                           # validate examples/web-shop.c4, web-shop-v2.txt and reference.c4
 npm test                                # unit, CLI and HTML tests (node:test, needs a build)
 npm --prefix build run typecheck         # scoped pure-module JSDoc checks, no emitted files
-node skills/architecture-diagrams/scripts/diagram.mjs check <file.c4>   # verdict for any diagram
+node skills/architecture-diagrams/scripts/diagram.mjs check <file>      # verdict for any diagram (.txt or .c4)
 ```
 
 `bench/` is a separate format benchmark (own `package.json`, see `bench/README.md`); it imports `src/core/vocab.js` and the built engine but is not part of the build, `npm test` or the source budgets.
@@ -40,17 +40,18 @@ The engine bundles replace LikeC4 dependencies the engine never runs (`@likec4/c
 
 ## Invariants: do not break these
 
-- **One source of rules.** The dependency-free `src/core/vocab.js` defines `RULES`, `KINDS`, `RELATION_KINDS`, `STATES`, `MARKS`, `FORMAT`, `FORMAT_VERSION` and `ROOT_LEAF_KINDS`; the engine re-exports them. They drive the lint, the viewer's state order and the numbers quoted in `SKILL.md`. When one changes, update `SKILL.md` and the README in the same commit. `test/skill.test.mjs` checks the skill's numbers and vocabulary; `test/vocab.test.mjs` checks theme, translation and README coverage.
-- **Format header.** Line 1 of every diagram is `// diagram v1` (`FORMAT`, `FORMAT_VERSION`, `formatOf`). Anything else is an error. A breaking format change bumps the version and goes in the CHANGELOG.
+- **One source of rules.** The dependency-free `src/core/vocab.js` defines `RULES`, `KINDS`, `RELATION_KINDS`, `STATES`, `MARKS`, `FORMAT`, `FORMAT_VERSION`, `FORMATS` and `ROOT_LEAF_KINDS`; the engine re-exports them. They drive the lint, the viewer's state order and the numbers quoted in `SKILL.md`. When one changes, update `SKILL.md` and the README in the same commit. `test/skill.test.mjs` checks the skill's numbers and vocabulary; `test/vocab.test.mjs` checks theme, translation and README coverage.
+- **Format header.** The first non-empty line of every diagram names its format (`formatOf`): `// diagram v2` (`FORMAT`, `FORMAT_VERSION`: what `SKILL.md` teaches) or `// diagram v1`; `FORMATS` lists what the engine reads, anything else is an error. The format is never inferred from the extension. A breaking format change bumps the version and goes in the CHANGELOG.
+- **v2 is translated, never rendered on its own.** `engine/source.mjs` `prepare` parses a v2 outline (`core/outline.js`) and translates it (`core/translate.js`) to LikeC4 text with one origin line per emitted line; `compute`, `modelOf` and `iconIds` all go through it, so the browser recomputes raw v2 sources too. Every diagnostic shown to the agent carries v2 lines (`remap`) and titles (`nameOf`), never generated ids or LikeC4 lines. The translator emits only declared kinds/tags; everything else goes in reserved `diagram_*` metadata keys that `engine/model.mjs` turns into summary fields (`type`, `freeTags`, `also`, `direction`, `polarity`, `weight`, `refs`). Ids are title slugs per parent: keep them deterministic (Node = browser) and stable when unrelated lines change.
 - **The diagram directory ignores itself.** `ensureIgnored` writes `.diagram/.gitignore` (`*`). Diagrams can name internal hosts, so they must never reach a project's git history.
 - **The skill is part of the API.** `SKILL.md` is what the agent knows, through the skill or through the MCP instructions: `src/cli/mcp-text.mjs` keeps its title, intro, `## Files` and `## Format`, and replaces `## Command` and `## Workflow` with the tools. Renaming those headings breaks the MCP server loudly (`test/mcp.test.mjs`). Its example must stay a valid diagram (`npm test` computes it) and neutral (no real hosts, people or projects). It must not depend on anything outside its directory once built.
 - **Offline means offline.** Embedded HTML must never fetch a script, icon, font, engine or data from the network. Inline JavaScript and JSON must be escaped against script termination; keep the escaping tests and the 2.5 MB reference-page budget green. The viewer and engine are embedded gzip + base64 (`src/cli/pack.mjs`, inflated by the shim in `src/cli/html.mjs` with `DecompressionStream`); `assembleHtml` refuses anything else, since raw text could close its script element. The shim runs the inflated code with a global (indirect) `eval`, never by inserting `<script>` elements: SharePoint's HTML viewer allows eval but refuses scripts added at runtime (`test/html.test.mjs` runs the shim with script insertion blocked). Offline pages embed `engine-offline.js`, which has no icon index: the page carries `iconIndexFor(sources)` (the entries its own sources read, which resolve the same icons) and the viewer's loader hands it to `setIconIndex` before any parse.
-- **Serve only an allowlist.** Bind to loopback by default and warn on a wider bind; reject non-loopback `Host` headers on a loopback bind (DNS rebinding). Map only `/`, the built chunks, the current source and snapshot names matching `^[\w.-]+\.c4$` that are regular files; never resolve an arbitrary request path on disk. `check` writes nothing; only `.diagram/` may get an automatic `.gitignore`.
+- **Serve only an allowlist.** Bind to loopback by default and warn on a wider bind; reject non-loopback `Host` headers on a loopback bind (DNS rebinding). Map only `/`, the built chunks, the current source and snapshot names matching `^[\w.-]+\.(c4|txt)$` that are regular files; never resolve an arbitrary request path on disk. `check` writes nothing; only `.diagram/` may get an automatic `.gitignore`.
 - **stdout belongs to MCP.** In `mcp` mode the protocol owns stdout: verdicts of live servers go to stderr, and `runMcp` reroutes `console.log`. The other commands never load the MCP SDK (`main.mjs` imports `mcp.mjs` lazily).
 - **Parser reuse does not share document state.** `load` leases one workspace per active computation and retains at most one idle workspace. Remove old documents through the builder before rebuilding replacements; periodically clear LikeC4's layout cache. Layouts are JSON-detached before decoration and sorted by id because LikeC4 returns cache hits first. Keep the workspace-isolation/churn tests green.
 - **Unfolding is display-only.** Unfolding a group in the viewer never writes the file. Unfolded views may exceed `RULES.viewNodes`; only the file itself is linted.
 - **Icons are deterministic and local.** `src/engine/iconmatch.js` maps a label to an icon from the generated index alone: no network, no randomness, the same result in Node and in the browser. Index reads are own-property lookups (a title such as `Constructor` must not reach `Object.prototype`), which is also what keeps `iconIndexFor` exact. The engine only emits ids that exist in the pack (LikeC4 rejects an unknown `icon` reference). Add product names in `src/core/iconrules.js`; `build/icons.mjs` logs any rule whose target is missing from the pack.
-- **No private content.** Examples, tests, screenshots and `SKILL.md` use invented systems only (see `examples/web-shop.c4`).
+- **No private content.** Examples, tests, screenshots and `SKILL.md` use invented systems only (see `examples/web-shop-v2.txt`).
 
 ## Testing
 
@@ -84,6 +85,8 @@ Paths below are relative to `src/`; grouped rows name closely related, separate 
 | `core/vocab.js` | Dependency-free kinds, states, marks, format constants and readability rules |
 | `core/shared.js` | Shared pure summaries, text wrapping, edge paths and snapshot ordering |
 | `core/diff.js` | Semantic model diff shared by CLI verdicts and viewer comparisons |
+| `core/graph.js`, `core/outline.js`, `core/outline-write.js` | v2 graph shape and name resolution (tolerant matches, paths, link references), outline parser and serializer |
+| `core/translate.js`, `core/translate-ids.js` | v2 graph → LikeC4 text with line origins, display names, stable slug/hash ids |
 | `core/iconrules.js` | Icon keys, shard helpers, model/view icon collection and local rule dictionaries |
 | `engine/entry.mjs` | Public engine API: compute orchestration and vocabulary/parse/lint re-exports |
 | `engine/load.mjs` | Leased language workspaces, document replacement, detached layouts and diagnostics |
@@ -91,6 +94,7 @@ Paths below are relative to `src/`; grouped rows name closely related, separate 
 | `engine/model.mjs` | Serializable model summaries and icon-selection reports |
 | `engine/views.mjs` | Generated scope views, unfolding, node decoration and merged-relation decoration |
 | `engine/lint.mjs` | Hard lint and soft size advice sharing source-position diagnostics |
+| `engine/source.mjs` | `prepare` (v1 passthrough, v2 parse + translate, memoized), line `remap` and display `nameOf` |
 | `engine/vocabulary.mjs` | Format header parsing, specification prelude, state precedence and orientation |
 | `engine/scanner.mjs` | Lexical tokens, declaration/relation positions and view orientation points |
 | `engine/iconmatch.js` | Deterministic icon matching and reduced `iconIndexFor` |
@@ -150,6 +154,9 @@ Shared integration corpora intentionally cover several cooperating modules; feat
 | `core/vocab.js` | `test/vocab.test.mjs` | `node --test test/vocab.test.mjs` |
 | `core/shared.js`, `core/iconrules.js` | `test/shared.test.mjs` | `node --test test/shared.test.mjs` |
 | `core/diff.js` | `test/diff.test.mjs` | `node --test test/diff.test.mjs` |
+| `core/graph.js`, `core/outline.js`, `core/outline-write.js` | `test/outline.test.mjs`, `test/graph.test.mjs` | `node --test test/outline.test.mjs test/graph.test.mjs` |
+| `core/translate.js`, `core/translate-ids.js` | `test/translate.test.mjs` | `node --test test/translate.test.mjs` |
+| `engine/source.mjs` | `test/v2.test.mjs` | `node --test test/v2.test.mjs` |
 | `engine/entry.mjs`, `engine/load.mjs`, `engine/vocabulary.mjs`, `engine/lint.mjs` | `test/entry.test.mjs` | `node --test test/entry.test.mjs` |
 | `engine/parse.mjs`, `engine/model.mjs` | `test/parse.test.mjs` | `node --test test/parse.test.mjs` |
 | `engine/views.mjs` | `test/reference.test.mjs` | `node --test test/reference.test.mjs` |

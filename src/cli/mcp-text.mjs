@@ -1,7 +1,7 @@
 // SKILL.md rewritten for the MCP server: the tools replace the script.
 
 const TOOLS = `## Tools
-Pass absolute paths to \`.c4\` files.
+Pass absolute paths to diagram files (\`.txt\`, or \`.c4\` for older diagrams).
 - \`render\` validates the diagram and writes its HTML page.
 - \`check\` validates only, writing nothing.
 - \`serve\` follows the file live on a localhost page, while this server runs.
@@ -12,8 +12,9 @@ const WORKFLOW = [
   '1. Write or edit the file with your normal file tools.',
   '2. After every save, call `render` on it. It returns a `[diagram]` verdict. ' +
     'On "does not parse" or "refused", fix the file and call it again: ' +
-    'no HTML is written until the diagram is valid. "Advice" lines do not block.',
-  '3. When valid, it writes `<file without .c4>.html` and returns its `file://` link: give the user that link. ' +
+    'no HTML is written until the diagram is valid. "Advice" and "Notes" lines do not block; ' +
+    'check the notes (names the command had to guess).',
+  '3. When valid, it writes `<file without extension>.html` and returns its `file://` link: give the user that link. ' +
     'It is a snapshot: call `render` again after each change.',
   '4. For live viewing while you work, call `serve` once and give the user its URL (the page follows the file).',
   'Do not spend time opening the HTML yourself; the verdict is the check.',

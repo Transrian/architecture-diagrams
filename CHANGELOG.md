@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Format v2: an indented outline instead of LikeC4
+
+- New diagrams are `.diagram/<topic>.txt` starting with `// diagram v2`: one element per line (`Title [type, technology] #tags "description"`), children indented under their group, `key: value` detail lines, links `A -> B : label` by title after the elements, and `flow:` blocks of numbered steps (same number = parallel). `SKILL.md` and the MCP guide teach only v2. A format benchmark (`bench/`) found it the cheapest and most often valid format for LLM authors.
+- The engine translates v2 to LikeC4 and runs the unchanged pipeline. Errors, refusals and advice point at v2 lines and name elements by title (`Shop/orders-api`), not by generated ids. Ids are slugs of the titles, stable across edits of descriptions, tags, links and unrelated elements; renaming an element is a removal plus an addition.
+- Names in links are matched without case, accents or punctuation; a shortened name or a single typo that fits exactly one element is accepted and reported in a new `Notes` verdict section (`"File SQS" read as "Services/File SQS jobs"`). Ambiguous or unknown names are errors with suggestions.
+- Beyond software: free types (`[factor]`, `[law]`) are shown as written, free `#tags` appear in details and search, `also:` lists a second parent, `<->` / `--` links, `+` / `-` polarity, `weight:`, and links about links (`A -> (B -> C)`) listed in that link's details. They are not drawn differently yet.
+- `// diagram v1` files keep working unchanged in `.c4` files; the CLI, MCP server, history and live server accept both extensions. `x.c4` and `x.txt` share the history `x/`, and the verdict notes when both exist. Unsupported headers now name both readable versions.
+
 ### Renamed to architecture-diagrams
 
 - The repository, skill directory, package metadata and MCP server are now named `architecture-diagrams`. Internal HTML/CSS identifiers and browser-test variables use `archd` / `ARCHD_*`.

@@ -2,7 +2,7 @@
 
 An [Agent Skill](https://agentskills.io) that lets a coding agent draw interactive architecture diagrams.
 
-The agent writes a small [LikeC4](https://likec4.dev) model to `.diagram/<topic>.c4` and runs the skill's script, which validates it and renders a self-contained HTML page. The diagram answers two questions at a glance:
+The agent writes a short indented outline to `.diagram/<topic>.txt` (one element per line, links as `A -> B : label`) and runs the skill's script, which validates it, translates it to a [LikeC4](https://likec4.dev) model and renders a self-contained HTML page. The diagram answers two questions at a glance:
 
 - **How is it built?** The architecture, as nested groups you zoom into one level at a time.
 - **What will the agent touch?** The same elements, tagged `planned`, `doing`, `done`, `blocked`… as the work goes on.
@@ -32,14 +32,14 @@ A symlink follows later rebuilds; `cp -rL skills/architecture-diagrams <skills d
 The agent runs the script by its absolute path; you can too:
 
 ```sh
-node skills/architecture-diagrams/scripts/diagram.mjs check .diagram/my-system.c4    # verdict only; writes nothing
-node skills/architecture-diagrams/scripts/diagram.mjs render .diagram/my-system.c4   # snapshot + my-system.html
-node skills/architecture-diagrams/scripts/diagram.mjs serve .diagram/my-system.c4    # live viewer, prints its URL
+node skills/architecture-diagrams/scripts/diagram.mjs check .diagram/my-system.txt    # verdict only; writes nothing
+node skills/architecture-diagrams/scripts/diagram.mjs render .diagram/my-system.txt   # snapshot + my-system.html
+node skills/architecture-diagrams/scripts/diagram.mjs serve .diagram/my-system.txt    # live viewer, prints its URL
 ```
 
 - Every command prints a `[diagram]` verdict: valid (with the schemas, drill-down views and flows, observed changes since the last accepted version, a warning on mass deletion, icon hints), advice when it exceeds the size targets, syntax errors with their locations, or a refusal listing labels too long or elements outside a schema.
 - **`render`** writes a single, self-contained HTML page. Open its printed `file://` link, or share the file: it includes React, the complete LikeC4/Graphviz engine and only the needed icons, and makes **no network requests**. The viewer and engine are stored gzip + base64 and inflated by the browser itself (`DecompressionStream`: Chrome 80, Firefox 113, Safari 16.4 or later), and the engine carries only the icon-index entries the diagram uses, so the reference example is about **1.75 MB**, under a 2.5 MB test budget. Pages also open in SharePoint's HTML viewer. It is a snapshot: run `render` again after each edit. `-o out.html`, `--lang en|fr|zh` and `--open` control the output and browser. An invalid/refused diagram leaves the previous HTML untouched; `--force` writes a page showing the errors but still returns exit code 1.
-- Accepted versions live beside the source in `<name>/NNNN-<date>.c4`. Unchanged text is deduplicated. `--no-history` skips creating a snapshot; `--history-max N` embeds the last N versions (50 by default, 0 for none). `.diagram/` gets its own `.gitignore`, even with `--no-history`; no ignore file is written for arbitrary source directories.
+- Accepted versions live beside the source in `<name>/NNNN-<date>.txt` (`.c4` for older diagrams; `x.c4` and `x.txt` share `x/`, so a converted diagram keeps its timeline). Unchanged text is deduplicated. `--no-history` skips creating a snapshot; `--history-max N` embeds the last N versions (50 by default, 0 for none). `.diagram/` gets its own `.gitignore`, even with `--no-history`; no ignore file is written for arbitrary source directories.
 - **`serve`** binds to **127.0.0.1** and an automatically chosen port by default. It polls the source about once a second, prints verdicts and snapshots accepted versions; the page polls about every two seconds and keeps the last valid drawing while an edit does not parse. A readability refusal is drawn with a neutral “Refused, not kept as a version” banner; it creates no snapshot. If the server becomes unreachable after a successful load, the page keeps its drawing and camera, shows “Disconnected, retrying”, and restores the live indicator on recovery. A deleted source empties the drawing and its Explorer, legend, timeline and Changes panels; restoring the file brings them back. `--port N` and `--host ADDRESS` override the binding; exposing it beyond loopback emits a warning because diagrams can contain private hostnames. Only the page, the engine and icon chunks, the current source and the snapshots are served, never arbitrary filesystem paths. Stop with Ctrl-C.
 - The theme button cycles automatic → light → dark and remembers the choice locally. The language defaults to the browser preference, falling back to English.
 
@@ -66,10 +66,10 @@ claude mcp add diagram -- node "$PWD/skills/architecture-diagrams/scripts/diagra
 ```
 <workspace>/.diagram/
 ├── .gitignore                    "*": the directory ignores itself, no project config needed
-├── <topic>.c4                    one diagram per subject (written by the agent)
+├── <topic>.txt                   one diagram per subject (written by the agent; older ones: .c4)
 ├── <topic>.html                  its rendered page
 └── <topic>/
-    └── 0001-<date>.c4 …          every accepted version (the timeline)
+    └── 0001-<date>.txt …         every accepted version (the timeline)
 ```
 
 Diagrams can name internal hosts or services, so they never reach git. The CLI creates `.diagram/.gitignore` itself the first time it renders a diagram there.
@@ -95,27 +95,51 @@ Diagrams can name internal hosts or services, so they never reach git. The CLI c
 
 ### File format
 
-The first line must be `// diagram v1`. The rest is LikeC4 `model { }`, plus `views { }` for dynamic views only. The viewer generates one view per group itself.
+The first line names the format. New diagrams are `// diagram v2`: an indented outline that the engine translates to LikeC4, so every line number and name in a verdict refers to the file the agent wrote.
+
+```text
+// diagram v2
+Customer [person]
+Web shop
+  Frontend [system, React]
+    Cart.tsx #planned
+  Backend
+    orders-api [service, FastAPI] "creates orders"
+      why: one service per bounded context
+
+Customer -> Cart.tsx : browses
+Cart.tsx -> orders-api : POST /orders
+
+flow: Checkout
+  1. Customer -> Cart.tsx : pays
+  2. Cart.tsx -> orders-api : POST /orders
+```
+
+- One element per line, `Title [type, technology] #tags "description"`; a child is indented under its group. `key: value` lines under an element or a link are its details; `also: Group` puts an element in a second group (listed in its details).
+- Links come after the elements, by title (or `Group/Title` when two share one): `->`, `<->` both ways, `--` undirected, `<-`; `[async]` / `[data]` before the colon; a label starting with `+` / `-` is a polarity. `A -> (B -> C)` is a link about a link, listed in that link's details. A name that does not match exactly but fits one element (`File SQS` for `File SQS jobs`, one typo) is accepted and reported as a note.
+- `flow: Title` blocks hold numbered steps; steps with the same number run in parallel.
+- Types are free words: the nine kinds below keep their shapes and icons, any other word (`[factor]`, `[law]`) is shown as written on a component box. Other `#words` are free labels shown in details and search.
+- Older `// diagram v1` files (LikeC4 `model { }`, plus `views { }` for dynamic views only) are still read, in `.c4` files.
 
 | | |
 |---|---|
-| kinds | `system` (schema or group), `machine`, `service`, `component`, `data`, `doc`, `person`, `external`, `hardware` |
-| relation kinds | plain `a -> b` is a call/use (caller → callee); `a -[async]-> b` is a message/event (producer → queue → consumer); `a -[data]-> b` is copied/synced data (source → destination). `= data` still declares an element. |
+| types | `system` (schema or group, the default for a group), `machine`, `service`, `component`, `data`, `doc`, `person`, `external`, `hardware`; any other word is shown as written on a component box |
+| relation kinds | plain `A -> B` is a call/use (caller → callee); `A -> B [async]` is a message/event (producer → queue → consumer); `A -> B [data]` is copied/synced data (source → destination). In v1: `a -[async]-> b`, `a -[data]-> b` (`= data` declares an element there). |
 | states | `#planned` `#doing` `#done` `#impacted` `#deviation` `#blocked` `#waiting` `#frozen` (one per element) |
 | marks | `#new` `#removed` `#assumed` (combine with a state; assumed means inferred, not observed in code, configuration or command output) |
-| metadata | `why`, `decided` (`agent` / `user`), `proof`, optional `source` (file, command or document provenance); any other key is shown as is |
+| details | `why`, `decided` (`agent` / `user`), `proof`, optional `source` (file, command or document provenance); any other key is shown as is |
 
-`#assumed` is a provenance mark on an element or relation, not a progress state: it can stand alone or combine with any state, including `#planned` and `#frozen`. Use it when a component or link was inferred rather than observed; `metadata.source` can optionally name the file, command or document supporting that interpretation. The viewer shows a neutral word badge, counts assumed descendants on collapsed groups, and adds `?` plus italics to assumed link labels—without inventing a confidence percentage or changing their line type or colour. A mark on an endpoint never implies that its links are assumed.
+`#assumed` is a provenance mark on an element or relation, not a progress state: it can stand alone or combine with any state, including `#planned` and `#frozen`. Use it when a component or link was inferred rather than observed; a `source:` detail can optionally name the file, command or document supporting that interpretation. The viewer shows a neutral word badge, counts assumed descendants on collapsed groups, and adds `?` plus italics to assumed link labels—without inventing a confidence percentage or changing their line type or colour. A mark on an endpoint never implies that its links are assumed.
 
 Relation types use shape rather than colour: calls are solid with a filled arrow, `async` links have long dashes and an open arrow, and `data` links are thicker with a double chevron. A merged edge containing different types is dash-dotted, unlike any single type, in the canvas and the legend; its details list each original type. State colours remain independent of the relation type, and the legend shows only states and types present in the current view.
 
-See [`examples/web-shop.c4`](examples/web-shop.c4) for a small diagram, and [`examples/reference.c4`](examples/reference.c4) for one that uses every feature ([where each one is](examples/REFERENCE.md)).
+See [`examples/web-shop-v2.txt`](examples/web-shop-v2.txt) for a small diagram (the same one in v1: [`examples/web-shop.c4`](examples/web-shop.c4)), and [`examples/reference.c4`](examples/reference.c4) for one that uses every feature ([where each one is](examples/REFERENCE.md)).
 
 ### Icons
 
 The agent does not pick icons: the engine does, the same way every time. First hit wins:
 
-1. `icon <set>:<name>` written on the element (LikeC4 ids: `aws:`, `azure:`, `gcp:`, `tech:`, `bootstrap:`), or `icon none`.
+1. `icon: <set>:<name>` under the element (v1: `icon <set>:<name>`; LikeC4 ids: `aws:`, `azure:`, `gcp:`, `tech:`, `bootstrap:`), or `icon: none`.
 2. The `technology` field, matched against product names ("PostgreSQL 16", "Apache Kafka", "Kafka, Avro"). Case, accents, punctuation and version numbers are ignored.
 3. The title, more strictly: a product named like a common word ("Spark", "Vault") matches only a title that is just that name. A file name ("Cart.tsx", "main.py") gets its language.
 4. A generic glyph from the words of the label: queue, cache, database, bucket, DNS, load balancer, firewall, scheduler… (English and French).

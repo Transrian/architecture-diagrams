@@ -23,7 +23,7 @@ function versionError(format) {
     message:
       format === null
         ? `first line must be \`// ${FORMAT}\``
-        : `this format version is not supported: this viewer reads \`// ${FORMAT}\` and \`// diagram v${FORMATS.at(-1)}\``,
+        : `this format version is not supported: this viewer reads ${FORMATS.map((v) => `\`// diagram v${v}\``).join(' and ')}`,
     line: 0,
     character: 1,
     file: 'diagram.c4',
