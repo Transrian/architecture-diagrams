@@ -75,6 +75,17 @@ test('flows and their steps', () => {
   assert.equal(graph.flows[0].steps.length, 2)
 })
 
+test('a flow step written "B <- A" is resolved from A to B, the written arrow is kept', () => {
+  const { graph, errors } = parseOutline('A\nB\nC\nflow: F\n  1. B <- A : back\n  2. A -> C : fwd\n  B <- A\n')
+  assert.deepEqual(errors, [])
+  const [s1, s2, s3] = graph.flows[0].steps
+  assert.deepEqual([s1.from, s1.to], [graph.nodes[0].id, graph.nodes[1].id])
+  assert.equal(s1.arrow, '<-')
+  assert.deepEqual([s2.from, s2.to], [graph.nodes[0].id, graph.nodes[2].id])
+  assert.equal(s2.arrow, '->')
+  assert.equal(s3.arrow, '<-')
+})
+
 test('errors carry 0-based lines and suggest a fix', () => {
   const { errors } = parseOutline(`Shop\n  orders-api\nClient -> ordrs-apii : x\n  Child under link\n`)
   assert.ok(errors.some((e) => e.line === 2 && e.message.startsWith('"Client" does not name any element')))

@@ -10,7 +10,7 @@
  *   polarity?: '+' | '-', weight?: number, tags: string[], attrs: Record<string, string>,
  *   line: number}} Edge
  * @typedef {{from: string, to: string, label: string, index: number | null, line: number,
- *   attrs: Record<string, string>}} Step
+ *   attrs: Record<string, string>, arrow: string}} Step
  * @typedef {{title: string, line: number, steps: Step[]}} Flow
  * @typedef {{nodes: Node[], edges: Edge[], flows: Flow[]}} Graph
  */

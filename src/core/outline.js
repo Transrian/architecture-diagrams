@@ -273,7 +273,11 @@ function resolveReferences(state) {
       if ('error' in from || 'error' in to) return []
       note(step.from, from.guessed, step.line)
       note(step.to, to.guessed, step.line)
-      return [{ from: from.id, to: to.id, label: step.label, index: step.index, line: step.line, attrs: step.attrs }]
+      const swap = step.arrow === '<-'
+      return [
+        { from: (swap ? to : from).id, to: (swap ? from : to).id, label: step.label, index: step.index,
+          line: step.line, attrs: step.attrs, arrow: step.arrow },
+      ]
     })
   }
 }

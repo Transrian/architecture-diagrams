@@ -16,6 +16,8 @@
     "../src/core/graph.js",
     "../src/core/outline.js",
     "../src/core/outline-write.js",
+    "../src/core/translate.js",
+    "../src/core/translate-ids.js",
     "../src/core/iconrules.js",
     "../src/viewer/zoom.js",
     "../src/viewer/pointer-drag.js",
