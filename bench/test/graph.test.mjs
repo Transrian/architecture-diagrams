@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { makeResolver, norm, splitPolarity } from '../lib/graph.mjs'
-import { parseOutline } from '../lib/formats/outline.mjs'
+import { parseOutline } from '../../src/core/outline.js'
 
 test('norm ignores case, accents and punctuation', () => {
   assert.equal(norm('  Équipe-Ops (bureau) '), 'equipe ops bureau')

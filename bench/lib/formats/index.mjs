@@ -8,7 +8,7 @@ import likec4 from './likec4.mjs'
 
 /**
  * @typedef {{name: string, label: string, fence: string, schema?: object,
- *   parse: (text: string, options?: {policy?: string}) => Promise<{graph: import('../graph.mjs').Graph | null, errors: string[]}>,
+ *   parse: (text: string, options?: {policy?: string}) => Promise<{graph: import('../graph.mjs').Graph | null, errors: string[], notes?: string[]}>,
  *   serialize: (graph: import('../graph.mjs').Graph) => string}} Format
  */
 

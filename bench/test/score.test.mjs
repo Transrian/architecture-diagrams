@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseOutline } from '../lib/formats/outline.mjs'
+import { parseOutline } from '../../src/core/outline.js'
 import { goldGraph } from '../lib/cases.mjs'
 import { matchNodes, similarity } from '../lib/match.mjs'
 import { scoreGraph } from '../lib/score.mjs'

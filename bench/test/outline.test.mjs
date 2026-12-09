@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseOutline, serializeOutline } from '../lib/formats/outline.mjs'
+import { parseOutline } from '../../src/core/outline.js'
+import { serializeOutline } from '../../src/core/outline-write.js'
 
 const titles = (g) => g.nodes.map((n) => n.title)
 
@@ -73,11 +74,12 @@ test('flows and their steps', () => {
   assert.equal(graph.flows[0].steps.length, 2)
 })
 
-test('errors name the line and suggest a fix', () => {
+test('errors carry their 0-based line and suggest a fix', () => {
   const { errors } = parseOutline(`Shop\n  orders-api\nClient -> ordrs-apii : x\n  Child under link\n`)
-  assert.ok(errors.some((e) => /^line 3: "Client" does not name any element/.test(e)))
-  assert.ok(errors.some((e) => /line 3: "ordrs-apii" .*did you mean "Shop\/orders-api"/.test(e)))
-  assert.ok(errors.some((e) => /^line 4: under a link/.test(e)))
+  const has = (line, re) => errors.some((e) => e.line === line && re.test(e.message))
+  assert.ok(has(2, /^"Client" does not name any element/))
+  assert.ok(has(2, /"ordrs-apii" .*did you mean "Shop\/orders-api"/))
+  assert.ok(has(3, /^under a link/))
 })
 
 test('serialize → parse is lossless on tricky titles', () => {
@@ -113,4 +115,6 @@ test('tolerated slips: accented keys, tag-only lines, details under flow steps, 
   assert.equal(link.attrs['détail'], 'élève comme sa fille')
   assert.deepEqual(link.tags, ['assumed'])
   assert.equal(r.graph?.flows[0].steps.length, 1)
+  // A tolerant read is a note, never an error.
+  assert.ok(r.notes.some((n) => n.line === 3 && /"Valjean" read as "Autour de Valjean\/Jean Valjean"/.test(n.message)))
 })
