@@ -1,6 +1,6 @@
 import * as React from 'react'
 const h = React.createElement
-import { V, STATE_COLOR, GROUP_COLOR } from './theme.js'
+import { V, STATE_COLOR, GROUP_COLOR, typeLabel } from './theme.js'
 import { FittedText } from './fitted-text.js'
 import { IconMark, hasIcon } from './iconpack.js'
 import { Shape, pillText, activate, dbl, Halo, ChangeBadge } from './node-marks.js'
@@ -37,7 +37,7 @@ export function NodeView({ node, change, t, onActivate, onOpen, onChip, chip, se
   const lid = node.shape === 'storage' || node.shape === 'cylinder'
   const person = node.shape === 'person'
   const icon = hasIcon(node.icon)
-  const kindText = t('kind.' + node.kind) ?? node.kind ?? ''
+  const kindText = typeLabel(node, t)
   const head = headerLayout({ x, y, w, lid, person, icon, kindText, label: pillText(node, t), lidRy: Math.min(18, hgt / 6) })
   const cards =
     group && rect

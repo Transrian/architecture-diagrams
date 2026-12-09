@@ -25,6 +25,8 @@ export const STATE_COLOR = new Map(STATES)
  */
 export const STATE_GLYPH = { blocked: '⊘', deviation: '≠', waiting: '‖', doing: '↻', planned: '◷', impacted: '↔', done: '✓', frozen: '❄' }
 export const stateLabel = (state, t) => (state ? `${STATE_GLYPH[state]} ${t('state.' + state)}` : '')
+/** A free v2 type names the element better than the LikeC4 kind it was mapped to. */
+export const typeLabel = (item, t) => (item.type ? item.type : t('kind.' + item.kind))
 export const LEGEND = ['planned', 'doing', 'done', 'impacted', 'deviation', 'blocked', 'waiting']
 
 /**

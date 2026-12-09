@@ -110,9 +110,12 @@ function comparisonRelation(record, type, i, state, model, t) {
 
 function fieldText(value, field, t, kindKey) {
   if (value == null || value === '') return t('changes.empty')
-  const text = field === 'state' ? t('state.' + value)
-    : field === 'kind' ? t(kindKey + value)
-    : typeof value === 'string' ? value : JSON.stringify(value)
+  const raw = Array.isArray(value) ? value.join(', ') : value
+  if (raw === '') return t('changes.empty')
+  const text = field === 'state' ? t('state.' + raw)
+    : field === 'kind' ? t(kindKey + raw)
+    : field === 'direction' && raw !== 'forward' ? t('direction.' + raw)
+    : typeof raw === 'string' ? raw : JSON.stringify(raw)
   return text.length > 160 ? text.slice(0, 159) + '…' : text
 }
 

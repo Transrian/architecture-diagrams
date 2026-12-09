@@ -1,6 +1,6 @@
 // Complete textual alternative to the diagram; shares the displayed model offline.
 import * as React from 'react'
-import { STATE_COLOR, stateLabel } from './theme.js'
+import { STATE_COLOR, stateLabel, typeLabel } from './theme.js'
 
 const h = React.createElement
 const GLYPH = { system: '▣', machine: '▤', service: '⚙', component: '◇', data: '▱', doc: '▧', person: '♙', external: '◎', hardware: '▥' }
@@ -20,7 +20,7 @@ export function outlineRow(state, id, level, index, size) {
         tabIndex: id === focused ? 0 : -1,
         'aria-label': [
           element.title,
-          t('kind.' + element.kind),
+          typeLabel(element, t),
           element.state ? t('state.' + element.state) : '',
           ...(element.marks ?? []).map((mark) => t('mark.' + mark)),
           group && !expanded ? t('outline.hidden', { n: count(id) }) : '',

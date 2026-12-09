@@ -1,7 +1,7 @@
 // Detail panels shown when a box or a link is clicked.
 import * as React from 'react'
 import { changeSummary, hiddenLinkSummary } from './translation.js'
-import { STATE_COLOR, stateLabel, relationLabel } from './theme.js'
+import { STATE_COLOR, stateLabel, relationLabel, typeLabel } from './theme.js'
 import { textOf } from '../core/shared.js'
 import { endpointPath } from './relations.js'
 import { CloseButton } from './icons.js'
@@ -38,8 +38,10 @@ export function NodeDetail({ node, t, sheet, onClose, onEnter, elsewhere, onUnfo
       node.title,
       state ? h('span', { className: 'archd-pill', style: { color: STATE_COLOR.get(state) } }, stateLabel(state, t)) : null,
       ...(node.marks ?? []).map((m) => h('span', { key: m, className: 'archd-pill' }, t('mark.' + m))),
+      ...(node.freeTags ?? []).map((tag) => h('span', { key: 'tag' + tag, className: 'archd-pill' }, '#' + tag)),
     ),
-    h('p', { style: { margin: 0 } }, [t('kind.' + node.kind), node.technology].filter(Boolean).join(' · ') + `  —  ${node.id}`),
+    h('p', { style: { margin: 0 } }, [typeLabel(node, t), node.technology].filter(Boolean).join(' · ') + `  —  ${node.id}`),
+    node.also?.length ? h('p', null, t('detail.also', { list: node.also.join(', ') })) : null,
     textOf(node.description) ? h('p', null, textOf(node.description)) : null,
     node.rollup
       ? h(
@@ -107,13 +109,19 @@ export function EdgeDetail({ edge, model, view, t, sheet, onClose, onUnfoldEndpo
             r.title ? ' : ' + r.title : '',
             r.marks?.includes('assumed') ? ' ?' : '',
           ),
-          h('span', { className: 'archd-pill' }, t('relation.' + (r.kind ?? 'call'))),
+          h('span', { className: 'archd-pill' }, r.type || t('relation.' + (r.kind ?? 'call'))),
           h(
             'span',
             { className: 'archd-pill', style: r.state ? { color: STATE_COLOR.get(r.state) } : undefined },
             r.state ? stateLabel(r.state, t) : t('states.none'),
           ),
+          ...(r.freeTags ?? []).map((tag) => h('span', { key: 'tag' + tag, className: 'archd-pill' }, '#' + tag)),
+          r.direction && r.direction !== 'forward' ? h('span', { className: 'archd-pill' }, t('direction.' + r.direction)) : null,
+          r.weight != null ? h('span', { className: 'archd-pill' }, t('detail.weight', { n: r.weight })) : null,
           ...(r.marks ?? []).map((m) => h('span', { key: m, className: 'archd-pill' }, t('mark.' + m))),
+          r.refs?.length
+            ? h('ul', null, h('li', null, t('detail.refs')), ...r.refs.map((ref) => h('li', { key: ref }, ref)))
+            : null,
           Object.keys(r.metadata ?? {}).length ? h('dl', null, ...metadataRows(r.metadata, t)) : null,
         ),
       ),

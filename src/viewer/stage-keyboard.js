@@ -1,5 +1,6 @@
 import { directionalNeighbour } from './navigation.js'
 import { isGroup } from './zoom.js'
+import { typeLabel } from './theme.js'
 export function stageKeyboard({
   st, stage, entry, view, selected, keyboardFocus, keyboardActive, setKeyboardFocus, setKeyboardActive,
   accessibilityId, t, traceActive, onClearTrace, setSelected, onSearch, flyTo, zoomInto, expanded, onToggle, canFly,
@@ -15,7 +16,7 @@ export function stageKeyboard({
   const optionId = (id) => accessibilityId + '-box-' + encodeURIComponent(id)
   const announcement = (node) => t('keyboard.focus', {
     title: node.title ?? node.id,
-    kind: t('kind.' + node.kind),
+    kind: typeLabel(node, t),
     count: node.hidden ?? 0,
     state: node.state ? t('state.' + node.state) : t('states.none'),
   }) + (node.marks?.length ? ' · ' + node.marks.map((mark) => t('mark.' + mark)).join(', ') : '')

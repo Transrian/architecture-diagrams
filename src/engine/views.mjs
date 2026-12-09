@@ -84,6 +84,9 @@ export function decorate(views, model, viewOfElement, generated = new Set(), exp
       n.state = el?.state ?? stateOf(n.tags)
       n.marks = el?.marks ?? []
       n.metadataPlain = el?.metadata ?? {}
+      n.type = el?.type ?? null
+      n.freeTags = el?.freeTags ?? []
+      n.also = el?.also ?? []
       const ic = model.icons?.[n.id]
       n.icon = ic?.icon ?? null
       n.iconHow = ic?.how ?? 'none'
@@ -107,6 +110,12 @@ export function decorate(views, model, viewOfElement, generated = new Set(), exp
         state: r.state,
         marks: r.marks,
         metadata: r.metadata,
+        type: r.type ?? null,
+        freeTags: r.freeTags ?? [],
+        direction: r.direction ?? 'forward',
+        polarity: r.polarity ?? null,
+        weight: r.weight ?? null,
+        refs: r.refs ?? [],
       }))
       // LikeC4 can retain just one relation's tags on a merged edge. Aggregate
       // the original relations instead, including untagged links in `mixed`.

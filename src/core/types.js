@@ -6,11 +6,14 @@
  * @typedef {{w: number, h: number}} Size
  * @typedef {{id: string, parent: string|null, depth: number, kind: string,
  *   title: string, description: string, technology: string, icon?: string|null,
- *   metadata: Record<string, string>, tags: string[], state?: string,
+ *   metadata: Record<string, string>, type: string|null, freeTags: string[],
+ *   also: string[], tags: string[], state?: string,
  *   marks: string[], children: string[]}} Element
  * @typedef {{id: string, source: string, target: string, title: string,
- *   kind: string|null, metadata: Record<string, string>, tags: string[],
- *   state?: string, marks: string[]}} Relation
+ *   kind: string|null, metadata: Record<string, string>, type: string|null,
+ *   freeTags: string[], direction: 'forward'|'both'|'none',
+ *   polarity: '+'|'-'|null, weight: number|null, refs: string[],
+ *   tags: string[], state?: string, marks: string[]}} Relation
  * @typedef {{icon: string|null, how: string}} IconResolution
  * @typedef {{elements: Record<string, Element>, order: string[],
  *   relations: Record<string, Relation>, views: ModelView[],

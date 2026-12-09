@@ -5,8 +5,22 @@
  */
 /** Semantic comparison of serializable model summaries; no engine or layout dependency. */
 
-const ELEMENT_FIELDS = ['title', 'description', 'technology', 'kind', 'metadata', 'state', 'marks']
-const RELATION_FIELDS = ['title', 'description', 'technology', 'kind', 'metadata', 'state', 'marks', 'tags']
+const ELEMENT_FIELDS = ['title', 'description', 'technology', 'kind', 'metadata', 'state', 'marks', 'type', 'freeTags', 'also']
+const RELATION_FIELDS = [
+  'title',
+  'description',
+  'technology',
+  'kind',
+  'metadata',
+  'state',
+  'marks',
+  'tags',
+  'type',
+  'freeTags',
+  'direction',
+  'weight',
+  'refs',
+]
 
 // Metadata key order and tag/mark order are not semantic changes.
 function canonical(value) {
@@ -21,8 +35,12 @@ function canonical(value) {
 }
 function fieldValue(item, field) {
   const value = item[field]
-  if (field === 'marks' || field === 'tags') return [...new Set(value ?? [])].sort()
+  if (field === 'marks' || field === 'tags' || field === 'freeTags' || field === 'also')
+    return [...new Set(value ?? [])].sort()
+  if (field === 'refs') return [...(value ?? [])].sort()
   if (field === 'metadata') return value ?? {}
+  if (field === 'direction') return value ?? 'forward'
+  if (field === 'type' || field === 'weight') return value ?? null
   return value ?? ''
 }
 function changedFields(before, after, fields) {

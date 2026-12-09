@@ -2,6 +2,47 @@ import { textOf } from '../core/shared.js'
 import { STATES, MARKS } from '../core/vocab.js'
 import { resolveIcons } from './iconmatch.js'
 import { stateOf } from './vocabulary.mjs'
+
+/** v2 reserved metadata: `diagram_<suffix>` parsed into a typed summary field. */
+const splitOn = (separator) => (value) => String(value).split(separator).map((part) => part.trim()).filter(Boolean)
+const splitList = splitOn(', ')
+const trimOr = (value) => {
+  const text = String(value).trim()
+  return text || null
+}
+const EXTRAS = {
+  type: ['type', trimOr],
+  tags: ['freeTags', splitList],
+  also: ['also', splitList],
+  direction: ['direction', (value) => String(value).trim()],
+  polarity: ['polarity', (value) => String(value).trim()],
+  weight: [
+    'weight',
+    (value) => {
+      const n = Number(value)
+      return Number.isFinite(n) ? n : null
+    },
+  ],
+  refs: ['refs', splitOn('; ')],
+}
+const ELEMENT_EXTRAS = new Set(['type', 'tags', 'also'])
+const RELATION_EXTRAS = new Set(Object.keys(EXTRAS))
+
+/** Parse the reserved `diagram_*` keys into typed fields, removing them from `metadata`. */
+function parseExtras(meta, allowed) {
+  const out = {}
+  for (const key of Object.keys(meta)) {
+    if (!key.startsWith('diagram_')) continue
+    const suffix = key.slice('diagram_'.length)
+    const entry = EXTRAS[suffix]
+    if (!entry || !allowed.has(suffix)) continue
+    const value = meta[key]
+    delete meta[key]
+    out[entry[0]] = entry[1](value)
+  }
+  return out
+}
+
 /** Plain, serializable summary of the parsed model. */
 export function summarize(cm, iconIndex) {
   const elements = {}
@@ -11,6 +52,7 @@ export function summarize(cm, iconIndex) {
     const id = e.id
     const meta = {}
     for (const [k, v] of Object.entries(raw.metadata ?? {})) meta[k] = Array.isArray(v) ? v.join(', ') : String(v)
+    const extra = parseExtras(meta, ELEMENT_EXTRAS)
     const tags = raw.tags ?? []
     elements[id] = {
       id,
@@ -22,6 +64,9 @@ export function summarize(cm, iconIndex) {
       technology: raw.technology ?? '',
       icon: raw.icon ?? raw.style?.icon ?? null,
       metadata: meta,
+      type: extra.type ?? null,
+      freeTags: extra.freeTags ?? [],
+      also: extra.also ?? [],
       tags,
       state: STATES.find((s) => tags.includes(s)),
       marks: MARKS.filter((m) => tags.includes(m)),
@@ -38,6 +83,7 @@ export function summarize(cm, iconIndex) {
     const raw = r.$relationship ?? {}
     const meta = {}
     for (const [k, v] of Object.entries(raw.metadata ?? {})) meta[k] = Array.isArray(v) ? v.join(', ') : String(v)
+    const extra = parseExtras(meta, RELATION_EXTRAS)
     const tags = raw.tags ?? []
     relations[r.id] = {
       id: r.id,
@@ -46,6 +92,12 @@ export function summarize(cm, iconIndex) {
       title: raw.title ?? r.title ?? '',
       kind: raw.kind ?? null,
       metadata: meta,
+      type: extra.type ?? null,
+      freeTags: extra.freeTags ?? [],
+      direction: extra.direction ?? 'forward',
+      polarity: extra.polarity ?? null,
+      weight: extra.weight ?? null,
+      refs: extra.refs ?? [],
       tags,
       state: stateOf(tags),
       marks: MARKS.filter((m) => tags.includes(m)),

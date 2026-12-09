@@ -84,7 +84,9 @@ function rankedMatches(model, query) {
     const short = normalizeSearch(id.split('.').at(-1))
     const technology = normalizeSearch(element.technology)
     const description = normalizeSearch(element.description)
-    const fields = [title, fqn, technology, description]
+    const type = normalizeSearch(element.type)
+    const freeTags = normalizeSearch((element.freeTags ?? []).join(' '))
+    const fields = [title, fqn, technology, description, type, freeTags]
     if (!terms.every((term) => fields.some((field) => field.includes(term)))) continue
     const ranks = [
       title === text,
@@ -97,6 +99,8 @@ function rankedMatches(model, query) {
       fqn.includes(text),
       technology.includes(text),
       description.includes(text),
+      type.includes(text),
+      freeTags.includes(text),
     ]
     const rank = ranks.indexOf(true)
     const termRank = terms.reduce((sum, term) => sum + fields.findIndex((field) => field.includes(term)), 0)
