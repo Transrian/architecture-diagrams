@@ -1,0 +1,72 @@
+// diagram v2
+// Invented web shop for page-link and copy-as-view browser tests (test/browser/exploration.mjs, serve.mjs).
+Customer [person]
+Developer [person] "asked for Apple Pay at checkout"
+Stripe [external] "card and wallet payments"
+
+Web shop
+  Frontend [system, React, Vite]
+    Catalog.tsx
+    Cart.tsx #impacted
+      why: shows the wallet button when the browser supports it
+    Checkout
+      PaymentForm.tsx #done "card fields, 3-D Secure"
+        proof: vitest 31/31
+      WalletButton.tsx #doing #new "Apple Pay / Google Pay via Payment Request API"
+      payments.ts #doing
+        proof: vitest 44/44
+  Backend [system, Node 22]
+    APIs
+      orders-api [service]
+      payments-api [service] #planned "creates PaymentIntents, handles webhooks"
+        why: wallet payments need the automatic_payment_methods flag
+        decided: agent
+    Workers
+      receipt-mailer [service]
+      stock-sync [service] #frozen
+        why: unrelated, do not touch during this change
+  Storage
+    PostgreSQL [data] "orders, customers, payments"
+    0042_wallet_type.sql #waiting #new
+      why: adds payments.wallet_type; needs approval before running on prod
+
+Delivery
+  CI
+    test.yml "unit + e2e (Playwright)"
+    build.yml
+  Environments
+    staging [machine] #planned
+    production [machine]
+
+PaymentForm.tsx -> payments.ts : card token
+WalletButton.tsx -> payments.ts : wallet token
+payments.ts -> Cart.tsx : order paid
+orders-api -> payments-api : charge order
+payments-api -> receipt-mailer : payment succeeded
+0042_wallet_type.sql -> PostgreSQL : ALTER TABLE
+payments.ts -> orders-api : POST /orders
+orders-api -> PostgreSQL : orders
+payments-api -> PostgreSQL : payments
+test.yml -> build.yml : green
+staging -> production : promote
+build.yml -> staging : deploy
+Customer -> Catalog.tsx : browses
+Customer -> WalletButton.tsx : pays
+Developer -> test.yml : pushes
+payments-api -> Stripe : PaymentIntents
+Stripe -> payments-api : webhooks
+
+flow: Wallet payment, step by step
+  1. Customer -> WalletButton.tsx : taps Apple Pay
+  2. WalletButton.tsx -> payments.ts : wallet token
+  3. payments.ts -> orders-api : POST /orders
+  4. orders-api -> payments-api : charge order
+  5. payments-api -> Stripe : confirm PaymentIntent
+  6. Stripe -> payments-api : payment_intent.succeeded
+
+view: Why checkout is slow "what runs between a tap and a paid order"
+  payments.ts
+  orders-api
+  APIs/payments-api
+  Workers
+  Stripe

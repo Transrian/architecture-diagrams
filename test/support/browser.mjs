@@ -147,3 +147,22 @@ export async function denyNetwork(context, blocked) {
     return route.abort()
   })
 }
+/** The page's address-bar target, decoded: {view?, el?}. */
+export async function pageTarget(page) {
+  const hash = await page.evaluate(() => location.hash)
+  return Object.fromEntries(new URLSearchParams(hash.replace(/^#/, '')))
+}
+/** Refuse the Clipboard API; `execCommand('copy')` then records what it copied, or fails when `manual`. */
+export async function refuseClipboard(context, { manual = false } = {}) {
+  await context.addInitScript((manual) => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } })
+    const native = document.execCommand.bind(document)
+    window.__archdCopied = []
+    document.execCommand = (command, ...rest) => {
+      if (command !== 'copy') return native(command, ...rest)
+      if (manual) return false
+      window.__archdCopied.push(document.activeElement?.value ?? null)
+      return true
+    }
+  }, manual)
+}

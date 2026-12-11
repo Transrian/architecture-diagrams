@@ -15,7 +15,8 @@ const metadataRows = (metadata, t) =>
     h('dd', { key: 'v' + key }, String(value)),
   ])
 
-export function NodeDetail({ node, t, sheet, onClose, onEnter, elsewhere, onUnfold, onFold, onReveal, onTrace, traceMode, change }) {
+export function NodeDetail({ node, t, sheet, onClose, onEnter, elsewhere, onUnfold, onFold, onReveal, onTrace, traceMode, change,
+  views, onOpenView, outside }) {
   const state = node.state
   const rows = metadataRows(node.metadataPlain, t)
   // Navigation actions on one row; tracing is a separate, labelled toggle group.
@@ -57,6 +58,8 @@ export function NodeDetail({ node, t, sheet, onClose, onEnter, elsewhere, onUnfo
       ? h('p', null, hiddenLinkSummary(node.internalLinks, node.externalLinks, t))
       : null,
     onReveal ? h('p', null, t('selection.hidden')) : null,
+    outside > 0 ? h('p', { className: 'archd-muted' }, t('view.outside', { n: outside })) : null,
+    viewLinks(t, views, onOpenView),
     rows.length ? h('dl', null, ...rows) : null,
     change
       ? h(
@@ -129,6 +132,32 @@ export function EdgeDetail({ edge, model, view, t, sheet, onClose, onUnfoldEndpo
     onUnfoldEndpoints
       ? h('button', { type: 'button', className: 'archd-btn', onClick: onUnfoldEndpoints }, '⊕ ' + t('unfoldEndpoints'))
       : null,
+  )
+}
+
+/** "In views: ◎ …": the question views listing this element, each opening it there. */
+function viewLinks(t, views, onOpenView) {
+  if (!views?.length || !onOpenView) return null
+  return h(
+    'div',
+    { className: 'archd-in-views', role: 'group', 'aria-label': t('view.in') },
+    h('span', { className: 'archd-trace-label', 'aria-hidden': true }, t('view.in')),
+    ...views.map((v) =>
+      h(
+        'button',
+        {
+          key: v.view,
+          type: 'button',
+          className: 'archd-btn',
+          title: v.description || undefined,
+          'aria-current': v.current ? 'true' : undefined,
+          disabled: v.current,
+          onClick: () => onOpenView(v.view),
+        },
+        h('span', { 'aria-hidden': true }, '◎ '),
+        v.title,
+      ),
+    ),
   )
 }
 

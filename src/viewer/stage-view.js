@@ -6,6 +6,7 @@ import { renderLevel } from './render.js'
 import { endpointUnfolds } from './relations.js'
 import { projectTrace } from './trace.js'
 import { isGroup } from './zoom.js'
+import { viewsListing, outsideLinks } from './question-views.js'
 
 const h = React.createElement
 
@@ -90,7 +91,7 @@ export function StageAccessibility({ controller, t }) {
   )
 }
 
-export function StageDetails({ controller, expanded = [], t, changes, onToggle, onReveal, onTrace, traceMode }) {
+export function StageDetails({ controller, expanded = [], t, changes, onToggle, onReveal, onTrace, traceMode, result, onOpenView }) {
   const { st, selected, setSelected, model, view, canFly, flyTo, outsideView, onFold } = controller
   const s = st.current
   const sheet = s.size.w > 0 && s.size.w < 600
@@ -103,6 +104,17 @@ export function StageDetails({ controller, expanded = [], t, changes, onToggle, 
         for (const id of endpointGroups) onToggle(id)
       }
     : null
+  const nodeId = selected?.type === 'node' ? selected.item.id : null
+  // The question views listing the element; inside one, how many of its links it leaves out.
+  const shown = s.tree?.entries.size === 1 ? s.tree.root.id : null
+  const views = useMemo(
+    () => (nodeId ? viewsListing(result, nodeId).map((x) => ({ ...x, current: x.view === shown })) : []),
+    [result, nodeId, shown],
+  )
+  const outside = useMemo(
+    () => (nodeId && view?.focus && model ? outsideLinks(model, view, nodeId) : 0),
+    [model, view, nodeId],
+  )
   return h(React.Fragment, null,
     selected?.type === 'node'
       ? h(NodeDetail, {
@@ -119,6 +131,9 @@ export function StageDetails({ controller, expanded = [], t, changes, onToggle, 
           elsewhere: outsideView(selected.item.id),
           onUnfold: !isGroup(selected.item) && selected.item.unfold && onToggle ? () => onToggle(selected.item.id) : null,
           onFold: selected.item.expanded ? () => onFold(selected.item) : null,
+          views,
+          outside,
+          onOpenView: onOpenView ? (id) => onOpenView(id, selected.item.id) : null,
         })
       : null,
     selected?.type === 'edge'

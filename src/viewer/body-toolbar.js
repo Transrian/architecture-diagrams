@@ -7,11 +7,12 @@ import { toolbarTool } from './toolbar-tool.js'
 
 const h = React.createElement
 export function BodyToolbar(props) {
-  const { t, tools, compact, flowView, result, exploring, closeExplorer, openExplorer,
-    expanded, setExpanded, layoutDirection, flip, ctl, helpButton, helpOpen, helpId, closeHelp, setHelpOpen } = props
+  const { t, tools, compact, flowView, focusView, result, exploring, closeExplorer, openExplorer,
+    expanded, setExpanded, layoutDirectionOf, flip, ctl, helpButton, helpOpen, helpId, closeHelp, setHelpOpen } = props
   const tool = (item) => toolbarTool(compact, item)
   const versions = h(BodyVersions, props)
-  const horizontal = layoutDirection === 'LeftRight'
+  const dynamic = !!flowView && !focusView // a flow, with its own direction
+  const horizontal = layoutDirectionOf(dynamic) === 'LeftRight'
   const toolbar = h(
     'div',
     { className: 'archd-tools', ref: tools },
@@ -24,7 +25,7 @@ export function BodyToolbar(props) {
       pressed: exploring,
       onClick: () => (exploring ? closeExplorer() : openExplorer()),
     }),
-    flowView
+    dynamic
       ? null
       : tool({ key: 'foldAll', name: t('foldAll'), icon: FoldAllIcon, disabled: !expanded.length, onClick: () => setExpanded([]) }),
     h(
@@ -35,7 +36,7 @@ export function BodyToolbar(props) {
         className: 'archd-btn archd-tool archd-icon',
         title: t(horizontal ? 'direction.toVertical' : 'direction.toHorizontal'),
         'aria-label': t(horizontal ? 'direction.toVertical' : 'direction.toHorizontal'),
-        onClick: flip,
+        onClick: () => flip(dynamic),
       },
       h(DirIcon, { horizontal }),
     ),

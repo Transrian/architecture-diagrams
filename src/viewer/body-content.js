@@ -3,7 +3,7 @@ import { ZoomStage } from './stage.js'
 const h = React.createElement
 
 export function bodyContent({ diagram, tree, result, expanded, start, t, ctl, setFocus, toggle, openExplorer,
-  selectedId, setSelectedId, pendingReveal, setPendingReveal, reveal, traceResult, setTraceSpec, traceSpec, changesProjection }) {
+  selectedId, setSelectedId, pendingReveal, setPendingReveal, reveal, traceResult, setTraceSpec, traceSpec, changesProjection, enterFlow }) {
   let content
   const state = diagram
   if (state.phase === 'loading') content = h('div', { className: 'archd-msg' }, t('loading'))
@@ -31,6 +31,11 @@ export function bodyContent({ diagram, tree, result, expanded, start, t, ctl, se
         if (id !== pendingReveal) setPendingReveal(null)
       },
       onReveal: reveal,
+      // "In views": open a question view with the element selected in it.
+      onOpenView: (view, id) => {
+        setSelectedId(id)
+        enterFlow(view)
+      },
       traceResult,
       onTrace: (id, mode) => setTraceSpec({ id, mode }),
       onClearTrace: () => setTraceSpec(null),

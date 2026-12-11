@@ -2,7 +2,7 @@
 import { pathToFileURL } from 'node:url'
 import { spawn } from 'node:child_process'
 import { verdict } from './verdict.mjs'
-import { render } from './render.mjs'
+import { render, pageLines } from './render.mjs'
 import { serve } from './serve.mjs'
 import { DIAGRAM_FILE } from './history.mjs'
 
@@ -17,6 +17,8 @@ Diagram files: .diagram/<topic>.txt (or .c4 for older diagrams); the first line 
     --lang <en|fr|zh>              Language (default: browser preference)
     --open                         Open the result in your default browser
     --force                        Also render an invalid diagram
+    --focus <name>                 Print a link that opens the page on a view
+                                   (title) or an element (name or Group/name)
   serve <file>                     Follow a diagram live over localhost
     --port <N>                     Port (default: 0, chosen automatically)
     --host <address>                Bind address (default: 127.0.0.1)
@@ -34,7 +36,7 @@ function parse(argv) {
   const positional = []
   const allowed = {
     check: [],
-    render: ['o', 'no-history', 'history-max', 'lang', 'open', 'force'],
+    render: ['o', 'no-history', 'history-max', 'lang', 'open', 'force', 'focus'],
     serve: ['port', 'host', 'open', 'lang'],
     mcp: [],
   }
@@ -131,8 +133,9 @@ async function main(argv) {
   })
   console.log(report.text)
   if (!output) return report.code
-  console.log(`HTML: ${output}\nOpen: ${pathToFileURL(output).href}`)
-  if (o.open) openBrowser(pathToFileURL(output).href)
+  const lines = pageLines(output, report.result, o.focus)
+  console.log(lines)
+  if (o.open) openBrowser(/Open: (\S+)/.exec(lines)?.[1] ?? pathToFileURL(output).href)
   return report.code
 }
 

@@ -7,21 +7,24 @@ import { HelpPopover } from './help.js'
 import { CloseButton } from './icons.js'
 const h = React.createElement
 
-export function BodyCrumbs({ content, tree, flowView, byId, leaveFlow, t, path, ctl }) {
+export function BodyCrumbs({ content, tree, flowView, focusView, viewExtras, byId, leaveFlow, t, path, ctl }) {
   const viewTitle = (id) => (id === 'index' ? t('overview') : (byId.get(id)?.title ?? id))
+  // A question view says which question it answers; a flow is a story told step by step.
+  const question = focusView ? viewExtras.find((x) => x.view === focusView) : null
   return h(
     React.Fragment,
     null,
     content !== null && tree && flowView
       ? h(
           'div',
-          { className: 'archd-crumbs' },
-          h('b', null, h('span', { 'aria-hidden': true }, '▶ '), byId.get(flowView)?.title ?? flowView),
+          { className: 'archd-crumbs' + (question ? ' archd-crumbs-view' : '') },
+          h('b', null, h('span', { 'aria-hidden': true }, question ? '◎ ' : '▶ '), question?.title ?? viewTitle(flowView)),
+          question?.description ? h('span', { className: 'archd-crumbs-note' }, question.description) : null,
           h(
             'button',
             { type: 'button', className: 'archd-leave', onClick: leaveFlow },
             h('span', { 'aria-hidden': true }, '× '),
-            t('flow.leave'),
+            t(question ? 'view.leave' : 'flow.leave'),
           ),
         )
       : null,

@@ -26,7 +26,7 @@ The command is `scripts/diagram.mjs` in this skill's directory (the directory ho
 ## Workflow
 1. Write or edit the file with your normal file tools.
 2. After every save, run `render` on it. It prints a `[diagram]` verdict. On "does not parse" or "refused", fix the file and run it again: no HTML is written until the diagram is valid. "Advice" and "Notes" lines do not block; check the notes (names the command had to guess).
-3. When valid, it writes `<file without extension>.html` and prints its path. Give the user that path as a `file://` link. It is a snapshot: re-run `render` after each change.
+3. When valid, it writes `<file without extension>.html` and prints its path. Give the user that path as a `file://` link. It is a snapshot: re-run `render` after each change. When your answer is about one element or one view, add `--focus "<element name or view title>"`: the printed link opens the page on it.
 4. For live viewing while you work, the user can run `serve` on the file and keep the page open (it follows the file; verdicts print in that terminal).
 Do not spend time opening the HTML yourself; the verdict is the check.
 
@@ -35,7 +35,7 @@ Shape: a hierarchy, never a flat list.
 - Each top-level group is a schema: one button at the top of the page. Unrelated subjects are separate schemas.
 - Aim for at most 7 children per group and 6 levels (schema > up to 4 nested groups > leaf). When a group would get more, add an intermediate group by function (entry, apps, inference, storage, monitoring…), not only by host. These sizes are targets: when the user asks for a deeper or denser schema, exceed them; the verdict lists them as advice and still accepts the diagram.
 - Only `[person]` and `[external]` elements may stay at the root, outside a schema. Docs and data go inside the schema they belong to.
-- The viewer makes one view per group: the schema view (its button) and a drill-down view per nested group (the user unfolds a group in place with a click, or zooms into it). Do not describe views; only numbered flows (below).
+- The viewer makes one view per group: the schema view (its button) and a drill-down view per nested group (the user unfolds a group in place with a click, or zooms into it). Do not describe those views; only numbered flows and question views (below).
 - Short labels with real names (files, services, hosts): title ≤ 32 chars, description ≤ 80, technology ≤ 40, relation label ≤ 30. Why, numbers, commits and test results go in `key: value` lines, shown when the user clicks.
 - Draw links between the most precise elements; the viewer merges them at higher levels ("3 links").
 - No limit on the total: a whole platform can hold hundreds of elements, since the user sees one level at a time. Remove what the subject no longer needs.
@@ -53,6 +53,7 @@ Syntax: the first line is `// diagram v2`, then an indented list. Lines starting
 - link types (optional, before the colon): `A -> B [async]` message or event (producer → queue → consumer), `A -> B [data]` data copied or synced (source → destination); plain `A -> B` is a call or use (caller → callee). Tags also go before the colon: `A -> B [async] #done : publishes`.
 - Beyond boxes and arrows: an AND / OR condition is its own element typed `[AND]` / `[OR]`, linked from its inputs; a relation between more than two things is its own element linked to each; a link about another link names it in parentheses: `Objection -> (Premise -> Thesis) : - attacks` (listed in that link's details, not drawn).
 - Flows: a numbered sequence goes in a block at the end, `flow: Title` at the left margin, then indented steps `1. A -> B : label`; steps with the same number happen at the same time.
+- Views: to answer a question about a few elements spread across the diagram, add a block at the end, `view: Title "the question"` at the left margin, then one name per line, indented (names as in links). It shows only those elements, inside their groups, with the links between them; a listed group is one box the user can unfold. If the answer is one element, do not add a view: give a link that opens on it (Workflow, step 3). Delete a view once its question is settled (target: at most 7); when you rename or remove an element, update the views that name it.
 - Titles in the user's language.
 
 Example:

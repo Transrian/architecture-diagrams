@@ -64,6 +64,7 @@ test('the skill quotes the engine readability limits', () => {
     ),
   )
   assert.equal(RULES.elements, undefined, 'there is no global element cap')
+  assert.ok(skill.includes(`Delete a view once its question is settled (target: at most ${RULES.views})`))
 })
 
 test('the skill teaches every vocabulary kind, state and mark', () => {

@@ -3,7 +3,7 @@ import { PRELUDE, orient } from './vocabulary.mjs'
 import { cachedParse, quiet } from './parse.mjs'
 import { load, collectErrors } from './load.mjs'
 import { iconReport } from './model.mjs'
-import { generateViews, decorate } from './views.mjs'
+import { generateViews, decorate, unfoldFocus } from './views.mjs'
 import { lint, advise } from './lint.mjs'
 import { prepare, remap, nameOf } from './source.mjs'
 
@@ -39,7 +39,7 @@ export async function compute(source, options = {}) {
       format: p.format,
       names: p.names,
     }
-  const r = await computeLikeC4(p.likec4, options, { nameOf: nameOf(p), format: p.format })
+  const r = await computeLikeC4(p.likec4, options, { nameOf: nameOf(p), format: p.format, focus: p.focus ?? {} })
   // Tolerant name reads and other v2 notes already carry v2 lines: never remapped.
   return {
     ...r,
@@ -60,7 +60,7 @@ async function computeLikeC4(source, options = {}, ctx = {}) {
   if (!model) return { errors, ...empty }
   const expand = new Set(options.expand ?? [])
   const gen = generateViews(model, expand, source)
-  let full = source + gen.text
+  let full = unfoldFocus(source, ctx.focus, model, expand) + gen.text
   if (options.direction || options.flowDirection) full = orient(full, options.direction, options.flowDirection)
   let second
   let views = []
@@ -80,7 +80,7 @@ async function computeLikeC4(source, options = {}, ctx = {}) {
       await second?.dispose()
     } catch {}
   }
-  decorate(views, model, gen.viewOfElement, gen.generated, expand)
+  decorate(views, model, gen.viewOfElement, gen.generated, expand, ctx.focus)
   // The implicit landscape view only matters when there is no group at all.
   const shown = gen.schemas.length > 0 ? views.filter((v) => v.id !== 'index') : views
   // Unfolded views are bigger on purpose: only the diagram itself is checked.

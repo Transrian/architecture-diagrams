@@ -12,12 +12,14 @@
  * @typedef {{from: string, to: string, label: string, index: number | null, line: number,
  *   attrs: Record<string, string>, arrow: string}} Step
  * @typedef {{title: string, line: number, steps: Step[]}} Flow
- * @typedef {{nodes: Node[], edges: Edge[], flows: Flow[]}} Graph
+ * @typedef {{title: string, description?: string, line: number, items: {ref: string, line: number}[],
+ *   ids: string[]}} View - a focus view: the listed elements inside their groups, with the links between them
+ * @typedef {{nodes: Node[], edges: Edge[], flows: Flow[], views: View[]}} Graph
  */
 
 /** @returns {Graph} */
 export function emptyGraph() {
-  return { nodes: [], edges: [], flows: [] }
+  return { nodes: [], edges: [], flows: [], views: [] }
 }
 
 /** Case-, accent- and punctuation-insensitive form of a label. */

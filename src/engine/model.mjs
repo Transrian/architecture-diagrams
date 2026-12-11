@@ -104,7 +104,11 @@ export function summarize(cm, iconIndex) {
     }
   }
   const views = []
-  for (const v of cm.views()) views.push({ id: v.id, type: v.$view?._type, viewOf: v.$view?.viewOf ?? null, title: v.$view?.title ?? null })
+  for (const v of cm.views()) {
+    const description = v.$view?.description
+    views.push({ id: v.id, type: v.$view?._type, viewOf: v.$view?.viewOf ?? null, title: v.$view?.title ?? null,
+      description: (typeof description === 'string' ? description : description?.txt ?? description?.md) || null })
+  }
   const model = { elements, order, relations, views }
   model.icons = resolveIcons(model, iconIndex)
   return model

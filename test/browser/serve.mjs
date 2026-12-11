@@ -8,7 +8,7 @@ import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { playwright, ready, nodeText, unfoldChip, settled, watchErrors } from '../support/browser.mjs'
+import { playwright, ready, nodeText, unfoldChip, settled, watchErrors, focused, pageTarget } from '../support/browser.mjs'
 import { translator } from '../../src/viewer/translation.js'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -294,4 +294,67 @@ test('serve keeps the drawing and camera on failed polls, reports disconnection 
     }
   }
   assert.deepEqual(errors, [], 'Unexpected browser errors')
+})
+
+test('serve opens a page link once: live updates neither re-apply it nor move the camera', {
+  skip: !process.env.ARCHD_CHROMIUM, timeout: 120_000,
+}, async (t) => {
+  const temporary = await mkdtemp(path.join(tmpdir(), 'archd-serve-links-'))
+  let browser, server
+  const errors = []
+  t.after(async () => {
+    try {
+      await browser?.close()
+    } finally {
+      try {
+        await server?.stop()
+      } finally {
+        await rm(temporary, { recursive: true, force: true })
+      }
+    }
+    assert.deepEqual(errors, [], 'Browser errors')
+  })
+  await mkdir(path.join(temporary, '.diagram'))
+  const file = path.join(temporary, '.diagram', 'shop.txt')
+  const source = await readFile(path.join(root, 'test/fixtures/links-shop.txt'), 'utf8')
+  await writeFile(file, source)
+  server = await start(file)
+  const { chromium } = await playwright()
+  browser = await chromium.launch({ executablePath: process.env.ARCHD_CHROMIUM, args: ['--no-sandbox'] })
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US', reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  page.setDefaultTimeout(20_000)
+  // The page declares no icon: the browser's own /favicon.ico request answers 404 (no app request does).
+  watchErrors(page, errors, 'serve links', /status of 404/)
+  await page.goto(server.url + '#el=payments-api')
+  await ready(page)
+  await focused(page, 'APIs')
+  await page.locator('.archd-detail', { hasText: 'payments-api' }).waitFor()
+  assert.deepEqual(await pageTarget(page), { el: 'payments-api' })
+
+  // The human moves on; the selection (and so the address) stays.
+  await settled(page)
+  await page.locator('.archd-crumbs button', { hasText: 'Web shop' }).click()
+  await focused(page, 'Web shop')
+  await settled(page)
+  const drawing = await page.locator('.archd-stage > svg').innerHTML()
+  await writeFile(file, source.replace('"card and wallet payments"', '"cards, wallets and refunds"'))
+  await page.locator('.archd-stage', { hasText: 'refunds' }).waitFor()
+  await settled(page)
+  await focused(page, 'Web shop')
+  assert.equal(await page.evaluate(() => document.querySelector('.archd-crumbs b')?.textContent), 'Web shop',
+    'A live update must not fly back to the linked element')
+  assert.notEqual(await page.locator('.archd-stage > svg').innerHTML(), drawing, 'The update was drawn')
+  assert.deepEqual(await pageTarget(page), { el: 'payments-api' })
+
+  // On the served http page too, the address follows the selection with replaceState.
+  await page.locator('.archd-detail').getByRole('button', { name: 'Close', exact: true }).click()
+  await page.waitForFunction(() => location.hash === '' && !location.href.includes('#'))
+  await page.locator('.archd-views button', { hasText: 'Why checkout is slow' }).click()
+  await page.waitForFunction(() => location.hash.startsWith('#view='))
+  assert.deepEqual(await pageTarget(page), { view: 'Why checkout is slow' })
+  await writeFile(file, source.replace('orders-api [service]', 'orders-api [service] "takes orders"'))
+  await page.locator('.archd-stage', { hasText: 'takes orders' }).waitFor()
+  assert.deepEqual(await pageTarget(page), { view: 'Why checkout is slow' })
+  assert.match(await page.locator('.archd-crumbs b').textContent(), /Why checkout is slow/)
 })

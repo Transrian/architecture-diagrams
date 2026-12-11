@@ -44,11 +44,14 @@ export function refusalReport({ rel, problems, rules, maxErrors = 8, format }) {
 export function okReport({ result, version, icons, changes, warning, unlabeled, advice, notes, sibling }) {
   const byId = new Map(result.views.map((v) => [v.id, v]))
   const drill = Object.keys(result.viewOfElement ?? {}).length - result.schemas.filter((s) => s.element).length
+  const views = result.extras.filter((e) => e.type === 'element')
+  const flows = result.extras.filter((e) => e.type !== 'element')
   const schemas = result.schemas.map((s) => `${s.title} (${byId.get(s.view)?.nodes.length ?? 0} boxes)`).join(', ')
   const lines = [
     `[diagram] Diagram ${version !== undefined ? `v${version} ` : ''}valid: ${schemas || 'no schema'}` +
       (drill > 0 ? `, ${drill} drill-down view(s)` : '') +
-      (result.extras.length ? `, flows: ${result.extras.map((e) => e.title).join(', ')}` : '') +
+      (flows.length ? `, flows: ${flows.map((e) => e.title).join(', ')}` : '') +
+      (views.length ? `, views: ${views.map((e) => e.title).join(', ')}` : '') +
       '.',
   ]
   for (const note of [sibling, notes, advice, changes, warning, unlabeled, icons]) if (note) lines.push(note)

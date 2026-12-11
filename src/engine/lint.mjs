@@ -67,7 +67,7 @@ export function lint(model, source, opts = {}) {
 /**
  * Size targets: reported in the verdict, never a reason to refuse.
  * @param {object} model @param {any[]} views @param {string} source
- * @param {{nameOf?: (id: string) => string, format?: number}} [opts]
+ * @param {{nameOf?: (id: string) => string, format?: number, focus?: Record<string, {listed: string[], close: number}>}} [opts]
  */
 export function advise(model, views, source, opts = {}) {
   const nameOf = opts.nameOf ?? identity
@@ -84,7 +84,10 @@ export function advise(model, views, source, opts = {}) {
     if (e.depth === RULES.depth && e.children.length)
       add(e.id, `\`${nameOf(e.id)}\` nests ${deepest(e)} levels deep: target ${RULES.depth}.`)
   }
+  const focus = opts.focus ?? {}
+  adviseFocus(focus, nameOf, out)
   for (const v of views) {
+    if (focus[v.id]) continue
     const boxes = v.nodes.length
     if (boxes > RULES.viewNodes)
       add(
@@ -96,4 +99,18 @@ export function advise(model, views, source, opts = {}) {
       )
   }
   return out
+}
+
+/** Focus views answer one question each: a few elements, a few views. */
+function adviseFocus(focus, nameOf, out) {
+  const at = (close, message) => out.push({ message, line: close, character: 1, file: 'diagram.c4' })
+  const entries = Object.entries(focus)
+  if (entries.length > RULES.views)
+    at(entries[0][1].close, `${entries.length} views: target ${RULES.views}. Delete the views whose question is settled.`)
+  for (const [id, { listed, close }] of entries) {
+    if (listed.length > RULES.viewNodes)
+      at(close, `view \`${nameOf(id)}\` lists ${listed.length} elements: target ${RULES.viewNodes}. Split the question into two views.`)
+    if (listed.length === 1)
+      at(close, `view \`${nameOf(id)}\` lists a single element: give the user a link to it instead (render --focus).`)
+  }
 }

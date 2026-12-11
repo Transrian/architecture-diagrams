@@ -10,7 +10,8 @@ import { translate } from '../core/translate.js'
 
 /** @typedef {{message: string, line: number, character: number, file?: string}} Diagnostic */
 /** @typedef {{format: number | null, likec4: string | null, origin: number[] | null,
- *   names: Record<string, string> | null, errors: Diagnostic[], notes: Diagnostic[]}} Prepared */
+ *   names: Record<string, string> | null, errors: Diagnostic[], notes: Diagnostic[],
+ *   focus?: Record<string, {listed: string[], close: number}>}} Prepared */
 
 const cache = new Map()
 
@@ -46,6 +47,7 @@ function prepareFresh(source) {
     likec4: translated.likec4,
     origin: translated.origin,
     names: translated.names,
+    focus: translated.focus,
     errors: [],
     notes: withFile([...notes, ...translated.notes]),
   }

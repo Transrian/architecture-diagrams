@@ -13,6 +13,14 @@ export const CSS = `
 .archd-tab:hover{color:${V('label-primary')};background:${V('bg-interactive')}}
 .archd-tab[aria-current=true]{color:${V('label-primary')};font-weight:600;border-bottom-color:${V('brand-primary')}}
 .archd-sep{width:1px;height:16px;margin:0 6px;background:${V('border-l2')}}
+.archd-view-menu{position:absolute;z-index:7;display:flex;flex-direction:column;gap:1px;box-sizing:border-box;min-width:200px;max-width:min(360px,calc(100vw - 16px));max-height:min(320px,60vh);overflow:auto;padding:4px;background:${V('bg-overlay')};border:1px solid ${V('border-l2')};border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.archd-view-menu button{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:28px;border:0;border-radius:6px;background:none;color:${V('label-primary')};font:inherit;font-size:12px;line-height:16px;padding:4px 8px;text-align:left;cursor:pointer}
+.archd-view-menu button:hover,.archd-view-menu button:focus-visible{background:${V('bg-interactive')}}
+.archd-view-menu button[aria-current=true]{font-weight:600;box-shadow:inset 3px 0 ${V('brand-primary')}}
+.archd-view-menu small{color:${V('label-secondary')};font-size:11px;font-weight:400}
+.archd-crumbs-note{color:${V('label-secondary')};min-width:0;overflow-wrap:anywhere}
+.archd-in-views{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px}
+.archd-in-views .archd-btn[aria-current=true]{opacity:1;border-color:${V('brand-primary')}}
 .archd-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0}
 .archd-tool{display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .archd-btn{box-sizing:border-box;min-width:24px;min-height:24px;appearance:none;border:1px solid ${V('border-l1')};background:${V('bg-layer-1')};color:${V('label-primary')};border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;line-height:18px;cursor:pointer;white-space:nowrap}
@@ -108,6 +116,10 @@ export const CSS = `
 .archd-trace>div{display:inline;margin-right:8px}
 .archd-trace ul{padding-left:18px;margin:4px 0}
 .archd-trace details{margin-top:4px}
+.archd-trace>.archd-btn+.archd-btn{margin-left:6px}
+.archd-copy-status{margin-left:8px;color:${V('label-secondary')}}
+.archd-copy-manual{margin-top:6px}
+.archd-copy-manual textarea{box-sizing:border-box;width:100%;font:11px/1.4 ui-monospace,monospace;color:${V('label-primary')};background:${V('bg-layer-1')};border:1px solid ${V('border-l2')};border-radius:4px;padding:4px;resize:vertical}
 .archd-sub{overflow-wrap:anywhere}
 .archd-workspace{position:relative;display:flex;flex:1;min-height:0;min-width:0}
 .archd-area{position:relative;display:flex;flex:1;min-height:0;min-width:0}

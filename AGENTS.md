@@ -86,13 +86,16 @@ Paths below are relative to `src/`; grouped rows name closely related, separate 
 | `core/shared.js` | Shared pure summaries, text wrapping, edge paths and snapshot ordering |
 | `core/diff.js` | Semantic model diff shared by CLI verdicts and viewer comparisons |
 | `core/graph.js`, `core/outline.js`, `core/outline-write.js` | v2 graph shape and name resolution (tolerant matches, paths, link references), outline parser and serializer |
+| `core/outline-sections.js` | `flow:` and `view:` sections of the outline and their name resolution |
 | `core/translate.js`, `core/translate-ids.js` | v2 graph → LikeC4 text with line origins, display names, stable slug/hash ids |
+| `core/translate-views.js` | Flows → dynamic views, question views → element views (frames, listed pairs, `focus` closing lines) |
+| `core/links.js` | Page links (`#view=`, `#el=`): hash parsing, element/view lookup by name, shortest exact names |
 | `core/iconrules.js` | Icon keys, shard helpers, model/view icon collection and local rule dictionaries |
 | `engine/entry.mjs` | Public engine API: compute orchestration and vocabulary/parse/lint re-exports |
 | `engine/load.mjs` | Leased language workspaces, document replacement, detached layouts and diagnostics |
 | `engine/parse.mjs` | Bounded parse cache, model-only queries, logger setup and offline icon-index replacement |
 | `engine/model.mjs` | Serializable model summaries and icon-selection reports |
-| `engine/views.mjs` | Generated scope views, unfolding, node decoration and merged-relation decoration |
+| `engine/views.mjs` | Generated scope views, unfolding (also inside question views), node decoration and merged-relation decoration |
 | `engine/lint.mjs` | Hard lint and soft size advice sharing source-position diagnostics |
 | `engine/source.mjs` | `prepare` (v1 passthrough, v2 parse + translate, memoized), line `remap` and display `nameOf` |
 | `engine/vocabulary.mjs` | Format header parsing, specification prelude, state precedence and orientation |
@@ -111,10 +114,12 @@ Paths below are relative to `src/`; grouped rows name closely related, separate 
 | `viewer/preferences.js` | Single guarded localStorage boundary; reports expected denial/quota failures |
 | `viewer/body.js`, `viewer/body-state.js` | Thin body composition and hook wiring |
 | `viewer/body-direction.js`, `viewer/body-chrome.js` | Schema/flow directions, sizing, compact tools, legend and help preferences |
-| `viewer/body-views.js`, `viewer/body-explorer.js` | Schema/flow tree selection, return navigation and queued explorer reveals |
+| `viewer/body-views.js`, `viewer/body-explorer.js` | Schema/flow/question-view tree selection, return navigation and queued explorer reveals |
+| `viewer/body-links.js`, `viewer/share.js` | Page links (`#view=`, `#el=`) applied on load and `hashchange`, address bar via `replaceState`; pure link targets and trace → `view:` block |
+| `viewer/question-views.js`, `viewer/body-view-menu.js` | Views listing an element, links outside a view; the "◎ Views (n)" menu |
 | `viewer/body-comparison.js`, `viewer/body-trace.js` | Comparison loading/projection and trace state/status |
 | `viewer/body-content.js`, `viewer/body-panels.js` | Stage/status content, breadcrumbs, notices, workspace and legend |
-| `viewer/body-toolbar.js`, `viewer/body-tabs.js` | Toolbar composition and schema/flow tabs |
+| `viewer/body-toolbar.js`, `viewer/body-tabs.js` | Toolbar composition and schema/flow/question-view tabs |
 | `viewer/body-versions.js`, `viewer/toolbar-tool.js` | Timeline/comparison controls and compact tool buttons |
 | `viewer/help.js` | Gesture/shortcut help popover; keep aligned with shipped behaviour |
 | `viewer/stage.js`, `viewer/stage-controller.js` | Thin stage DOM and hooks; ctl remains `{flyTo, fit, has, reveal, focus}` |
@@ -156,6 +161,7 @@ Shared integration corpora intentionally cover several cooperating modules; feat
 | `core/diff.js` | `test/diff.test.mjs` | `node --test test/diff.test.mjs` |
 | `core/graph.js`, `core/outline.js`, `core/outline-write.js` | `test/outline.test.mjs`, `test/graph.test.mjs` | `node --test test/outline.test.mjs test/graph.test.mjs` |
 | `core/translate.js`, `core/translate-ids.js` | `test/translate.test.mjs` | `node --test test/translate.test.mjs` |
+| `core/outline-sections.js`, `core/translate-views.js`, `core/links.js` | `test/views.test.mjs` | `node --test test/views.test.mjs` |
 | `engine/source.mjs` | `test/v2.test.mjs` | `node --test test/v2.test.mjs` |
 | `engine/entry.mjs`, `engine/load.mjs`, `engine/vocabulary.mjs`, `engine/lint.mjs` | `test/entry.test.mjs` | `node --test test/entry.test.mjs` |
 | `engine/parse.mjs`, `engine/model.mjs` | `test/parse.test.mjs` | `node --test test/parse.test.mjs` |
@@ -177,9 +183,11 @@ Shared integration corpora intentionally cover several cooperating modules; feat
 | `viewer/comparison.js` | `test/comparison.test.mjs` | `node --test test/comparison.test.mjs` |
 | `viewer/changes.js` | `test/changes.test.mjs` | `node --test test/changes.test.mjs` |
 | `viewer/theme.js` | `test/theme.test.mjs` | `node --test test/theme.test.mjs` |
+| `viewer/share.js` | `test/share.test.mjs` | `node --test test/share.test.mjs` |
+| `viewer/question-views.js` | `test/question-views.test.mjs` | `node --test test/question-views.test.mjs` |
 | All `src/` files (size gate) | `test/source-budget.test.mjs` | `node --test test/source-budget.test.mjs` |
 
 Viewer body/stage/render/outline modules, `flight.js`, and live serving are owned by the browser
-integration suites (`test/browser/standalone.mjs`, `exploration.mjs`, `serve.mjs`). Run the complete
+integration suites (`test/browser/standalone.mjs`, `exploration.mjs`, `serve.mjs`, `focus-views.mjs`). Run the complete
 no-skip gate for changes across those seams; `ARCHD_CHROMIUM=/path/to/chrome npm run test:browser`
-runs only those three suites. Type-only `core/types.js` is checked by the scoped typecheck command.
+runs only those browser suites. Type-only `core/types.js` is checked by the scoped typecheck command.

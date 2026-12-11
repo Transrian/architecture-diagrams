@@ -4,14 +4,15 @@
  * @typedef {import('./graph.js').Node} Node
  * @typedef {import('./graph.js').Edge} Edge
  */
-// `diagram v2` outline parser: an indented list of elements, then links, then flows.
+// `diagram v2` outline parser: an indented list of elements, then links, then flows and views.
 // Tolerant of bullets, tabs, a missing header and accent/case slips: a tolerant name read is a note,
 // a structural slip an error. Lines are 0-based.
 import { emptyGraph, idMaker, makeResolver, splitPolarity } from './graph.js'
+import { resolveSections, sectionHeader, sectionLine, stepDetail } from './outline-sections.js'
 
 /** @typedef {{message: string, line: number, character: number}} Diagnostic */
 /** @typedef {{graph: Graph, errors: Diagnostic[], notes: Diagnostic[]}} ParseResult */
-/** @typedef {{indent: number, kind: 'node' | 'link' | 'flow', ref: any}} Frame */
+/** @typedef {{indent: number, kind: 'node' | 'link' | 'flow' | 'view', ref: any}} Frame */
 /** @typedef {{from: string, to: string, label: string, kind: string | undefined, tags: string[], arrow: string}} ParsedLink */
 /** @typedef {{edge: Edge, link: ParsedLink, line: number}} RawLink */
 /** @typedef {{node: Node, refs: string[], line: number}} AlsoRef */
@@ -44,13 +45,13 @@ function topLevel(text, test, start = 0) {
   return -1
 }
 
-const unquote = (s) => {
+export const unquote = (s) => {
   const t = s.trim()
   return /^(["`]).*\1$/.test(t) ? t.slice(1, -1).replace(/\\(["`\\])/g, '$1') : t
 }
 
 /** "key: value" (lowercase key, or a known key in any case), or null. */
-function attributeOf(body) {
+export function attributeOf(body) {
   const strict = ATTR.exec(body)
   if (strict) return strict
   const loose = /^([A-Za-z]+)\s*:\s+(.*)$/.exec(body)
@@ -128,26 +129,16 @@ function fail(state, line, message) {
   state.errors.push({ message, line, character: 1 })
 }
 
-/** Details under a flow step (when:, why: …) stay on the step. @returns {boolean} whether it was used */
-function stepDetail(owner, body) {
-  if (!owner || owner.kind !== 'flow' || !owner.ref.steps.length) return false
-  const attr = attributeOf(body)
-  if (!attr) return false
-  const step = owner.ref.steps.at(-1)
-  step.attrs = { ...step.attrs, [(attr[1] ?? attr[3]).toLowerCase()]: unquote(attr[2] ?? '') }
-  return true
-}
-
 /** A line of tags alone ("#assumed") adds them to the element or link above. @returns {boolean} */
 function tagLine(owner, body) {
-  if (!owner || owner.kind === 'flow' || !/^(#[\p{L}\p{N}_-]+\s*)+$/u.test(body)) return false
+  if (!owner || (owner.kind !== 'node' && owner.kind !== 'link') || !/^(#[\p{L}\p{N}_-]+\s*)+$/u.test(body)) return false
   owner.ref.tags.push(...body.split(/\s+/).map((t) => t.slice(1)).filter(Boolean))
   return true
 }
 
 /** `key: value` under an element or a link; `also:` adds parents, `technology:` becomes tech. @returns {boolean} */
 function attribute(state, owner, body, line) {
-  if (!owner || owner.kind === 'flow') return false
+  if (!owner || (owner.kind !== 'node' && owner.kind !== 'link')) return false
   const attr = attributeOf(body)
   if (!attr) return false
   const key = (attr[1] ?? attr[3]).toLowerCase()
@@ -157,21 +148,6 @@ function attribute(state, owner, body, line) {
   else if (key === 'description' && owner.kind === 'node') owner.ref.description = value
   else owner.ref.attrs[key === 'technology' ? 'tech' : key] = value
   return true
-}
-
-/** A `flow:` header at the left margin starts a flow. @returns {boolean} */
-function flowHeader(state, body, indent, line) {
-  if (indent !== 0 || !/^(flow|flux)\s*:\s*\S/i.test(body)) return false
-  const flow = { title: unquote(body.replace(/^(flow|flux)\s*:\s*/i, '')), steps: [], line }
-  state.graph.flows.push(flow)
-  state.stack.push({ indent, kind: 'flow', ref: flow })
-  return true
-}
-
-/** A flow step must be a link; its written number marks parallel steps. */
-function flowStep(state, owner, link, index, line) {
-  if (!link) return fail(state, line, 'a flow step must be a link "A -> B : label"')
-  owner.ref.steps.push({ ...link, index, line, attrs: {} })
 }
 
 /** A link line becomes a raw edge; endpoint titles are resolved later. */
@@ -201,9 +177,9 @@ function handleLine(state, raw, line) {
   if (stepDetail(owner, body)) return
   if (tagLine(owner, body)) return
   if (attribute(state, owner, body, line)) return
-  if (flowHeader(state, body, indent, line)) return
+  if (sectionHeader(state, body, indent, line)) return
   const link = parseLink(body)
-  if (owner?.kind === 'flow') return flowStep(state, owner, link, index, line)
+  if (owner?.kind === 'flow' || owner?.kind === 'view') return sectionLine(state, owner, link, body, index, line)
   if (link) return addLink(state, link, indent, line)
   if (owner?.kind === 'link') return fail(state, line, 'under a link, only attributes "key: value" are allowed')
   addElement(state, body, owner, indent, line)
@@ -231,7 +207,7 @@ export function parseOutline(text) {
   return { graph: state.graph, errors: state.errors, notes: state.notes }
 }
 
-/** Resolve `also:` parents, link endpoints and flow steps; report notes for tolerant reads. */
+/** Resolve `also:` parents, link endpoints, flow steps and view items; report notes for tolerant reads. */
 function resolveReferences(state) {
   const { graph, errors, notes, rawLinks, pendingAlso } = state
   const seen = new Map()
@@ -265,21 +241,7 @@ function resolveReferences(state) {
     graph.edges.push(edge)
     resolver = makeResolver(graph)
   }
-  for (const flow of graph.flows) {
-    flow.steps = flow.steps.flatMap((step) => {
-      const from = resolver.resolve(step.from)
-      const to = resolver.resolve(step.to)
-      for (const hit of [from, to]) if ('error' in hit) errors.push({ message: hit.error, line: step.line, character: 1 })
-      if ('error' in from || 'error' in to) return []
-      note(step.from, from.guessed, step.line)
-      note(step.to, to.guessed, step.line)
-      const swap = step.arrow === '<-'
-      return [
-        { from: (swap ? to : from).id, to: (swap ? from : to).id, label: step.label, index: step.index,
-          line: step.line, attrs: step.attrs, arrow: step.arrow },
-      ]
-    })
-  }
+  resolveSections(graph, resolver.resolve, errors, note)
 }
 
 /** Fill in a raw edge once both endpoints resolved. */

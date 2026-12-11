@@ -2,18 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { viewForElement } from './navigation.js'
 
 export function useBodyExplorer({
-  result,
-  t,
-  ctl,
-  docked,
-  setSelectedId,
-  setFlow,
-  flowView,
-  tree,
-  setReturnTo,
-  setInitial,
-  focus,
-  chosen,
+  result, t, ctl, docked, setSelectedId, setFlow, flowView, focusView, tree, setReturnTo, setInitial, focus, chosen,
 }) {
   const [exploring, setExploring] = useState(false)
   const [explorerToken, setExplorerToken] = useState(0) // bumped to put the keyboard back in its field
@@ -30,8 +19,11 @@ export function useBodyExplorer({
     setExplorerToken((n) => n + 1)
   }
   useExplorerShortcut(!!result?.model, openExplorer)
+  // An element drawn in the focus view on screen is revealed there; anything else leaves the view.
+  const drawnHere = (id) => !!focusView && !!tree?.root.view.nodes.some((n) => n.id === id)
   const reveal = (id) => {
-    if (!viewForElement(result, id)) {
+    const here = drawnHere(id)
+    if (!here && !viewForElement(result, id)) {
       setNavigationNote(t('reveal.missing'))
       return
     }
@@ -39,11 +31,16 @@ export function useBodyExplorer({
     setSelectedId(id)
     // A docked explorer stays open so the user can go on browsing; over the canvas it gives way.
     if (!docked) setExploring(false)
-    setFlow(null)
+    if (!here) setFlow(null)
     setPendingReveal(id)
   }
   useEffect(() => {
-    if (!pendingReveal || flowView || !tree) return
+    if (!pendingReveal || !tree) return
+    if (drawnHere(pendingReveal)) {
+      if (ctl.current.reveal?.(pendingReveal)) setPendingReveal(null)
+      return
+    }
+    if (flowView) return
     const target = viewForElement(result, pendingReveal)
     if (!target || !tree.entries.has(target)) {
       setNavigationNote(t('reveal.missing'))
@@ -51,7 +48,7 @@ export function useBodyExplorer({
       return
     }
     if (ctl.current.reveal?.(pendingReveal)) setPendingReveal(null)
-  }, [pendingReveal, flowView, tree, result])
+  }, [pendingReveal, flowView, focusView, tree, result])
 
   const chooseSchema = (id) => {
     if (!docked) setExploring(false)

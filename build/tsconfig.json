@@ -16,8 +16,11 @@
     "../src/core/graph.js",
     "../src/core/outline.js",
     "../src/core/outline-write.js",
+    "../src/core/outline-sections.js",
+    "../src/core/links.js",
     "../src/core/translate.js",
     "../src/core/translate-ids.js",
+    "../src/core/translate-views.js",
     "../src/engine/source.mjs",
     "../src/core/iconrules.js",
     "../src/viewer/zoom.js",
@@ -27,6 +30,8 @@
     "../src/viewer/relations.js",
     "../src/viewer/navigation.js",
     "../src/viewer/changes.js",
-    "../src/viewer/comparison.js"
+    "../src/viewer/comparison.js",
+    "../src/viewer/question-views.js",
+    "../src/viewer/share.js"
   ]
 }

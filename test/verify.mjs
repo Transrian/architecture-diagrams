@@ -48,7 +48,7 @@ export async function runTests(files, { concurrency = workers(), run, reporter, 
     assert.ok(process.env.ARCHD_CHROMIUM, 'Set ARCHD_CHROMIUM; browser tests must not be skipped')
   }
   run ??= (await import('node:test')).run
-  reporter ??= (await import('node:test/reporters')).spec
+  reporter ??= new (await import('node:test/reporters')).spec()
   const results = run({ files: files.map((file) => path.resolve(root, file)), concurrency })
   let failed = false,
     skipped = false
@@ -58,7 +58,7 @@ export async function runTests(files, { concurrency = workers(), run, reporter, 
   results.on('test:pass', (test) => {
     skipped ||= !!(test.skip || test.todo)
   })
-  await pipeline(results.compose(reporter), output, { end: false })
+  await pipeline(results, reporter, output, { end: false })
   if (failed) throw new Error('Tests failed')
   if (skipped) throw new Error('Verification must not skip tests or leave TODOs')
 }

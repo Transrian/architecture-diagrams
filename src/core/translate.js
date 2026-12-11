@@ -3,16 +3,18 @@
 // engine errors point back at the v2 file, and errors for the relations LikeC4 cannot draw. Pure, deterministic.
 import { KINDS, MARKS, STATES } from './vocab.js'
 import { indexGraph } from './graph.js'
-import { hashId, idAllocator, metaKey, quote, slug } from './translate-ids.js'
+import { idAllocator, metaKey, quote } from './translate-ids.js'
+import { emitFlow, emitView, linkProblem, put } from './translate-views.js'
 
 /** @typedef {import('./graph.js').Graph} Graph */
 /** @typedef {{message: string, line: number, character: number}} Diagnostic */
 /** @typedef {{likec4: string, origin: number[], names: Record<string, string>, fqnOf: Record<string, string>,
- *   errors: Diagnostic[], notes: Diagnostic[]}} Translation */
+ *   errors: Diagnostic[], notes: Diagnostic[], focus: Record<string, {listed: string[], close: number}>}} Translation */
 /** @typedef {{idx: import('./graph.js').GraphIndex, byId: Map<string, import('./graph.js').Node>,
  *   edgeById: Map<string, import('./graph.js').Edge>, kids: Map<string, import('./graph.js').Node[]>,
  *   names: Record<string, string>, fqnOf: Record<string, string>, lines: string[], origin: number[],
- *   errors: Diagnostic[], notes: Diagnostic[], refs: Map<string, string[]>}} Context */
+ *   errors: Diagnostic[], notes: Diagnostic[], refs: Map<string, string[]>,
+ *   focus: Record<string, {listed: string[], close: number}>}} Context */
 
 /** `icon none` or `pack:name`, as the engine requires. */
 const ICON = /^(none|[a-z0-9-]+:[a-z0-9-]+)$/i
@@ -102,20 +104,7 @@ function prepare(graph) {
         `they point at, not drawn.`,
       line: referrers[0].line, character: 1,
     })
-  return { idx, byId, edgeById, kids, names, fqnOf, lines: [], origin: [], errors: [], notes, refs }
-}
-
-/** A problem with a link between two elements (self or containment), or null. */
-function linkProblem(ctx, from, to, line) {
-  if (from === to) return { message: `"${ctx.idx.path(from)}" links to itself`, line, character: 1 }
-  const a = ctx.fqnOf[from]
-  const b = ctx.fqnOf[to]
-  const [group, inner] = a.startsWith(b + '.') ? [b, a] : b.startsWith(a + '.') ? [a, b] : [null, null]
-  if (!group) return null
-  return {
-    message: `"${ctx.names[group]}" contains "${ctx.names[inner]}": a group cannot link to its own content; link the parts instead`,
-    line, character: 1,
-  }
+  return { idx, byId, edgeById, kids, names, fqnOf, lines: [], origin: [], errors: [], notes, refs, focus: {} }
 }
 
 /** One element: head, body lines in rule order, children, closing brace. */
@@ -182,52 +171,6 @@ function emitRelation(ctx, e) {
   if (e.dir === 'both') emit(ctx.fqnOf[e.to], ctx.fqnOf[e.from])
 }
 
-/** One dynamic view: id, title, steps, parallel blocks. Step attrs are not emitted (known limitation). */
-function emitFlow(ctx, flow, taken) {
-  /** @param {import('./graph.js').Step} step @param {string} pad */
-  const stepLine = (step, pad) =>
-    put(ctx, `${pad}${ctx.fqnOf[step.from]} -> ${ctx.fqnOf[step.to]}${step.label ? ` ${quote(step.label)}` : ''}`, step.line)
-  const base = `flow_${slug(flow.title) || hashId(flow.title).slice(2)}`
-  let id = base
-  for (let i = 2; taken.has(id); i++) id = `${base}_${i}`
-  taken.add(id)
-  ctx.names[id] = flow.title
-  put(ctx, `  dynamic view ${id} {`, flow.line)
-  put(ctx, `    title ${quote(flow.title)}`, flow.line)
-  const blocks = []
-  for (const step of flow.steps)
-    step.index != null && blocks.at(-1)?.index === step.index
-      ? blocks.at(-1).steps.push(step)
-      : blocks.push({ index: step.index, steps: [step] })
-  for (const block of blocks) {
-    const valid = block.steps.filter((step) => {
-      const problem = stepProblem(ctx, step)
-      if (problem) ctx.errors.push(problem)
-      return !problem
-    })
-    if (valid.length === 1) stepLine(valid[0], '    ')
-    else if (valid.length > 1) {
-      put(ctx, '    parallel {', block.steps[0].line)
-      for (const step of valid) stepLine(step, '      ')
-      put(ctx, '    }', block.steps[0].line)
-    }
-  }
-  put(ctx, '  }', flow.line)
-}
-
-/** A step problem (endpoint that is a link, self or containment), or null. */
-function stepProblem(ctx, step) {
-  if (!ctx.byId.has(step.from) || !ctx.byId.has(step.to))
-    return { message: 'a flow step must link two elements', line: step.line, character: 1 }
-  return linkProblem(ctx, step.from, step.to, step.line)
-}
-
-/** Append one line with its origin. @param {Context} ctx @param {string} text @param {number} line */
-function put(ctx, text, line) {
-  ctx.lines.push(text)
-  ctx.origin.push(line)
-}
-
 /** @param {Graph} graph @returns {Translation} */
 export function translate(graph) {
   const ctx = prepare(graph)
@@ -237,12 +180,19 @@ export function translate(graph) {
   const edgeRef = (id) => ctx.edgeById.has(id) && !ctx.byId.has(id)
   for (const e of graph.edges) if (!edgeRef(e.from) && !edgeRef(e.to)) emitRelation(ctx, e)
   put(ctx, '}', 0)
-  if (graph.flows.length) {
+  const views = graph.views ?? []
+  if (graph.flows.length || views.length) {
     const taken = new Set()
-    put(ctx, 'views {', graph.flows[0].line)
-    for (const flow of graph.flows) emitFlow(ctx, flow, taken)
-    put(ctx, '}', graph.flows[0].line)
+    const titles = new Set()
+    const first = (graph.flows[0] ?? views[0]).line
+    put(ctx, 'views {', first)
+    for (const flow of graph.flows) {
+      titles.add(flow.title.toLowerCase())
+      emitFlow(ctx, flow, taken)
+    }
+    for (const view of views) emitView(ctx, view, taken, titles)
+    put(ctx, '}', first)
   }
   return { likec4: ctx.lines.join('\n') + '\n', origin: ctx.origin, names: ctx.names, fqnOf: ctx.fqnOf,
-    errors: ctx.errors, notes: ctx.notes }
+    errors: ctx.errors, notes: ctx.notes, focus: ctx.focus }
 }

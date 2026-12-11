@@ -28,4 +28,5 @@ export const RULES = {
   technology: 40,
   relation: 30,
   viewNodes: 16, // boxes drawn in one view
+  views: 7, // focus views kept in one diagram
 }

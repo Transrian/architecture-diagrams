@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Question views and page links
+
+- New `view: Title "question"` blocks at the end of a v2 outline list element names, one per line, resolved like link endpoints (tolerant reads are notes, unknown names are errors). A question view draws only those elements, inside their ancestor groups (context frames), with only the links between them; a listed group is one collapsed box carrying its content's links, and unfolds in place inside the view (display-only). The translator emits a plain LikeC4 element view (`focus_<slug>` ids); the engine inserts unfolded groups on the view's closing line, so reported lines never move.
+- Duplicate flow/view titles, empty views and view descriptions over 80 characters are errors; listing a group together with its own content is a note (the group becomes a frame). Advice, never a refusal: a single-element view (give a link instead), more than 16 listed elements, more than 7 views (`RULES.views`). The verdict lists `views:` after `flows:`.
+- `render --focus "<view title or element name>"` (MCP `render` parameter `focus`) prints a link that opens the page on that view or element: `page.html#view=<title>`, `#el=<name or Group/name>`. The pure `core/links.js` resolves these names for the CLI and the viewer.
+- `SKILL.md` teaches question views, when not to add one (one element: give a link), and to delete them once the question is settled.
+- Viewer: question views have their own `◎` tabs (a **◎ Views (n)** menu beyond four), a `◎ Title — question` breadcrumb with **× Leave view**, the schemas' layout direction, **Fold all**, in-place explorer selection, and details rows **In views** / links outside this view.
+- Viewer: page links. `#view=` / `#el=` are applied on load and on `hashchange` (a notice for unknown or ambiguous names), and the address bar follows the selection and the open flow or view with `history.replaceState`. Live updates never re-apply a link.
+- Viewer: **Copy as view** in the trace bar copies the traced elements as a `view:` block for the agent (clipboard, then `execCommand`, then a pre-selected text field).
+
+### Test runner on Node 24
+
+- `test/verify.mjs` piped test events through `stream.compose`, which never settled on Node 24.11 when the event stream failed, so `npm test` hung in `verify.test.mjs`. Events now go through `pipeline(results, reporter, output)` with an instantiated `spec` reporter; failures still propagate.
+
 ### Format v2: an indented outline instead of LikeC4
 
 - New diagrams are `.diagram/<topic>.txt` starting with `// diagram v2`: one element per line (`Title [type, technology] #tags "description"`), children indented under their group, `key: value` detail lines, links `A -> B : label` by title after the elements, and `flow:` blocks of numbered steps (same number = parallel). `SKILL.md` and the MCP guide teach only v2. A format benchmark (`bench/`) found it the cheapest and most often valid format for LLM authors.

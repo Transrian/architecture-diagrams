@@ -7,7 +7,13 @@ export function useBodyViews(result, flow, setFlow) {
   const byId = useMemo(() => new Map((result?.views ?? []).map((v) => [v.id, v])), [result])
   const schemas = result?.schemas ?? []
   const extras = result?.extras ?? []
+  // Flows (dynamic) tell a story step by step; views (focus or hand-written) answer one question.
+  // Only `type: 'element'` extras are views (as in the CLI report); anything else stays a flow.
+  const flowExtras = useMemo(() => extras.filter((x) => x.type !== 'element'), [extras])
+  const viewExtras = useMemo(() => extras.filter((x) => x.type === 'element'), [extras])
+  // Both are shown on their own canvas, through the same `flow` state.
   const flowView = flow && byId.has(flow) ? flow : null
+  const focusView = flowView && viewExtras.some((x) => x.view === flowView) ? flowView : null
   // A flow removed from the file: back to the schemas (and their direction).
   useEffect(() => {
     if (flow && result && !byId.has(flow)) setFlow(null)
@@ -26,5 +32,8 @@ export function useBodyViews(result, flow, setFlow) {
   const path = tree && focus && tree.entries.has(focus) ? pathOf(tree, focus) : tree ? [tree.root.id] : []
 
   const currentView = tree?.entries.get(focus)?.view ?? tree?.entries.get(start)?.view
-  return { byId, schemas, extras, flowView, chosen, tree, start, path, focus, setFocus, setInitial, setReturnTo, currentView }
+  return {
+    byId, schemas, extras, flowExtras, viewExtras, flowView, focusView,
+    chosen, tree, start, path, focus, setFocus, setInitial, setReturnTo, currentView,
+  }
 }

@@ -24,6 +24,38 @@ function unfoldedIn(model, expand, scope) {
 }
 
 /**
+ * Groups unfolded inside a focus view: listed groups the user unfolded, then
+ * their unfolded child groups, recursively (display-only, like scope views).
+ */
+function focusUnfolded(model, expand, listed) {
+  const out = []
+  const queue = listed.filter((id) => expand.has(id))
+  while (queue.length) {
+    const id = queue.shift()
+    const el = model.elements[id]
+    if (!el || el.children.length === 0 || out.includes(id)) continue
+    out.push(id)
+    queue.push(...el.children.filter((child) => expand.has(child)))
+  }
+  return out
+}
+
+/**
+ * Show the content of unfolded groups in focus views: `include X.*` before the
+ * view's closing brace, on the same line, so reported lines do not move.
+ */
+export function unfoldFocus(source, focus = {}, model, expand = new Set()) {
+  if (!expand.size || !Object.keys(focus).length) return source
+  const lines = source.split('\n')
+  for (const { listed, close } of Object.values(focus)) {
+    const open = focusUnfolded(model, expand, listed.filter((a) => !listed.some((b) => b.startsWith(a + '.'))))
+    if (open.length && lines[close] !== undefined)
+      lines[close] = lines[close].replace('}', `include ${open.map((id) => `${id}.*`).join(', ')} }`)
+  }
+  return lines.join('\n')
+}
+
+/**
  * One view per group: the schema views (top-level groups, one button each)
  * and the drill-down views (nested groups, reached by zooming). Groups the
  * user unfolded are expanded in place (`include X.*`) in every generated view
@@ -70,15 +102,20 @@ export function generateViews(model, expand = new Set(), source = '') {
   const used = new Set(Object.values(viewOfElement))
   const extras = model.views
     .filter((v) => v.id !== 'index' && !used.has(v.id))
-    .map((v) => ({ view: v.id, title: v.title ?? v.id, type: v.type }))
+    .map((v) => ({ view: v.id, title: v.title ?? v.id, type: v.type, ...(v.description && { description: v.description }) }))
   return { text: lines.length ? `\nviews {\n${lines.join('\n')}\n}\n` : '', schemas, extras, viewOfElement, generated }
 }
 
 /** Adds state, marks, roll-up and merged-link info to the layouted views. */
-export function decorate(views, model, viewOfElement, generated = new Set(), expand = new Set()) {
+export function decorate(views, model, viewOfElement, generated = new Set(), expand = new Set(), focus = {}) {
   for (const v of views) {
     // Explicitly distinguish generated views from user views with similar ids.
     v.generated = generated.has(v.id)
+    const listed = focus[v.id]?.listed
+    // In a focus view, listed groups and the content of unfolded ones unfold; context frames do not.
+    const boxes = listed?.filter((a) => !listed.some((b) => b.startsWith(a + '.')))
+    const opens = boxes ? new Set([...boxes, ...focusUnfolded(model, expand, boxes).flatMap((id) => model.elements[id].children)]) : null
+    if (listed) v.focus = listed
     for (const n of v.nodes) {
       const el = model.elements[n.id]
       n.state = el?.state ?? stateOf(n.tags)
@@ -91,8 +128,9 @@ export function decorate(views, model, viewOfElement, generated = new Set(), exp
       n.icon = ic?.icon ?? null
       n.iconHow = ic?.how ?? 'none'
       n.drill = viewOfElement[n.id] && viewOfElement[n.id] !== v.id ? viewOfElement[n.id] : undefined
-      // Can be unfolded / folded back in place: a group inside the scope of a generated view.
-      n.unfold = !!el && el.children.length > 0 && generated.has(v.id) && (v.viewOf ? n.id.startsWith(v.viewOf + '.') : true)
+      // Can be unfolded / folded back in place: a group inside the scope of a generated view, or listed in a focus view.
+      n.unfold = !!el && el.children.length > 0 &&
+        (opens ? opens.has(n.id) : generated.has(v.id) && (v.viewOf ? n.id.startsWith(v.viewOf + '.') : true))
       n.expanded = n.unfold && n.children.length > 0 && expand.has(n.id)
       if (el && el.children.length > 0 && n.children.length === 0) Object.assign(n, groupSummary(model, n.id))
     }

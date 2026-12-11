@@ -16,6 +16,9 @@ import {
   frameClock,
   until,
   settled,
+  pageTarget,
+  refuseClipboard,
+  shown,
 } from '../support/browser.mjs'
 import { readFile, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -554,5 +557,192 @@ test(
     assert.deepEqual(errors, [], 'Browser errors')
     assert.deepEqual(blocked, [], 'Offline exploration attempted network access')
     t.diagnostic(`Screenshot saved in ${path.relative(root, artifacts)}`)
+  },
+)
+
+describe(
+  'Page links open the named view or element, follow the selection and copy a trace as a view',
+  { skip: !process.env.ARCHD_CHROMIUM, concurrency: false },
+  () => {
+    let temporary, file, html, source, older, browser
+    const errors = [], blocked = []
+    const question = 'Why checkout is slow'
+    const flowTitle = 'Wallet payment, step by step'
+    before(async () => {
+      temporary = await mkdtemp(path.join(tmpdir(), 'archd-links-'))
+      file = path.join(temporary, 'shop.txt')
+      html = path.join(temporary, 'shop.html')
+      source = await readFile(path.join(root, 'test/fixtures/links-shop.txt'), 'utf8')
+      // The first accepted version has no question view: links resolve against the displayed version.
+      older = source.slice(0, source.indexOf('\nview:')) + '\n'
+      await renderVersions(file, [older, source], { output: html })
+      await mkdir(artifacts, { recursive: true })
+      const { chromium } = await playwright()
+      browser = await chromium.launch({ executablePath: process.env.ARCHD_CHROMIUM, args: ['--no-sandbox'] })
+    }, { timeout: 60_000 })
+    after(async () => {
+      await browser?.close()
+      try {
+        assert.deepEqual(errors, [], 'Browser errors')
+        assert.deepEqual(blocked, [], 'Links stay offline')
+        if (file) assert.equal(await readFile(file, 'utf8'), source, 'Links and copy as view are display-only')
+      } finally {
+        if (temporary) await rm(temporary, { recursive: true, force: true })
+      }
+    })
+    const detailOf = (page, title) => until(page, (value) =>
+      document.querySelector('.archd-detail strong, .archd-detail b, .archd-detail')?.textContent.includes(value), title)
+    const crumb = (page) => page.evaluate(() => document.querySelector('.archd-crumbs b')?.textContent ?? '')
+
+    for (const [locale, scheme, motion, clipboard] of [
+      ['en-US', 'light', 'reduce', 'api'],
+      ['fr-FR', 'dark', 'no-preference', 'fallback'],
+    ]) {
+      test(`${locale}/${scheme}/${motion}`, { timeout: 180_000 }, async (t) => {
+        const copy = translator(locale.slice(0, 2))
+        const context = await browser.newContext({
+          viewport: { width: 1280, height: 860 }, locale, colorScheme: scheme, reducedMotion: motion, serviceWorkers: 'block',
+        })
+        t.after(() => context.close())
+        await denyNetwork(context, blocked)
+        if (clipboard === 'api') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+        else await refuseClipboard(context)
+        const url = pathToFileURL(html).href
+        const open = async (hash) => {
+          const page = await context.newPage()
+          watchErrors(page, errors, `Links ${locale}`)
+          await frameClock(page, { controlled: false })
+          await page.goto(url + hash)
+          await ready(page)
+          return page
+        }
+
+        // A question view, named loosely: the page opens on it, without details over it.
+        let page = await open('#view=' + encodeURIComponent('why CHECKOUT is slow'))
+        await until(page, (value) => document.querySelector('.archd-crumbs b')?.textContent.includes(value), question)
+        await nodeText(page, 'payments.ts').waitFor()
+        assert.equal(await page.locator('.archd-detail').count(), 0)
+        assert.equal(await page.locator('.archd-link-note').count(), 0)
+        // What the human then selects is written to the address bar, without adding history entries.
+        const entries = await page.evaluate(() => history.length)
+        await settled(page)
+        await nodeText(page, 'orders-api').click()
+        await detailOf(page, 'orders-api')
+        await until(page, () => location.hash.includes('el='))
+        assert.deepEqual(await pageTarget(page), { view: question, el: 'orders-api' })
+        await page.locator('.archd-crumbs .archd-leave').click()
+        await until(page, () => !location.hash.includes('view='))
+        assert.deepEqual(await pageTarget(page), { el: 'orders-api' })
+        await page.locator('.archd-detail').getByRole('button', { name: copy('close'), exact: true }).click()
+        await until(page, () => location.hash === '' && location.href.endsWith('.html'))
+        await page.locator('.archd-views button', { hasText: flowTitle }).click()
+        await until(page, () => location.hash.startsWith('#view='))
+        assert.deepEqual(await pageTarget(page), { view: flowTitle })
+        assert.equal(await page.evaluate(() => history.length), entries, 'The address follows with replaceState only')
+        await page.close()
+
+        // An element: the camera flies to its scope and its details open; a hashchange does it again.
+        page = await open('#el=payments-api')
+        await focused(page, 'APIs')
+        await detailOf(page, 'payments-api')
+        await page.screenshot({ path: path.join(artifacts, `link-element-${locale}-${scheme}.png`) })
+        await page.evaluate(() => { location.hash = '#el=' + encodeURIComponent('Workers/receipt-mailer') })
+        await focused(page, 'Workers')
+        await detailOf(page, 'receipt-mailer')
+        await settled(page)
+        await nodeText(page, 'stock-sync').click()
+        await detailOf(page, 'stock-sync')
+        await until(page, () => location.hash === '#el=stock-sync')
+
+        // Copy as view: the trace as a ready-to-paste block, seed first, then by depth.
+        await page.evaluate(() => { location.hash = '#el=orders-api' })
+        await focused(page, 'APIs')
+        await detailOf(page, 'orders-api')
+        await page.locator('.archd-detail').getByRole('button', { name: copy('trace.upstream'), exact: true }).click()
+        const button = page.locator('.archd-trace .archd-copy-view')
+        assert.equal(await button.textContent(), copy('trace.copyView', { n: 5 }))
+        await button.click()
+        await until(page, (value) => document.querySelector('.archd-copy-status')?.textContent === value, copy('trace.copied'))
+        const expected = `view: ${copy('trace.view.upstream', { title: 'orders-api' })}\n  orders-api\n  payments.ts\n` +
+          '  PaymentForm.tsx\n  WalletButton.tsx\n  Customer\n'
+        const copied = clipboard === 'api'
+          ? await page.evaluate(() => navigator.clipboard.readText())
+          : await page.evaluate(() => window.__archdCopied.at(-1))
+        assert.equal(copied, expected)
+        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('archd-copy-view')), true,
+          'The keyboard stays on the button after copying')
+        await page.screenshot({ path: path.join(artifacts, `copy-as-view-${locale}-${scheme}.png`) })
+        await page.close()
+
+        // A view and an element: selected inside the view when drawn there, revealed where it lives otherwise.
+        page = await open(`#view=${encodeURIComponent(flowTitle)}&el=Stripe`)
+        await until(page, (value) => document.querySelector('.archd-crumbs b')?.textContent.includes(value), flowTitle)
+        await detailOf(page, 'Stripe')
+        assert.deepEqual(await pageTarget(page), { view: flowTitle, el: 'Stripe' })
+        await page.evaluate((value) => { location.hash = `#view=${encodeURIComponent(value)}&el=PostgreSQL` }, question)
+        await focused(page, 'Storage')
+        await detailOf(page, 'PostgreSQL')
+        await page.close()
+
+        // Names the page cannot open: a discreet notice, the camera stays where it starts, the address stays readable.
+        page = await open('#el=' + encodeURIComponent('Billing gateway'))
+        await shown(page, page.locator('.archd-link-note'))
+        assert.equal(await page.locator('.archd-link-note > span').textContent(), copy('link.missing.el', { name: 'Billing gateway' }))
+        assert.equal(await crumb(page), 'Web shop')
+        assert.equal(await page.locator('.archd-detail').count(), 0)
+        assert.deepEqual(await pageTarget(page), { el: 'Billing gateway' })
+        await page.locator('.archd-link-note').getByRole('button', { name: copy('close'), exact: true }).click()
+        assert.equal(await page.locator('.archd-link-note').count(), 0)
+        await page.evaluate(() => { location.hash = '#view=Nowhere&el=orders-api' })
+        await focused(page, 'APIs')
+        await detailOf(page, 'orders-api')
+        assert.equal(await page.locator('.archd-link-note > span').textContent(), copy('link.missing.view', { name: 'Nowhere' }))
+        await page.close()
+
+        // Timeline: the previous version has no question view; links resolve against the version shown.
+        page = await open('#view=' + encodeURIComponent(question))
+        await until(page, (value) => document.querySelector('.archd-crumbs b')?.textContent.includes(value), question)
+        await page.getByRole('button', { name: copy('older'), exact: true }).click()
+        await until(page, () => location.hash === '')
+        assert.equal(await page.locator('.archd-views button', { hasText: question }).count(), 0)
+        await page.evaluate((value) => { location.hash = '#view=' + encodeURIComponent(value) }, question)
+        await shown(page, page.locator('.archd-link-note'))
+        assert.equal(await page.locator('.archd-link-note > span').textContent(), copy('link.missing.view', { name: question }))
+        await page.evaluate(() => { location.hash = '#el=payments-api' })
+        await focused(page, 'APIs')
+        await detailOf(page, 'payments-api')
+        await page.getByRole('button', { name: copy('newer'), exact: true }).click()
+        await page.locator('.archd-views button', { hasText: question }).waitFor()
+        await detailOf(page, 'payments-api')
+        assert.deepEqual(await pageTarget(page), { el: 'payments-api' })
+        await page.close()
+      })
+    }
+
+    test('copy as view falls back to a pre-selected read-only field when the page may not copy', { timeout: 60_000 }, async (t) => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, locale: 'en-US', reducedMotion: 'reduce' })
+      t.after(() => context.close())
+      await denyNetwork(context, blocked)
+      await refuseClipboard(context, { manual: true })
+      const page = await context.newPage()
+      watchErrors(page, errors, 'Manual copy')
+      await frameClock(page, { controlled: false })
+      await page.goto(pathToFileURL(html).href + '#el=payments.ts')
+      await ready(page)
+      await page.locator('.archd-detail').getByRole('button', { name: 'Downstream', exact: true }).click()
+      await page.locator('.archd-trace .archd-copy-view').click()
+      const field = page.locator('.archd-copy-manual textarea')
+      await field.waitFor()
+      const state = await field.evaluate((area) => ({
+        focused: document.activeElement === area, readOnly: area.readOnly,
+        selected: area.selectionStart === 0 && area.selectionEnd === area.value.length, value: area.value,
+      }))
+      assert.deepEqual({ ...state, value: undefined }, { focused: true, readOnly: true, selected: true, value: undefined })
+      assert.match(state.value, /^view: Downstream of payments\.ts\n {2}payments\.ts\n/)
+      assert.equal(await page.locator('.archd-copy-status').textContent(), '')
+      await page.keyboard.press('Escape')
+      await field.waitFor({ state: 'detached' })
+      assert.equal(await page.locator('.archd-trace').count(), 1, 'Escape in the field closes it, not the trace')
+    })
   },
 )

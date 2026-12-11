@@ -22,13 +22,14 @@ export function useDirection() {
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const [flow, setFlow] = useState(null) // dynamic view shown instead of the zoomable diagram
+  const [flow, setFlow] = useState(null) // flow or focus view shown instead of the zoomable diagram
   const autoFlowDirection = areaSize.w > 1.3 * areaSize.h ? 'LeftRight' : 'TopBottom'
   const computeFlowDirection = flowDirection ?? autoFlowDirection
-  const layoutDirection = flow ? computeFlowDirection : direction
-  const flip = () => {
-    const next = layoutDirection === 'LeftRight' ? 'TopBottom' : 'LeftRight'
-    if (flow) {
+  // Only flows (dynamic views) have their own direction; focus views follow the schemas.
+  const layoutDirectionOf = (dynamic) => (dynamic ? computeFlowDirection : direction)
+  const flip = (dynamic) => {
+    const next = layoutDirectionOf(dynamic) === 'LeftRight' ? 'TopBottom' : 'LeftRight'
+    if (dynamic) {
       setFlowDirection(next)
       writePreference('architecture-diagrams.flowDirection', next)
       return
@@ -36,5 +37,5 @@ export function useDirection() {
     setDirection(next)
     writePreference('architecture-diagrams.direction', next)
   }
-  return { area, flow, setFlow, direction, computeFlowDirection, layoutDirection, flip }
+  return { area, flow, setFlow, direction, computeFlowDirection, layoutDirectionOf, flip }
 }

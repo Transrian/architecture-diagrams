@@ -64,3 +64,12 @@ flow: Wallet payment, step by step
   4. orders-api -> payments-api : charge order
   5. payments-api -> Stripe : confirm PaymentIntent
   6. Stripe -> payments-api : payment_intent.succeeded
+
+// A question view (v2 only): the few elements that answer one question, inside their groups.
+view: Who handles a wallet payment "from the tap to the receipt"
+  WalletButton.tsx
+  payments.ts
+  orders-api
+  payments-api
+  Workers
+  Stripe

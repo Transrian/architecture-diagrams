@@ -7,6 +7,7 @@ import { useBodyChrome } from './body-chrome.js'
 import { useTrace } from './body-trace.js'
 import { useBodyViews } from './body-views.js'
 import { useBodyExplorer } from './body-explorer.js'
+import { useBodyLinks } from './body-links.js'
 
 export function useDiagramBody(io, t) {
   const direction = useDirection()
@@ -28,8 +29,9 @@ export function useDiagramBody(io, t) {
   const views = useBodyViews(result, flow, setFlow)
   const chrome = useBodyChrome()
   const explorer = useBodyExplorer({ ...views, result, t, ctl, docked: chrome.docked, setSelectedId, setFlow })
+  const links = useBodyLinks({ ...views, ...explorer, result, ctl, selectedId, setSelectedId })
   return {
-    ...direction, ...traceState, ...comparison, ...views, ...chrome, ...explorer,
+    ...direction, ...traceState, ...comparison, ...views, ...chrome, ...explorer, ...links,
     t, expanded, setExpanded, toggle, diagram, history, pick, setPick, result, ctl, selectedId, setSelectedId,
   }
 }

@@ -3,6 +3,8 @@ import path from 'node:path'
 import { verdict, locations } from './verdict.mjs'
 import { buildHtml, readHistory } from './html.mjs'
 import { ensureIgnored, stripDiagramExtension } from './history.mjs'
+import { pathToFileURL } from 'node:url'
+import { targetHash } from '../core/links.js'
 
 /**
  * Validates `file` and, when valid (or `force`), writes its offline HTML page.
@@ -41,4 +43,17 @@ export async function render(file, { history = true, historyMax = 50, lang = nul
     if (created) await unlink(temporary)
   }
   return { report, output: target }
+}
+
+/**
+ * What to print after a page is written: its path and the link to give the user. With `focus` (a view title or
+ * an element name), the link opens the page on it (`#view=…` / `#el=…`); an unknown name keeps the plain link.
+ * @param {string} output @param {any} result - the accepted compute result @param {string | null} [focus]
+ */
+export function pageLines(output, result, focus = null) {
+  const href = pathToFileURL(output).href
+  if (!focus || !result?.model) return `HTML: ${output}\nOpen: ${href}`
+  const target = targetHash(result, focus)
+  if ('error' in target) return `HTML: ${output}\nOpen: ${href}\nFocus not found: ${target.error}`
+  return `HTML: ${output}\nOpen: ${href}${target.hash}`
 }

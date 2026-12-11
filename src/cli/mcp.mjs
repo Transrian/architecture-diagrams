@@ -2,7 +2,6 @@
 // as the server instructions, so a client without the skill knows the format.
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { McpServer } from '@modelcontextprotocol/server'
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import * as z from 'zod/v4'
@@ -10,7 +9,7 @@ import pkg from '../../package.json' with { type: 'json' }
 import { SKILL_DIR } from './assets.mjs'
 import { DIAGRAM_FILE } from './history.mjs'
 import { verdict } from './verdict.mjs'
-import { render } from './render.mjs'
+import { render, pageLines } from './render.mjs'
 import { serve } from './serve.mjs'
 import { mcpTexts } from './mcp-text.mjs'
 
@@ -55,11 +54,15 @@ export async function runMcp() {
       description:
         'Validate an architecture diagram (.txt or .c4), save the accepted version and write its self-contained HTML page next to it. ' +
         'Returns the [diagram] verdict and the page link. Call after every edit.',
-      inputSchema: z.object({ file, lang }),
+      inputSchema: z.object({
+        file,
+        lang,
+        focus: z.string().optional().describe('A view title or element name: the returned link opens the page on it'),
+      }),
     },
-    async ({ file, lang }) => {
+    async ({ file, lang, focus }) => {
       const { report, output } = await render(file, { lang })
-      return text(output ? `${report.text}\nHTML: ${output}\nOpen: ${pathToFileURL(output).href}` : report.text, !report.ok)
+      return text(output ? `${report.text}\n${pageLines(output, report.result, focus)}` : report.text, !report.ok)
     },
   )
 

@@ -1,11 +1,11 @@
 // @ts-check
 /** @typedef {import('./graph.js').Graph} Graph */
 // `diagram v2` serializer: rebuilds an outline that the tolerant parser reads back
-// into the same graph (titles, parents, edges, flow steps and their step numbers).
+// into the same graph (titles, parents, edges, flow steps and their step numbers, views).
 import { ATTR } from './outline.js'
 import { makeResolver } from './graph.js'
 
-const RISKY = /(^["`#*•\-[]|^\d+[.)]\s|\s(->|<-|<->|--)\s|:\s|:$|\s#|\[|"$|^(flow|flux)\s*:)/i
+const RISKY = /(^["`#*•\-[]|^\d+[.)]\s|\s(->|<-|<->|--)\s|:\s|:$|\s#|\[|"$|^(flow|flux|view|vue)\s*:)/i
 
 /** Quote a title when the tolerant reader could misread it. */
 export function quoteTitle(title) {
@@ -53,6 +53,11 @@ export function serializeOutline(graph) {
     lines.push('', `flow: ${flow.title}`)
     for (const s of flow.steps)
       lines.push(`  ${s.index != null ? `${s.index}.` : '-'} ${ref(s.from)} -> ${ref(s.to)}${s.label ? ` : ${s.label}` : ''}`)
+  }
+  for (const view of graph.views ?? []) {
+    const desc = view.description ? ` "${view.description.replace(/(["\\])/g, '\\$1')}"` : ''
+    lines.push('', `view: ${quoteTitle(view.title)}${desc}`)
+    for (const id of view.ids) lines.push(`  ${ref(id)}`)
   }
   return lines.join('\n') + '\n'
 }

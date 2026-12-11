@@ -41,6 +41,20 @@ function success(result, code = 0) {
 }
 
 describe('CLI regressions', { concurrency: Math.min(2, availableParallelism()) }, () => {
+  test('render --focus prints a link that opens the page on a view or an element', async (t) => {
+    const dir = workspace(t)
+    const file = path.join(dir, 'shop.txt')
+    const v2 = readFileSync(path.join(root, 'examples/web-shop-v2.txt'), 'utf8')
+    writeFileSync(file, v2 + '\nview: Who gets paid\n  payments-api\n  Stripe\n')
+    const viewOut = success(await run(['render', file, '--no-history', '--focus', 'who gets paid']))
+    assert.match(viewOut, /views: .*Who gets paid\./)
+    assert.match(viewOut, /^Open: file:\S+shop\.html#view=Who%20gets%20paid$/m)
+    assert.match(success(await run(['render', file, '--no-history', '--focus', 'APIs/payments-api'])), /^Open: \S+#el=payments-api$/m)
+    const missing = success(await run(['render', file, '--no-history', '--focus', 'nowhere']))
+    assert.match(missing, /^Open: file:\S+shop\.html$/m)
+    assert.match(missing, /^Focus not found: "nowhere" does not name any element/m)
+  })
+
   test('CLI help and usage errors', async () => {
     const help = success(await run(['--help']))
     assert.match(help, /^Usage: node scripts\/diagram\.mjs <command>/)

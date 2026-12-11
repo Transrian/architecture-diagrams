@@ -5,6 +5,7 @@ import { useDiagramBody } from './body-state.js'
 import { bodyContent } from './body-content.js'
 import { BodyToolbar } from './body-toolbar.js'
 import { TraceBar } from './body-trace.js'
+import { LinkNotice } from './body-links.js'
 import { BodyCrumbs, BodyNotices, BodyWorkspace, BodyLegend } from './body-panels.js'
 const h = React.createElement
 
@@ -52,6 +53,7 @@ function BodyLayout(state) {
     h(BodyToolbar, state),
     h(BodyCrumbs, { ...state, content }),
     h(BodyNotices, state),
+    h(LinkNotice, state),
     h(TraceBar, state),
     h(BodyWorkspace, { ...state, content }),
     state.diagram.phase !== 'empty' ? h(BodyLegend, { ...state, legend: viewLegend(currentView) }) : null,

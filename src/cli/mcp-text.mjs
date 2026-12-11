@@ -15,7 +15,8 @@ const WORKFLOW = [
     'no HTML is written until the diagram is valid. "Advice" and "Notes" lines do not block; ' +
     'check the notes (names the command had to guess).',
   '3. When valid, it writes `<file without extension>.html` and returns its `file://` link: give the user that link. ' +
-    'It is a snapshot: call `render` again after each change.',
+    'It is a snapshot: call `render` again after each change. When your answer is about one element or one view, ' +
+    'pass `focus` (element name or view title): the returned link opens the page on it.',
   '4. For live viewing while you work, call `serve` once and give the user its URL (the page follows the file).',
   'Do not spend time opening the HTML yourself; the verdict is the check.',
 ].join('\n')

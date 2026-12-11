@@ -53,8 +53,11 @@ export function useStageSelection({ st, stage, model, result, view, selectedId, 
   const containingId = selectionContainer(view, nodeItem?.id)
   usePanelClearance(st, stage, view, nodeItem, bump)
   const requestReveal = (id) => {
-    const target = viewForElement(result, id)
-    if (!target || !st.current.tree?.entries.has(target)) return false
+    const tree = st.current.tree
+    // A view shown on its own canvas (focus view) reveals what it draws in place.
+    const own = tree?.entries.size === 1 && tree.root.view.nodes.some((node) => node.id === id) ? tree.root.id : null
+    const target = own ?? viewForElement(result, id)
+    if (!target || !tree?.entries.has(target)) return false
     const request = { id, target }
     activeReveal.current = request
     setRequestedReveal(request)
