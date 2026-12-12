@@ -376,8 +376,12 @@ test(
     const opened = await open()
     try {
       const { page } = opened
+      // The data section is packed (deflate-raw + base64); the shim decodes it
+      // into window.__ARCHD__.data before the viewer runs. The raw element text
+      // is still what "exploration does not rewrite the page" compares against.
       const embeddedBefore = await page.locator('#archd-data').textContent()
-      assert.deepEqual(Object.keys(JSON.parse(embeddedBefore).history).sort(), historyNames)
+      const dataBefore = await page.evaluate(() => window.__ARCHD__.data)
+      assert.deepEqual(Object.keys(dataBefore.history).sort(), historyNames)
 
       // Full-model search reveals a deeply nested leaf, not an ambiguous short id.
       await reveal(page, 'Cosmos', ids.cosmos, 'snet-data')

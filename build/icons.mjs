@@ -10,6 +10,7 @@
 // Nothing here reaches the network at run time: everything ships in the skill.
 import { readdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { optimize } from 'svgo'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
@@ -376,6 +377,41 @@ function soleColour(body, rootFill) {
   return colours.size === 1 ? [...colours][0] : null
 }
 
+// The pack ships raw SVG, so the payload is shrinkable: SVGO (preset-default,
+// multipass) rewrites path data, merges shapes and drops what is not drawn.
+// Geometry stays exact: two-decimal coordinates (icons live on 16-32 unit view
+// boxes, so one decimal shifts thin strokes by a pixel) and the lossy
+// cubic re-fits (makeArcs/convertToQ) disabled. `cleanupIds` stays OFF too:
+// ids already carry a unique per-icon prefix (scopeOf) and every icon of a
+// page lives in one DOM, where minified ids would collide across icons
+// (gradients, clips, use targets).
+const SVGO = {
+  multipass: true,
+  plugins: [
+    {
+      name: 'preset-default',
+      params: {
+        floatPrecision: 2,
+        overrides: {
+          cleanupIds: false,
+          // keep geometry exact: the lossy cubic re-fits shift edges by up to
+          // a pixel on the thin-stroke and colour-logo icons (pixel-verified)
+          convertPathData: { makeArcs: false, convertToQ: false },
+        },
+      },
+    },
+  ],
+}
+function shrink(body) {
+  try {
+    const data = optimize(`<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`, SVGO).data
+    const inner = /<svg[^>]*>([\s\S]*)<\/svg>\s*$/.exec(data)
+    return inner?.[1] ?? body
+  } catch {
+    return body // fail safe: an unreadable icon keeps its original body
+  }
+}
+
 /**
  * One pack entry: [viewBox, body, mode, colour?]. Modes: c colour logo, m one
  * colour (`colour`, or the text colour when absent), g generic glyph.
@@ -401,6 +437,7 @@ function entry(id, svg, mode, colour) {
   if (mode !== 'c' && p.attrs.fill === 'none') keep.push('fill="none"')
   if (keep.length) body = `<g ${keep.join(' ')}>${body}</g>`
   if (!body) return null
+  body = shrink(body)
   const [x, y, w, h] = p.vb
   const out = [`${x} ${y} ${w} ${h}`, body, mode]
   if (colour) out.push(colour)

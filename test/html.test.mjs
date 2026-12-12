@@ -4,12 +4,12 @@ import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir, homedir } from 'node:os'
 import path from 'node:path'
 import vm from 'node:vm'
+import { fileURLToPath } from 'node:url'
 import {
   assembleHtml,
   PACKED_TYPE,
   buildHtml,
   escapeScript,
-  escapeJson,
   selectIcons,
   readHistory,
   snapshotName,
@@ -23,13 +23,15 @@ const source = await readFile(new URL('../examples/reference.c4', import.meta.ur
 const result = await compute(source)
 const history = { '0001-20260101T000000Z.c4': source }
 let embedded
-function dataOf(html) {
-  return JSON.parse(/<script type="application\/json" id="archd-data">([\s\S]*?)<\/script>/.exec(html)[1])
+async function dataOf(html) {
+  // The data section is deflate-raw + base64, inflated before the viewer runs.
+  const b64 = /<script type="application\/x-archd-deflate-base64" id="archd-data">([\s\S]*?)<\/script>/.exec(html)[1]
+  return JSON.parse(unpack(b64))
 }
 
-test('packed pages use the architecture diagrams namespace', () => {
-  assert.equal(PACKED_TYPE, 'application/x-archd-gzip-base64')
-  const html = assembleHtml()
+test('packed pages use the architecture diagrams namespace', async () => {
+  assert.equal(PACKED_TYPE, 'application/x-archd-deflate-base64')
+  const html = await assembleHtml()
   for (const id of ['app', 'data', 'engine', 'viewer']) assert.ok(html.includes(`id="archd-${id}"`), id)
   assert.match(html, /window\.__ARCHD__ = /)
 })
@@ -37,14 +39,14 @@ test('packed pages use the architecture diagrams namespace', () => {
 test('embedded HTML is bounded, offline, private and preserves the sources', async () => {
   embedded = await buildHtml({ mode: 'embedded', name: 'reference', source, history })
   assert.equal((embedded.match(/<script\b/g) ?? []).length, (embedded.match(/<\/script>/g) ?? []).length)
-  const data = dataOf(embedded)
+  const data = await dataOf(embedded)
   assert.equal(data.v, 1)
   assert.equal(data.source, source)
   assert.deepEqual(data.history, history)
   assert.equal(data.mode, 'embedded')
   assert.ok(!embedded.includes(homedir()))
   assert.ok(!embedded.includes(ASSETS))
-  // Packed viewer and engine (gzip + base64): about 1.75 MB instead of 3 MB as raw text.
+  // Packed viewer and engine (deflate-raw + base64, zopfli): far below the raw size.
   assert.ok(Buffer.byteLength(embedded) <= 2_500_000, `${Buffer.byteLength(embedded)} bytes`)
   assert.equal(unpack(/id="archd-engine">([^<]*)</.exec(embedded)[1]), await readFile(path.join(ASSETS, 'engine-offline.js'), 'utf8'))
   // The lean engine has no icon index; the page carries the entries its sources use.
@@ -54,7 +56,7 @@ test('embedded HTML is bounded, offline, private and preserves the sources', asy
 })
 
 test('all icons in every reference view are embedded', async () => {
-  const data = dataOf(embedded ?? (await buildHtml({ source, history })))
+  const data = await dataOf(embedded ?? (await buildHtml({ source, history })))
   const present = new Set(Object.values(data.icons).flatMap((shard) => Object.keys(shard)))
   for (const v of result.views)
     for (const n of v.nodes)
@@ -66,7 +68,7 @@ test('all icons in every reference view are embedded', async () => {
 
 test('remote HTML omits data and inline engine but retains the loader', async () => {
   const html = await buildHtml({ mode: 'remote', name: '/not/published/reference', lang: 'fr' })
-  const data = dataOf(html)
+  const data = await dataOf(html)
   assert.equal(data.name, 'reference')
   assert.equal(data.mode, 'remote')
   assert.equal(data.lang, 'fr')
@@ -85,9 +87,6 @@ test('inline JavaScript and JSON escaping cannot break out of their script', asy
   const escaped = escapeScript(js)
   assert.doesNotMatch(escaped, /<\/script|<!--/i)
   assert.deepEqual(new Function(escaped)(), new Function(js)())
-  const value = { name: '</script>\u2028\u2029<!--"&' }
-  assert.deepEqual(JSON.parse(escapeJson(value)), value)
-  assert.doesNotMatch(escapeJson(value), /</)
   const root = await mkdtemp(path.join(tmpdir(), 'archd-html-'))
   try {
     await writeFile(path.join(root, 'viewer.js'), js)
@@ -102,8 +101,9 @@ test('inline JavaScript and JSON escaping cannot break out of their script', asy
       iconIndex: {},
     })
     assert.equal((html.match(/<script\b/g) ?? []).length, (html.match(/<\/script>/g) ?? []).length)
-    assert.equal(dataOf(html).source, '</script><!--')
-    assert.equal(dataOf(html).history['0001-x.c4'], '<!--</script>')
+    const data = await dataOf(html)
+    assert.equal(data.source, '</script><!--')
+    assert.equal(data.history['0001-x.c4'], '<!--</script>')
     assert.equal(unpack(/id="archd-viewer">([^<]*)</.exec(html)[1]), js)
     assert.equal(unpack(/id="archd-engine">([^<]*)</.exec(html)[1]), js)
     assert.match(html, /<title>&quot;&lt;&amp;&gt;<\/title>/)
@@ -188,7 +188,7 @@ test('icons unique to the oldest of twelve snapshots are embedded', async () => 
   for (let i = 1; i <= 12; i++) history[`${String(i).padStart(4, '0')}-x.c4`] = i === 1 ? old : current + `\n// Version ${i}`
   const oldestIcon = (await compute(old)).model.icons['app.node'].icon
   assert.ok(oldestIcon)
-  const data = dataOf(await buildHtml({ source: current, history }))
+  const data = await dataOf(await buildHtml({ source: current, history }))
   assert.ok(data.icons[shardOf(oldestIcon)]?.[oldestIcon], 'icon from a snapshot older than the former ten-version window')
   assert.equal(Object.keys(data.history).length, 12)
 })
@@ -216,12 +216,25 @@ test('snapshot names accept .c4 and .txt and refuse traversal or other extension
 })
 
 
-test('export shell declares a local colour scheme before any viewer code runs', () => {
+test('export shell declares a local colour scheme before any viewer code runs', async () => {
   for (const mode of ['embedded', 'remote']) {
-    const html = assembleHtml({ mode })
+    const html = await assembleHtml({ mode })
     const head = html.split('</head>')[0]
     assert.match(head, /<meta name="color-scheme" content="light dark">/)
     assert.match(head, /<style>[\s\S]*prefers-color-scheme:dark[\s\S]*<\/style>/)
     assert.doesNotMatch(head, /<link|@import|url\(/i, 'the first-paint shell has no external dependencies')
   }
+})
+
+// The self-contained CLI packs with zopfli: the WebAssembly decoder (base64
+// of the wasm, starting with the \0asm magic "AGFzbQ") and the bounded
+// iteration option must be embedded in the bundle, never fetched. This pins
+// the compressor so a bundling change cannot silently drop it to the zlib
+// fallback.
+test('the CLI bundle embeds the zopfli compressor', async () => {
+  const root = fileURLToPath(new URL('../', import.meta.url))
+  const bundle = await readFile(path.join(root, 'skills/architecture-diagrams/scripts/diagram.mjs'), 'utf8')
+  assert.match(bundle, /AGFzbQ/, 'the zopfli wasm (base64) is embedded in the CLI')
+  assert.match(bundle, /numiterations/, 'zopfli runs at bounded iterations')
+  assert.doesNotMatch(bundle, /(?:from|import\()\s*['"]@gfx\/zopfli['"]/, 'zopfli is bundled, not imported at runtime')
 })

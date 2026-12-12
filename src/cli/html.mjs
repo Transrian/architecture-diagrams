@@ -6,7 +6,7 @@ import { groupByShard, shardFile } from '../core/iconrules.js'
 import { bySnapshotIndex } from '../core/shared.js'
 import { ASSETS, buildHint } from './assets.mjs'
 import { loadEngine } from './verdict.mjs'
-import { pack } from './pack.mjs'
+import { pack, packStatic } from './pack.mjs'
 
 export const snapshotName = /^[\w.-]+\.(c4|txt)$/
 
@@ -18,27 +18,24 @@ export const escapeScript = (text) =>
     // React includes an opening script tag in a string. Escape its first letter
     // too, preserving string/regex/identifier semantics and unambiguous tag counts.
     .replace(/<script/gi, (match) => '<\\u' + match.charCodeAt(1).toString(16).padStart(4, '0') + match.slice(2))
-export const escapeJson = (value) =>
-  JSON.stringify(value)
-    .replace(/</g, '\\u003c')
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029')
 
-export const PACKED_TYPE = 'application/x-archd-gzip-base64'
+export const PACKED_TYPE = 'application/x-archd-deflate-base64'
 const PACKED = /^[A-Za-z0-9+/]*={0,2}$/
 
 // Chunks (engine, icon shards) register through window.__ARCHD__.define. The
 // packed viewer and engine are inflated with the browser's own
 // DecompressionStream (no network, no decoder shipped), then run by a global
 // (indirect) eval. Never inject them as <script> elements: SharePoint's HTML
-// viewer runs eval but refuses scripts inserted at runtime.
+// viewer runs eval but refuses scripts inserted at runtime. The page data
+// (source, history, icons) is packed the same way and is decoded before the
+// viewer runs: the viewer reads window.__ARCHD__.data, not the DOM element.
 const shim = `(() => {
   const chunks = new Map();
   const unpack = async (id) => {
     const node = document.getElementById(id);
     if (!node) return null;
     const bytes = Uint8Array.from(atob(node.textContent.trim()), c => c.charCodeAt(0));
-    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
   };
   // Indirect eval: global scope, like a classic script; sourceURL names it in stack traces.
   const run = (code, name) => { (0, eval)(code + '\\n//# sourceURL=' + name); };
@@ -49,22 +46,35 @@ const shim = `(() => {
   };
   let engine;
   // Embedded mode only; in remote mode the viewer loads /engine.js and /icons-NNN.js.
-  const loadEngine = () => engine ??= unpack('archd-engine').then(code => { if (code !== null) run(code, 'archd-engine.js'); });
+  const loadEngine = () => engine ??= unpack('archd-engine').then((code) => { if (code !== null) run(code, 'archd-engine.js'); });
+  // The page data (embedded or remote) is decoded before the viewer runs.
+  const loadData = async () => {
+    const data = await unpack('archd-data');
+    if (data === null) throw new Error('Missing diagram data');
+    window.__ARCHD__.data = JSON.parse(data);
+  };
   window.__ARCHD__ = { chunks, define: (name, factory) => chunks.set(name, factory()), engine: loadEngine };
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     if (typeof DecompressionStream !== 'function') {
       return fail(new Error('DecompressionStream is missing (Chrome 80, Firefox 113, Safari 16.4 or later)'));
     }
     loadEngine().catch(() => {});
-    unpack('archd-viewer').then(code => run(code, 'archd-viewer.js')).catch(fail);
+    try {
+      await loadData();
+    } catch (error) {
+      return fail(error);
+    }
+    unpack('archd-viewer').then((code) => run(code, 'archd-viewer.js')).catch(fail);
   });
 })();`
 
 /**
  * Pure page assembly. Embedded pages carry the source, its history, the icons
  * and icon-index entries they use; remote pages fetch everything from `serve`.
+ * The page data is deflate-raw + base64 (like the assets): the shim decodes it
+ * into window.__ARCHD__.data before the viewer runs.
  */
-export function assembleHtml({
+export async function assembleHtml({
   mode = 'embedded',
   name = 'diagram',
   source = '',
@@ -78,10 +88,11 @@ export function assembleHtml({
 } = {}) {
   if (!['embedded', 'remote'].includes(mode)) throw new Error(`Unknown HTML mode: ${mode}`)
   // Base64 cannot close a script element; anything else is a caller bug.
-  if (!PACKED.test(bundle) || !PACKED.test(engine)) throw new Error('HTML assets must be packed (gzip + base64)')
+  if (!PACKED.test(bundle) || !PACKED.test(engine)) throw new Error('HTML assets must be packed (deflate-raw + base64)')
   // Publish only a display name, never a source path (POSIX or Windows).
   const data = { v: 1, mode, name: String(name).split(/[\\/]/).pop(), generatedAt, lang }
   if (mode === 'embedded') Object.assign(data, { source, history, icons, iconIndex })
+  const packedData = await pack(JSON.stringify(data))
   return `<!doctype html>
 <html lang="${escapeHtml(lang ?? 'en')}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -90,9 +101,9 @@ export function assembleHtml({
 <title>${escapeHtml(data.name)}</title>
 <script>${escapeScript(shim)}</script>
 </head><body><div id="archd-app"></div>
-<!-- The viewer (React license included) and the LikeC4/Graphviz engine below are gzip + base64. -->
+<!-- The page data, the viewer (React license included) and the LikeC4/Graphviz engine below are deflate-raw + base64. -->
 
-<script type="application/json" id="archd-data">${escapeJson(data)}</script>
+<script type="${PACKED_TYPE}" id="archd-data">${packedData}</script>
 ${mode === 'embedded' ? `<script type="${PACKED_TYPE}" id="archd-engine">${engine}</script>` : ''}
 <script type="${PACKED_TYPE}" id="archd-viewer">${bundle}</script>
 </body></html>
@@ -184,10 +195,11 @@ export async function buildHtml({
 } = {}) {
   if (!['embedded', 'remote'].includes(mode)) throw new Error(`Unknown HTML mode: ${mode}`)
   const embedded = mode === 'embedded'
-  const bundle = pack(await readAsset(root, 'viewer.js'))
+  // Static assets are zopfli-packed once per build (cached next to the asset).
+  const bundle = await packStatic(root, 'viewer.js', await readAsset(root, 'viewer.js'))
   if (!embedded) return assembleHtml({ mode, name, lang, bundle, generatedAt })
   // The offline engine ships without an icon index: the page carries the entries its sources use.
-  const engine = pack(await readAsset(root, 'engine-offline.js'))
+  const engine = await packStatic(root, 'engine-offline.js', await readAsset(root, 'engine-offline.js'))
   const sources = sourcesOf(source, history)
   icons ??= await selectIcons(sources, { root })
   iconIndex ??= await (await loadEngine()).iconIndexFor(sources)

@@ -167,12 +167,13 @@ function savedTheme() {
 
 function mount() {
   const node = document.getElementById('archd-app')
-  const source = document.getElementById('archd-data')
-  if (!node || !source) throw new Error('Missing diagram container or JSON data')
-  const data = JSON.parse(source.textContent)
-  if (data.v !== 1 || !['embedded', 'remote'].includes(data.mode)) throw new Error('Unsupported diagram data')
   const chunks = window.__ARCHD__?.chunks
   if (!(chunks instanceof Map)) throw new Error('Missing diagram loader shim (window.__ARCHD__.chunks)')
+  // The page shim decodes the packed #archd-data (deflate-raw + base64) into
+  // window.__ARCHD__.data before running this file, so it is plain here.
+  const data = window.__ARCHD__.data
+  if (!node || !data) throw new Error('Missing diagram container or page data')
+  if (data.v !== 1 || !['embedded', 'remote'].includes(data.mode)) throw new Error('Unsupported diagram data')
   const loader = makeLoader(data, chunks)
   setLoader(loader)
   setIconLoader(loader)
