@@ -1,0 +1,2374 @@
+{
+ "source": "examples/web-shop-v2.txt",
+ "direction": "TopBottom",
+ "flowDirection": null,
+ "expansions": {
+  "none": [
+   {
+    "view": "diagram_delivery",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 733,
+     "height": 470
+    },
+    "width": 733,
+    "height": 470,
+    "area": 344510,
+    "contentWidth": 717,
+    "contentHeight": 462,
+    "contentArea": 331254,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "0e12eecd",
+      "nodes": [
+       "delivery"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_delivery__ci",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 728,
+     "height": 700
+    },
+    "width": 728,
+    "height": 700,
+    "area": 509600,
+    "contentWidth": 712,
+    "contentHeight": 699,
+    "contentArea": 497688,
+    "nodes": 5,
+    "edges": 3,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "c2a85cb5",
+      "nodes": [
+       "delivery.ci"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 6,
+     "onBorder": 3,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 6,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_delivery__environments",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 743,
+     "height": 470
+    },
+    "width": 743,
+    "height": 470,
+    "area": 349210,
+    "contentWidth": 727,
+    "contentHeight": 462,
+    "contentArea": 335874,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "e8e594ad",
+      "nodes": [
+       "delivery.environments"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 643,
+     "height": 1026
+    },
+    "width": 643,
+    "height": 1026,
+    "area": 659718,
+    "contentWidth": 635,
+    "contentHeight": 1018,
+    "contentArea": 646430,
+    "nodes": 6,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 3,
+    "labelBoxOverlapPairs": 3,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "b81217a5",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "12d6d268",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "ef26ad81",
+      "nodes": [
+       "web_shop"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1053,
+     "height": 700
+    },
+    "width": 1053,
+    "height": 700,
+    "area": 737100,
+    "contentWidth": 1045,
+    "contentHeight": 699,
+    "contentArea": 730455,
+    "nodes": 6,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5a09db4d",
+      "nodes": [
+       "web_shop.backend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend__apis",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 975,
+     "height": 700
+    },
+    "width": 975,
+    "height": 700,
+    "area": 682500,
+    "contentWidth": 967,
+    "contentHeight": 699,
+    "contentArea": 675933,
+    "nodes": 7,
+    "edges": 7,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop.backend.apis"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 14,
+     "onBorder": 7,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 14,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend__workers",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 686,
+     "height": 470
+    },
+    "width": 686,
+    "height": 470,
+    "area": 322420,
+    "contentWidth": 670,
+    "contentHeight": 462,
+    "contentArea": 309540,
+    "nodes": 4,
+    "edges": 1,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 2,
+     "onBorder": 1,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 2,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__frontend",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1105,
+     "height": 700
+    },
+    "width": 1105,
+    "height": 700,
+    "area": 773500,
+    "contentWidth": 1089,
+    "contentHeight": 699,
+    "contentArea": 761211,
+    "nodes": 6,
+    "edges": 4,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5d789673",
+      "nodes": [
+       "web_shop.frontend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 8,
+     "onBorder": 4,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 8,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__frontend__checkout",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1004,
+     "height": 978
+    },
+    "width": 1004,
+    "height": 978,
+    "area": 981912,
+    "contentWidth": 996,
+    "contentHeight": 977,
+    "contentArea": 973092,
+    "nodes": 7,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 2,
+    "labelBoxOverlapPairs": 2,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "14981240",
+      "nodes": [
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop.frontend.checkout"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__storage",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 785,
+     "height": 470
+    },
+    "width": 785,
+    "height": 470,
+    "area": 368950,
+    "contentWidth": 769,
+    "contentHeight": 462,
+    "contentArea": 355278,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "66b3c0e5",
+      "nodes": [
+       "web_shop.storage"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "flow_wallet_payment_step_by_step",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 417,
+     "height": 1604
+    },
+    "width": 417,
+    "height": 1604,
+    "area": 668868,
+    "contentWidth": 272,
+    "contentHeight": 1604,
+    "contentArea": 436288,
+    "nodes": 6,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 5,
+     "ratio": 0.4167
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 0.8333
+    }
+   },
+   {
+    "view": "focus_who_handles_a_wallet_payment",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1250,
+     "height": 1053
+    },
+    "width": 1250,
+    "height": 1053,
+    "area": 1316250,
+    "contentWidth": 1242,
+    "contentHeight": 1037,
+    "contentArea": 1287954,
+    "nodes": 11,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 5,
+    "labelBoxOverlapPairs": 10,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "abdb2df3",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend",
+       "web_shop.backend.apis"
+      ]
+     },
+     {
+      "edge": "5e522a09",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend"
+      ]
+     },
+     {
+      "edge": "2444f038",
+      "nodes": [
+       "web_shop"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 6,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 12,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "index",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 605,
+     "height": 691
+    },
+    "width": 605,
+    "height": 691,
+    "area": 418055,
+    "contentWidth": 590,
+    "contentHeight": 690,
+    "contentArea": 407100,
+    "nodes": 5,
+    "edges": 4,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 8,
+     "onBorder": 4,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 8,
+     "ratio": 1
+    }
+   }
+  ],
+  "single:web_shop": [
+   {
+    "view": "diagram_delivery",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 733,
+     "height": 470
+    },
+    "width": 733,
+    "height": 470,
+    "area": 344510,
+    "contentWidth": 717,
+    "contentHeight": 462,
+    "contentArea": 331254,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "0e12eecd",
+      "nodes": [
+       "delivery"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_delivery__ci",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 728,
+     "height": 700
+    },
+    "width": 728,
+    "height": 700,
+    "area": 509600,
+    "contentWidth": 712,
+    "contentHeight": 699,
+    "contentArea": 497688,
+    "nodes": 5,
+    "edges": 3,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "c2a85cb5",
+      "nodes": [
+       "delivery.ci"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 6,
+     "onBorder": 3,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 6,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_delivery__environments",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 743,
+     "height": 470
+    },
+    "width": 743,
+    "height": 470,
+    "area": 349210,
+    "contentWidth": 727,
+    "contentHeight": 462,
+    "contentArea": 335874,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "e8e594ad",
+      "nodes": [
+       "delivery.environments"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 643,
+     "height": 1026
+    },
+    "width": 643,
+    "height": 1026,
+    "area": 659718,
+    "contentWidth": 635,
+    "contentHeight": 1018,
+    "contentArea": 646430,
+    "nodes": 6,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 3,
+    "labelBoxOverlapPairs": 3,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "b81217a5",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "12d6d268",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "ef26ad81",
+      "nodes": [
+       "web_shop"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1053,
+     "height": 700
+    },
+    "width": 1053,
+    "height": 700,
+    "area": 737100,
+    "contentWidth": 1045,
+    "contentHeight": 699,
+    "contentArea": 730455,
+    "nodes": 6,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5a09db4d",
+      "nodes": [
+       "web_shop.backend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend__apis",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 975,
+     "height": 700
+    },
+    "width": 975,
+    "height": 700,
+    "area": 682500,
+    "contentWidth": 967,
+    "contentHeight": 699,
+    "contentArea": 675933,
+    "nodes": 7,
+    "edges": 7,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop.backend.apis"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 14,
+     "onBorder": 7,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 14,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend__workers",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 686,
+     "height": 470
+    },
+    "width": 686,
+    "height": 470,
+    "area": 322420,
+    "contentWidth": 670,
+    "contentHeight": 462,
+    "contentArea": 309540,
+    "nodes": 4,
+    "edges": 1,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 2,
+     "onBorder": 1,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 2,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__frontend",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1105,
+     "height": 700
+    },
+    "width": 1105,
+    "height": 700,
+    "area": 773500,
+    "contentWidth": 1089,
+    "contentHeight": 699,
+    "contentArea": 761211,
+    "nodes": 6,
+    "edges": 4,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5d789673",
+      "nodes": [
+       "web_shop.frontend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 8,
+     "onBorder": 4,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 8,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__frontend__checkout",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1004,
+     "height": 978
+    },
+    "width": 1004,
+    "height": 978,
+    "area": 981912,
+    "contentWidth": 996,
+    "contentHeight": 977,
+    "contentArea": 973092,
+    "nodes": 7,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 2,
+    "labelBoxOverlapPairs": 2,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "14981240",
+      "nodes": [
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop.frontend.checkout"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__storage",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 785,
+     "height": 470
+    },
+    "width": 785,
+    "height": 470,
+    "area": 368950,
+    "contentWidth": 769,
+    "contentHeight": 462,
+    "contentArea": 355278,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "66b3c0e5",
+      "nodes": [
+       "web_shop.storage"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "flow_wallet_payment_step_by_step",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 417,
+     "height": 1604
+    },
+    "width": 417,
+    "height": 1604,
+    "area": 668868,
+    "contentWidth": 272,
+    "contentHeight": 1604,
+    "contentArea": 436288,
+    "nodes": 6,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 5,
+     "ratio": 0.4167
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 0.8333
+    }
+   },
+   {
+    "view": "focus_who_handles_a_wallet_payment",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1250,
+     "height": 1053
+    },
+    "width": 1250,
+    "height": 1053,
+    "area": 1316250,
+    "contentWidth": 1242,
+    "contentHeight": 1037,
+    "contentArea": 1287954,
+    "nodes": 11,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 5,
+    "labelBoxOverlapPairs": 10,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "abdb2df3",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend",
+       "web_shop.backend.apis"
+      ]
+     },
+     {
+      "edge": "5e522a09",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend"
+      ]
+     },
+     {
+      "edge": "2444f038",
+      "nodes": [
+       "web_shop"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 6,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 12,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "index",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1039,
+     "height": 1026
+    },
+    "width": 1039,
+    "height": 1026,
+    "area": 1066014,
+    "contentWidth": 1031,
+    "contentHeight": 1018,
+    "contentArea": 1049558,
+    "nodes": 8,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 3,
+    "labelBoxOverlapPairs": 3,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "ef26ad81",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "b81217a5",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "12d6d268",
+      "nodes": [
+       "web_shop"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 6,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 12,
+     "ratio": 1
+    }
+   }
+  ],
+  "single:delivery": [
+   {
+    "view": "diagram_delivery",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 733,
+     "height": 470
+    },
+    "width": 733,
+    "height": 470,
+    "area": 344510,
+    "contentWidth": 717,
+    "contentHeight": 462,
+    "contentArea": 331254,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "0e12eecd",
+      "nodes": [
+       "delivery"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_delivery__ci",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 728,
+     "height": 700
+    },
+    "width": 728,
+    "height": 700,
+    "area": 509600,
+    "contentWidth": 712,
+    "contentHeight": 699,
+    "contentArea": 497688,
+    "nodes": 5,
+    "edges": 3,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "c2a85cb5",
+      "nodes": [
+       "delivery.ci"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 6,
+     "onBorder": 3,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 6,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_delivery__environments",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 743,
+     "height": 470
+    },
+    "width": 743,
+    "height": 470,
+    "area": 349210,
+    "contentWidth": 727,
+    "contentHeight": 462,
+    "contentArea": 335874,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "e8e594ad",
+      "nodes": [
+       "delivery.environments"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 643,
+     "height": 1026
+    },
+    "width": 643,
+    "height": 1026,
+    "area": 659718,
+    "contentWidth": 635,
+    "contentHeight": 1018,
+    "contentArea": 646430,
+    "nodes": 6,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 3,
+    "labelBoxOverlapPairs": 3,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "b81217a5",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "12d6d268",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "ef26ad81",
+      "nodes": [
+       "web_shop"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1053,
+     "height": 700
+    },
+    "width": 1053,
+    "height": 700,
+    "area": 737100,
+    "contentWidth": 1045,
+    "contentHeight": 699,
+    "contentArea": 730455,
+    "nodes": 6,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5a09db4d",
+      "nodes": [
+       "web_shop.backend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend__apis",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 975,
+     "height": 700
+    },
+    "width": 975,
+    "height": 700,
+    "area": 682500,
+    "contentWidth": 967,
+    "contentHeight": 699,
+    "contentArea": 675933,
+    "nodes": 7,
+    "edges": 7,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop.backend.apis"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 14,
+     "onBorder": 7,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 14,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend__workers",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 686,
+     "height": 470
+    },
+    "width": 686,
+    "height": 470,
+    "area": 322420,
+    "contentWidth": 670,
+    "contentHeight": 462,
+    "contentArea": 309540,
+    "nodes": 4,
+    "edges": 1,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 2,
+     "onBorder": 1,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 2,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__frontend",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1105,
+     "height": 700
+    },
+    "width": 1105,
+    "height": 700,
+    "area": 773500,
+    "contentWidth": 1089,
+    "contentHeight": 699,
+    "contentArea": 761211,
+    "nodes": 6,
+    "edges": 4,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5d789673",
+      "nodes": [
+       "web_shop.frontend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 8,
+     "onBorder": 4,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 8,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__frontend__checkout",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1004,
+     "height": 978
+    },
+    "width": 1004,
+    "height": 978,
+    "area": 981912,
+    "contentWidth": 996,
+    "contentHeight": 977,
+    "contentArea": 973092,
+    "nodes": 7,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 2,
+    "labelBoxOverlapPairs": 2,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "14981240",
+      "nodes": [
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop.frontend.checkout"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__storage",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 785,
+     "height": 470
+    },
+    "width": 785,
+    "height": 470,
+    "area": 368950,
+    "contentWidth": 769,
+    "contentHeight": 462,
+    "contentArea": 355278,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "66b3c0e5",
+      "nodes": [
+       "web_shop.storage"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "flow_wallet_payment_step_by_step",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 417,
+     "height": 1604
+    },
+    "width": 417,
+    "height": 1604,
+    "area": 668868,
+    "contentWidth": 272,
+    "contentHeight": 1604,
+    "contentArea": 436288,
+    "nodes": 6,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 5,
+     "ratio": 0.4167
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 0.8333
+    }
+   },
+   {
+    "view": "focus_who_handles_a_wallet_payment",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1250,
+     "height": 1053
+    },
+    "width": 1250,
+    "height": 1053,
+    "area": 1316250,
+    "contentWidth": 1242,
+    "contentHeight": 1037,
+    "contentArea": 1287954,
+    "nodes": 11,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 5,
+    "labelBoxOverlapPairs": 10,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "abdb2df3",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend",
+       "web_shop.backend.apis"
+      ]
+     },
+     {
+      "edge": "5e522a09",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend"
+      ]
+     },
+     {
+      "edge": "2444f038",
+      "nodes": [
+       "web_shop"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 6,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 12,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "index",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1035,
+     "height": 700
+    },
+    "width": 1035,
+    "height": 700,
+    "area": 724500,
+    "contentWidth": 1027,
+    "contentHeight": 699,
+    "contentArea": 717873,
+    "nodes": 7,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "0e12eecd",
+      "nodes": [
+       "delivery"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   }
+  ],
+  "all": [
+   {
+    "view": "diagram_delivery",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 823,
+     "height": 858
+    },
+    "width": 823,
+    "height": 858,
+    "area": 706134,
+    "contentWidth": 807,
+    "contentHeight": 850,
+    "contentArea": 685950,
+    "nodes": 8,
+    "edges": 4,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 3,
+    "labelBoxOverlapPairs": 5,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "c2a85cb5",
+      "nodes": [
+       "delivery",
+       "delivery.ci"
+      ]
+     },
+     {
+      "edge": "f2e00cf1",
+      "nodes": [
+       "delivery"
+      ]
+     },
+     {
+      "edge": "e8e594ad",
+      "nodes": [
+       "delivery",
+       "delivery.environments"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 8,
+     "onBorder": 4,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 8,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_delivery__ci",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 728,
+     "height": 700
+    },
+    "width": 728,
+    "height": 700,
+    "area": 509600,
+    "contentWidth": 712,
+    "contentHeight": 699,
+    "contentArea": 497688,
+    "nodes": 5,
+    "edges": 3,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "c2a85cb5",
+      "nodes": [
+       "delivery.ci"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 6,
+     "onBorder": 3,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 6,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_delivery__environments",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 743,
+     "height": 470
+    },
+    "width": 743,
+    "height": 470,
+    "area": 349210,
+    "contentWidth": 727,
+    "contentHeight": 462,
+    "contentArea": 335874,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "e8e594ad",
+      "nodes": [
+       "delivery.environments"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 3164,
+     "height": 1585
+    },
+    "width": 3164,
+    "height": 1585,
+    "area": 5014940,
+    "contentWidth": 3156,
+    "contentHeight": 1577,
+    "contentArea": 4977012,
+    "nodes": 20,
+    "edges": 13,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 2,
+    "labelBoxOverlapEdges": 11,
+    "labelBoxOverlapPairs": 20,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "66b3c0e5",
+      "nodes": [
+       "web_shop",
+       "web_shop.storage"
+      ]
+     },
+     {
+      "edge": "3ac013b2",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend"
+      ]
+     },
+     {
+      "edge": "14981240",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "0a6ac9f6",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "abdb2df3",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "346502e9",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "2444f038",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "fb4e0167",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend",
+       "web_shop.backend.apis"
+      ]
+     },
+     {
+      "edge": "73444f10",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 26,
+     "onBorder": 14,
+     "ratio": 0.5385
+    },
+    "borderTouchArrow": {
+     "onBorder": 26,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1493,
+     "height": 858
+    },
+    "width": 1493,
+    "height": 858,
+    "area": 1280994,
+    "contentWidth": 1485,
+    "contentHeight": 850,
+    "contentArea": 1262250,
+    "nodes": 10,
+    "edges": 7,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 4,
+    "labelBoxOverlapPairs": 5,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "0a6ac9f6",
+      "nodes": [
+       "web_shop.backend"
+      ]
+     },
+     {
+      "edge": "2444f038",
+      "nodes": [
+       "web_shop.backend"
+      ]
+     },
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop.backend",
+       "web_shop.backend.apis"
+      ]
+     },
+     {
+      "edge": "73444f10",
+      "nodes": [
+       "web_shop.backend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 14,
+     "onBorder": 7,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 14,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend__apis",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 975,
+     "height": 700
+    },
+    "width": 975,
+    "height": 700,
+    "area": 682500,
+    "contentWidth": 967,
+    "contentHeight": 699,
+    "contentArea": 675933,
+    "nodes": 7,
+    "edges": 7,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop.backend.apis"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 14,
+     "onBorder": 7,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 14,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__backend__workers",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 686,
+     "height": 470
+    },
+    "width": 686,
+    "height": 470,
+    "area": 322420,
+    "contentWidth": 670,
+    "contentHeight": 462,
+    "contentArea": 309540,
+    "nodes": 4,
+    "edges": 1,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 2,
+     "onBorder": 1,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 2,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__frontend",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1380,
+     "height": 1087
+    },
+    "width": 1380,
+    "height": 1087,
+    "area": 1500060,
+    "contentWidth": 1372,
+    "contentHeight": 1079,
+    "contentArea": 1480388,
+    "nodes": 9,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 3,
+    "labelBoxOverlapPairs": 5,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "3ac013b2",
+      "nodes": [
+       "web_shop.frontend"
+      ]
+     },
+     {
+      "edge": "14981240",
+      "nodes": [
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 6,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 12,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__frontend__checkout",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1004,
+     "height": 978
+    },
+    "width": 1004,
+    "height": 978,
+    "area": 981912,
+    "contentWidth": 996,
+    "contentHeight": 977,
+    "contentArea": 973092,
+    "nodes": 7,
+    "edges": 5,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 2,
+    "labelBoxOverlapPairs": 2,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "14981240",
+      "nodes": [
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop.frontend.checkout"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 10,
+     "onBorder": 5,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "diagram_web_shop__storage",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 785,
+     "height": 470
+    },
+    "width": 785,
+    "height": 470,
+    "area": 368950,
+    "contentWidth": 769,
+    "contentHeight": 462,
+    "contentArea": 355278,
+    "nodes": 4,
+    "edges": 2,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 1,
+    "labelBoxOverlapPairs": 1,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "66b3c0e5",
+      "nodes": [
+       "web_shop.storage"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 4,
+     "onBorder": 2,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 4,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "flow_wallet_payment_step_by_step",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 417,
+     "height": 1604
+    },
+    "width": 417,
+    "height": 1604,
+    "area": 668868,
+    "contentWidth": 272,
+    "contentHeight": 1604,
+    "contentArea": 436288,
+    "nodes": 6,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 0,
+    "labelBoxOverlapPairs": 0,
+    "labelBoxOverlapDetail": [],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 5,
+     "ratio": 0.4167
+    },
+    "borderTouchArrow": {
+     "onBorder": 10,
+     "ratio": 0.8333
+    }
+   },
+   {
+    "view": "focus_who_handles_a_wallet_payment",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 1223,
+     "height": 1102
+    },
+    "width": 1223,
+    "height": 1102,
+    "area": 1347746,
+    "contentWidth": 1215,
+    "contentHeight": 1086,
+    "contentArea": 1319490,
+    "nodes": 13,
+    "edges": 6,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 0,
+    "labelBoxOverlapEdges": 5,
+    "labelBoxOverlapPairs": 11,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "abdb2df3",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend",
+       "web_shop.backend.apis"
+      ]
+     },
+     {
+      "edge": "2444f038",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend"
+      ]
+     },
+     {
+      "edge": "73444f10",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 12,
+     "onBorder": 6,
+     "ratio": 0.5
+    },
+    "borderTouchArrow": {
+     "onBorder": 12,
+     "ratio": 1
+    }
+   },
+   {
+    "view": "index",
+    "bounds": {
+     "x": 0,
+     "y": 0,
+     "width": 3707,
+     "height": 1623
+    },
+    "width": 3707,
+    "height": 1623,
+    "area": 6016461,
+    "contentWidth": 3691,
+    "contentHeight": 1615,
+    "contentArea": 5960965,
+    "nodes": 28,
+    "edges": 17,
+    "overlappingSiblingPairs": 0,
+    "overlappingSiblings": [],
+    "edgeCrossings": 2,
+    "labelBoxOverlapEdges": 14,
+    "labelBoxOverlapPairs": 25,
+    "labelBoxOverlapDetail": [
+     {
+      "edge": "66b3c0e5",
+      "nodes": [
+       "web_shop",
+       "web_shop.storage"
+      ]
+     },
+     {
+      "edge": "c2a85cb5",
+      "nodes": [
+       "delivery",
+       "delivery.ci"
+      ]
+     },
+     {
+      "edge": "f2e00cf1",
+      "nodes": [
+       "delivery"
+      ]
+     },
+     {
+      "edge": "e8e594ad",
+      "nodes": [
+       "delivery",
+       "delivery.environments"
+      ]
+     },
+     {
+      "edge": "3ac013b2",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend"
+      ]
+     },
+     {
+      "edge": "14981240",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "775e13c7",
+      "nodes": [
+       "web_shop",
+       "web_shop.frontend",
+       "web_shop.frontend.checkout"
+      ]
+     },
+     {
+      "edge": "0a6ac9f6",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "abdb2df3",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "346502e9",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "2444f038",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "fb4e0167",
+      "nodes": [
+       "web_shop"
+      ]
+     },
+     {
+      "edge": "5e141d75",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend",
+       "web_shop.backend.apis"
+      ]
+     },
+     {
+      "edge": "73444f10",
+      "nodes": [
+       "web_shop",
+       "web_shop.backend"
+      ]
+     }
+    ],
+    "borderTouch": {
+     "endpoints": 34,
+     "onBorder": 18,
+     "ratio": 0.5294
+    },
+    "borderTouchArrow": {
+     "onBorder": 34,
+     "ratio": 1
+    }
+   }
+  ]
+ }
+}
