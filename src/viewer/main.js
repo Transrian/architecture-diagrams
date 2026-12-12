@@ -29,26 +29,36 @@ const THEME_KEY = 'architecture-diagrams.theme'
 const THEMES = ['auto', 'light', 'dark']
 
 /**
- * src/cli/html.mjs installs window.__ARCHD__ = { chunks, define, engine } before
- * any chunk runs. Every chunk calls define(name, factory) on load; `engine()`
- * inflates and runs the packed engine of an embedded page once.
+ * src/cli/html.mjs installs window.__ARCHD__ = { chunks, define, engine, lean }
+ * before any chunk runs: `engine()` inflates and runs the packed engine of an
+ * embedded full page once; `lean` is the lean engine this IIFE bundles (lean-bridge.js),
+ * published by it for lean pages. Every chunk calls define(name, factory) on load.
  */
 function makeLoader(data, chunks) {
   const pending = new Map()
   const embedded = data.mode === 'embedded'
   return {
     load(name) {
+      // Lean embedded pages ship no engine chunk: the page bridge is the lean
+      // engine (lean-bridge.js sets it before this IIFE yields).
+      const lean = embedded && data.engine === 'lean' ? window.__ARCHD__.lean : null
       // The shim may already have run the engine (it starts at page load), so the
       // embedded engine always goes through this promise: its icon index is set once.
       if (embedded && name === 'engine.js') {
         if (!pending.has(name)) {
-          const promise = window.__ARCHD__.engine().then(() => {
-            if (!chunks.has(name)) throw new Error(`Missing embedded diagram chunk: ${name}`)
-            const engine = chunks.get(name)
-            // The embedded engine has no icon index: give it the page's, before any parse.
-            engine.setIconIndex(data.iconIndex)
-            return engine
-          })
+          const promise = lean
+            ? Promise.resolve().then(() => {
+                // Mirror the full-engine flow: give the page's icon index before any parse.
+                lean.setIconIndex(data.iconIndex)
+                return lean
+              })
+            : window.__ARCHD__.engine().then(() => {
+                if (!chunks.has(name)) throw new Error(`Missing embedded diagram chunk: ${name}`)
+                const engine = chunks.get(name)
+                // The embedded engine has no icon index: give it the page's, before any parse.
+                engine.setIconIndex(data.iconIndex)
+                return engine
+              })
           pending.set(name, promise)
           promise.catch(() => pending.delete(name))
         }
@@ -98,6 +108,9 @@ function makeIo(data) {
     const history = data.history
     return {
       live: false,
+      // The CLI verdict of the current source: lean pages display it instead of
+      // re-linting in-page, so the status bar matches what the CLI printed.
+      verdict: data.engine === 'lean' ? data.verdict ?? null : null,
       async source() {
         return { text: data.source, version: 1 }
       },

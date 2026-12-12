@@ -21,6 +21,7 @@
     "../src/core/translate.js",
     "../src/core/translate-ids.js",
     "../src/core/translate-views.js",
+    "../src/core/canonical.js",
     "../src/engine/source.mjs",
     "../src/core/iconrules.js",
     "../src/viewer/zoom.js",

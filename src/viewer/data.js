@@ -132,8 +132,12 @@ function useLayout(io, file, snapshot, direction, expand, flowDirection) {
         if (signal.aborted) return
         const result = await compute(text, direction, expand, flowDirection)
         if (signal.aborted) return
-        const errors = result.errors
-        if (live) setRefusedText(errors.length === 0 && result.problems?.length ? text : null)
+        // Lean pages do not re-lint in-page: the CLI verdict (embedded with the
+        // page) is the status of the current source, so the bar matches the CLI.
+        const v = live && io.verdict ? io.verdict : null
+        const errors = v ? v.errors : result.errors
+        const problems = v ? v.problems : result.problems
+        if (live) setRefusedText(errors.length === 0 && problems.length ? text : null)
         if (errors.length === 0 && live) lastGood.current = text
         const fallback = errors.length > 0 && live && lastGood.current !== null
         const shown = errors.length === 0 ? result : fallback ? await compute(lastGood.current, direction, expand, flowDirection) : null
@@ -144,7 +148,7 @@ function useLayout(io, file, snapshot, direction, expand, flowDirection) {
           result: shown,
           source: errors.length === 0 ? { text, pick: snapshot } : fallback ? { text: lastGood.current, pick: null } : null,
           errors: live ? errors : [],
-          problems: live && errors.length === 0 ? (result.problems ?? []) : [],
+          problems: live && errors.length === 0 ? problems : [],
         })
       } catch (e) {
         if (signal.aborted) return
