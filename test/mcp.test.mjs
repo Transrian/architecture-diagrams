@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs'
+import { inflateRawSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -15,6 +16,10 @@ const source = readFileSync(path.join(root, 'examples/web-shop.c4'), 'utf8')
 const require = createRequire(path.join(root, 'build/package.json'))
 const { Client } = require('@modelcontextprotocol/client')
 const { StdioClientTransport } = require('@modelcontextprotocol/client/stdio')
+
+// The page data section is deflate-raw + base64; decode it to check its contents.
+const dataOf = (html) =>
+  JSON.parse(inflateRawSync(Buffer.from(/id="archd-data">([^<]*)</.exec(html)[1], 'base64')).toString('utf8'))
 
 function workspace(t) {
   const dir = mkdtempSync(path.join(tmpdir(), 'archd-mcp-'))
@@ -69,7 +74,7 @@ test('MCP server: instructions, tools, check and render', { timeout: 60_000 }, a
   assert.ok(!rendered.isError, textOf(rendered))
   const html = path.join(dir, '.diagram', 'shop.html')
   assert.ok(textOf(rendered).includes(`Open: ${pathToFileURL(html).href}`))
-  assert.match(readFileSync(html, 'utf8'), /"lang":"fr"/)
+  assert.equal(dataOf(readFileSync(html, 'utf8')).lang, 'fr')
   assert.match(readFileSync(path.join(dir, '.diagram', '.gitignore'), 'utf8'), /^\*$/m)
   assert.equal(readdirSync(path.join(dir, '.diagram', 'shop')).length, 1, 'render snapshots the accepted version')
 
@@ -78,7 +83,7 @@ test('MCP server: instructions, tools, check and render', { timeout: 60_000 }, a
   assert.equal(broken.isError, true)
   assert.match(textOf(broken), /does not parse/)
   assert.doesNotMatch(textOf(broken), /Open:/)
-  assert.match(readFileSync(html, 'utf8'), /"lang":"fr"/, 'an invalid diagram leaves the previous page')
+  assert.equal(dataOf(readFileSync(html, 'utf8')).lang, 'fr', 'an invalid diagram leaves the previous page')
 
   const missing = await call(client, 'check', { file: path.join(dir, 'missing.c4') })
   assert.equal(missing.isError, true)
