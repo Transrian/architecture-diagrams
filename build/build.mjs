@@ -47,7 +47,7 @@ await mkdir(ASSETS, { recursive: true })
 const { minify: terser } = await import('terser')
 const viewerBundle = await build({
   ...common,
-  entryPoints: ['../src/viewer/main.js'],
+  entryPoints: ['../src/viewer/entry.js'],
   minify: true,
   platform: 'browser',
   target: 'es2022',

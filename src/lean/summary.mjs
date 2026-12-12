@@ -9,6 +9,15 @@ import { resolveIcons } from '../engine/iconmatch.js'
 /** v2 reserved metadata: `diagram_<suffix>` parsed into a typed summary field. */
 const splitList = (value) => String(value).split(', ').map((part) => part.trim()).filter(Boolean)
 const splitRefs = (value) => String(value).split('; ').map((part) => part.trim()).filter(Boolean)
+const unescapeViewTitle = (value) => value.replace(/\\\//g, '/')
+/** LikeC4's extractViewTitleFromPath: folder-prefixed titles keep the last segment. */
+const viewTitleOf = (title) => {
+  if (!title) return null
+  const sep = /(?<!\\)\//
+  if (!sep.test(title)) return unescapeViewTitle(title.trim())
+  const parts = title.split(sep).map((part) => part.trim()).filter((part) => part.length > 0)
+  return unescapeViewTitle(parts.length ? parts.at(-1) : '')
+}
 const trimOr = (value) => {
   const text = String(value).trim()
   return text || null
@@ -40,6 +49,34 @@ function parseExtras(meta, allowed) {
     out[entry[0]] = entry[1](value)
   }
   return out
+}
+
+/** LikeC4's elements() iterates breadth-first: roots in declaration order, then each
+ * level's children in declaration order. The model's `order` drives generated view ids
+ * and schema tab order. */
+function bfsOrder(elements, order) {
+  const out = []
+  const queue = order.filter((id) => {
+    const p = elements[id].parent
+    return !p || !elements[p]
+  })
+  while (queue.length) {
+    const id = queue.shift()
+    out.push(id)
+    queue.push(...elements[id].children)
+  }
+  return out
+}
+
+/** A view summary; element views without a title inherit the viewed element's title. */
+function viewSummary(v, elements) {
+  return {
+    id: v.id,
+    type: v.type,
+    viewOf: v.viewOf ?? null,
+    title: viewTitleOf(v.title) ?? (v.type === 'element' ? elements[v.viewOf]?.title ?? null : null),
+    description: v.description ?? null,
+  }
 }
 
 /** Plain, serializable summary of the lean model (identical shape to engine/model.mjs). */
@@ -98,16 +135,10 @@ export function summarize(model, iconIndex) {
       marks: MARKS.filter((mk) => tags.includes(mk)),
     }
   }
-  const views = model.views.map((v) => ({
-    id: v.id,
-    type: v.type,
-    viewOf: v.viewOf ?? null,
-    title: v.title ?? null,
-    description: v.description ?? null,
-  }))
+  const views = model.views.map((v) => viewSummary(v, elements))
   if (!views.some((v) => v.id === 'index'))
     views.unshift({ id: 'index', type: 'element', viewOf: null, title: 'Landscape view', description: null })
-  const out = { elements, order, relations, views }
+  const out = { elements, order: bfsOrder(elements, order), relations, views }
   out.icons = resolveIcons(out, iconIndex)
   return out
 }

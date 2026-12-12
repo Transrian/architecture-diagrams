@@ -1,0 +1,10 @@
+// diagram v1
+model {
+  sys = system 'Alpha system' {
+    a = system 'Alpha core'
+    b = service 'Alpha sync'
+    a <-> b 'syncs'
+  }
+  c = person 'Operator'
+  sys.b -> c 'alerts'
+}

@@ -46,7 +46,8 @@ const shim = `(() => {
   };
   let engine;
   // Embedded mode only; in remote mode the viewer loads /engine.js and /icons-NNN.js.
-  const loadEngine = () => engine ??= unpack('archd-engine').then((code) => { if (code !== null) run(code, 'archd-engine.js'); });
+  // Lean pages ship an empty engine section (the engine is the lean bridge in the viewer).
+  const loadEngine = () => engine ??= unpack('archd-engine').then((code) => { if (code) run(code, 'archd-engine.js'); });
   // The page data (embedded or remote) is decoded before the viewer runs.
   const loadData = async () => {
     const data = await unpack('archd-data');
@@ -84,14 +85,18 @@ export async function assembleHtml({
   iconIndex = null,
   bundle = '',
   engine = '',
+  engineMode = 'full',
+  verdict = null,
   generatedAt = new Date().toISOString(),
 } = {}) {
   if (!['embedded', 'remote'].includes(mode)) throw new Error(`Unknown HTML mode: ${mode}`)
+  if (!['lean', 'full'].includes(engineMode)) throw new Error(`Unknown engine mode: ${engineMode}`)
   // Base64 cannot close a script element; anything else is a caller bug.
   if (!PACKED.test(bundle) || !PACKED.test(engine)) throw new Error('HTML assets must be packed (deflate-raw + base64)')
   // Publish only a display name, never a source path (POSIX or Windows).
   const data = { v: 1, mode, name: String(name).split(/[\\/]/).pop(), generatedAt, lang }
-  if (mode === 'embedded') Object.assign(data, { source, history, icons, iconIndex })
+  if (mode === 'embedded')
+    Object.assign(data, { source, history, icons, iconIndex, engine: engineMode, verdict })
   const packedData = await pack(JSON.stringify(data))
   return `<!doctype html>
 <html lang="${escapeHtml(lang ?? 'en')}"><head><meta charset="utf-8">
@@ -190,18 +195,22 @@ export async function buildHtml({
   lang = null,
   icons,
   iconIndex,
+  engineMode = 'full',
+  verdict = null,
   root = ASSETS,
   generatedAt = new Date().toISOString(),
 } = {}) {
   if (!['embedded', 'remote'].includes(mode)) throw new Error(`Unknown HTML mode: ${mode}`)
+  if (!['lean', 'full'].includes(engineMode)) throw new Error(`Unknown engine mode: ${engineMode}`)
   const embedded = mode === 'embedded'
   // Static assets are zopfli-packed once per build (cached next to the asset).
   const bundle = await packStatic(root, 'viewer.js', await readAsset(root, 'viewer.js'))
   if (!embedded) return assembleHtml({ mode, name, lang, bundle, generatedAt })
-  // The offline engine ships without an icon index: the page carries the entries its sources use.
-  const engine = await packStatic(root, 'engine-offline.js', await readAsset(root, 'engine-offline.js'))
+  // Lean pages embed no engine chunk: the lean engine is bundled into the viewer.
+  // The section stays (the shim unpacks every archd-* node); an empty stream unpacks to ''.
+  const engine = engineMode === 'lean' ? await pack('') : await packStatic(root, 'engine-offline.js', await readAsset(root, 'engine-offline.js'))
   const sources = sourcesOf(source, history)
   icons ??= await selectIcons(sources, { root })
   iconIndex ??= await (await loadEngine()).iconIndexFor(sources)
-  return assembleHtml({ mode, name, source, history, lang, icons, iconIndex, bundle, engine, generatedAt })
+  return assembleHtml({ mode, name, source, history, lang, icons, iconIndex, engineMode, verdict, bundle, engine, generatedAt })
 }

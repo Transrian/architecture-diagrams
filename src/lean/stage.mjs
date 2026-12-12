@@ -116,9 +116,9 @@ export class Stage {
     }
     m.elements = union(m.elements, this.ordered, t)
     m.explicits = inter(m.elements, union(m.explicits, this.explicits))
-    // LikeC4 orders final as (old.final, connection endpoints, explicits):
-    // this insertion order becomes the view tree's children order.
-    m.final = inter(m.elements, union(m.final, t, this.explicits))
+    // LikeC4 orders final as (old.final, explicits, connection endpoints):
+    // this insertion order becomes the view tree's base order.
+    m.final = inter(m.elements, union(m.final, this.explicits, t))
     return m
   }
   /** LikeC4 StageExclude.commit (element version, with precommit/postcommit). */

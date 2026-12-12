@@ -135,7 +135,7 @@ function parseView(p, views) {
       parseRule(p, view)
     } else if (p.word('autoLayout')) {
       p.next()
-      if (p.word()) p.next()
+      if (p.word()) view.direction = p.next().value
     } else if (dynamic && p.word('parallel')) {
       p.next()
       p.expect('{')
