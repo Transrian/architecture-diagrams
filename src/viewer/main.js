@@ -2,12 +2,28 @@ import { readPreference, writePreference } from './preferences.js'
 // Browser entry of the viewer page written by `render` (embedded) or `serve` (remote).
 import { createElement as h, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+// `react` aliases to preact/compat at build time (build/build.mjs); options is shared by all
+// preact entry points, so configuring it here reaches the compat layer and the hooks.
+import { options } from 'preact'
 import { dictionaries, translator } from './translation.js'
 import { CSS } from './style.js'
 import { setLoader } from './data.js'
 import { setIconLoader } from './iconpack.js'
 import { makeBody } from './body.js'
 import { bySnapshotIndex } from '../core/shared.js'
+
+// Preact's default hook-effect flush is requestAnimationFrame plus a 35 ms
+// setTimeout fallback; both are frozen by Playwright's faked clock until the
+// suites advance it, so effects (reveal flights, keyboard pan) would stall.
+// React's scheduler avoids that by flushing on a MessageChannel. Microtasks
+// are the closest equivalent the faked clock leaves untouched, and they match
+// React's synchronous flush of effects after discrete events, which keeps the
+// real-time geometry suites from racing an unfinished flight. Keep re-render
+// scheduling (debounceRendering) on microtasks too, which is Preact's default.
+options.requestAnimationFrame = (callback) => {
+  Promise.resolve().then(callback)
+}
+options.debounceRendering = (rerender) => Promise.resolve().then(rerender)
 
 const THEME_KEY = 'architecture-diagrams.theme'
 const THEMES = ['auto', 'light', 'dark']

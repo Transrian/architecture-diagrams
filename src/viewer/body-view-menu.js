@@ -76,7 +76,7 @@ export function useViewMenu({ views, current, onChoose, t }) {
     ? viewMenuPopup({ id, popup, open, views, current, t, onKeyDown, onChoose: (view) => {
       close(true)
       onChoose(view)
-    }, onBlur: (event) => {
+    }, onFocusOut: (event) => {
       const next = event.relatedTarget
       if (next && !popup.current?.contains(next) && next !== trigger.current) setOpen(null)
     } })
@@ -84,7 +84,7 @@ export function useViewMenu({ views, current, onChoose, t }) {
   return { button, menu }
 }
 
-function viewMenuPopup({ id, popup, open, views, current, t, onKeyDown, onChoose, onBlur }) {
+function viewMenuPopup({ id, popup, open, views, current, t, onKeyDown, onChoose, onFocusOut }) {
   return h(
     'div',
     {
@@ -95,7 +95,7 @@ function viewMenuPopup({ id, popup, open, views, current, t, onKeyDown, onChoose
       'aria-label': t('views.all'),
       style: { left: open.left, top: open.top },
       onKeyDown,
-      onBlur,
+      onFocusOut,
     },
     ...views.map((b) =>
       h(

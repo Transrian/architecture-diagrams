@@ -57,7 +57,11 @@ export function useStageSelection({ st, stage, model, result, view, selectedId, 
     // A view shown on its own canvas (focus view) reveals what it draws in place.
     const own = tree?.entries.size === 1 && tree.root.view.nodes.some((node) => node.id === id) ? tree.root.id : null
     const target = own ?? viewForElement(result, id)
-    if (!target || !tree?.entries.has(target)) return false
+    // Enqueue even when the target view is not in the current tree: Preact
+    // flushes parent effects before child effects, so the body can request a
+    // reveal while the stage still holds the previous tree. useRevealFlight
+    // re-runs on every render and flies once that tree contains the target.
+    if (!target) return false
     const request = { id, target }
     activeReveal.current = request
     setRequestedReveal(request)

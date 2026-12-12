@@ -29,7 +29,7 @@ export function Outline({ model, currentGroup, t, onReveal, onClose, embedded = 
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) ownedFocus.current = false
       },
       onKeyDown: (event) => {
-        if (event.key !== 'Escape' || event.nativeEvent?.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+        if (event.key !== 'Escape' || (event.isComposing ?? event.nativeEvent?.isComposing) || event.altKey || event.ctrlKey || event.metaKey) return
         event.preventDefault()
         event.stopPropagation()
         onClose()

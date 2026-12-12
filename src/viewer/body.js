@@ -26,14 +26,14 @@ function BodyLayout(state) {
       ref: root,
       className: 'archd-root' + (compact ? ' archd-compact' : ''),
       onKeyDownCapture: (event) => {
-        if (helpOpen && event.key === 'Escape' && !event.nativeEvent?.isComposing) {
+        if (helpOpen && event.key === 'Escape' && !(event.isComposing ?? event.nativeEvent?.isComposing)) {
           event.preventDefault()
           event.stopPropagation()
           closeHelp(true)
         }
       },
       onKeyDown: (event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent?.isComposing) return
+        if (event.altKey || event.ctrlKey || event.metaKey || (event.isComposing ?? event.nativeEvent?.isComposing)) return
         if (event.key === 'Escape' && traceResult) {
           event.preventDefault()
           event.stopPropagation()

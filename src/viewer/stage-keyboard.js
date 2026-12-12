@@ -36,7 +36,7 @@ function handleStageKey(e, {
   onSearch, flyTo, zoomInto, expanded, onToggle, canFly, keyboardNodes, keyboardNode, moveKeyboardFocus,
 }) {
   const s = st.current
-    if (e.altKey || e.ctrlKey || e.metaKey || e.nativeEvent?.isComposing) return
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.isComposing ?? e.nativeEvent?.isComposing)) return
     // Native buttons/inputs in the detail panel keep their normal keymap.
     if (e.target !== e.currentTarget) {
       if (e.key === 'Escape' && selected && e.target.closest?.('.archd-detail')) {
