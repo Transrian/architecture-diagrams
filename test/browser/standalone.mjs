@@ -592,7 +592,8 @@ describe('standalone browser regressions', { skip: !process.env.ARCHD_CHROMIUM, 
         await input.fill('')
         const failures = await page.locator('.archd-outline .archd-pill').evaluateAll((pills) => pills.flatMap((pill) => {
           const box = pill.getBoundingClientRect(), panel = pill.closest('.archd-explorer').getBoundingClientRect()
-          return box.height > 18 || box.right > panel.right - 7 ? [pill.textContent] : []
+          // 22 px: one line is 18-20 px tall across common font metrics; a wrapped pill is two lines (~32 px+).
+          return box.height > 22 || box.right > panel.right - 7 ? [pill.textContent] : []
         }))
         assert.deepEqual(failures, [], 'state and mark pills never wrap or reach the panel edge')
         const title = page.locator('.archd-outline [data-element="azure.prod.tracking.vnet.app.signalr"] .archd-tree-title')

@@ -13,7 +13,7 @@ A locally installed Agent Skill. The build turns `src/` into a self-contained sk
 | Skill document | `skills/architecture-diagrams/SKILL.md` (hand-written, committed) | — | the agent's context |
 | CLI and MCP server | `src/cli/main.mjs` | `skills/architecture-diagrams/scripts/diagram.mjs` (with the MCP SDK bundled) | Node 20+ |
 | Engine | `src/engine/entry.mjs` | `assets/engine.mjs` (CLI), `assets/engine.js` (chunk served by `serve`), `assets/engine-offline.js` (same chunk without the icon index, embedded in offline HTML); built with the stubs in `build/stubs/` in place of unused LikeC4 dependencies | both |
-| Viewer | `src/viewer/main.js` | `assets/viewer.js` (IIFE with production React) | the browser, on `file://` or `serve`'s localhost |
+| Viewer | `src/viewer/main.js` | `assets/viewer.js` (IIFE with Preact, React-compatible via preact/compat) | the browser, on `file://` or `serve`'s localhost |
 | Icon pack | `build/icons.mjs` + `src/core/iconrules.js` | `assets/icons-NNN.js` (256 shards) + `build/generated/icon-index.json` (bundled into the engine) | both |
 
 Data flow: the agent writes `.diagram/<topic>.txt` (`// diagram v2`; older diagrams: `.c4`, `// diagram v1`) and runs `node <skill>/scripts/diagram.mjs render <file>`. The CLI validates the file with the engine, prints a `[diagram]` verdict, snapshots accepted versions into `<file without extension>/NNNN-<date>.<ext>`, and writes an offline HTML page embedding the source, its history, the viewer, the lean engine, the icons used and the icon-index entries those sources read. `serve` instead serves a remote-mode page plus a small JSON API (`/api/source`, `/api/history`, `/api/history/<name>`) and the engine/icon chunks. `mcp` runs the same commands as MCP tools over stdio (`check`, `render`, `serve`, `guide`), with `SKILL.md` as the server instructions.
@@ -72,7 +72,7 @@ dictionaries, not executable logic. Do not add exceptions for ordinary code.
 Keep executable source lines at most 140 characters; literal data tables may retain longer rows.
 Central engine/viewer shapes live in `core/types.js`. Pure modules use `// @ts-check` and JSDoc;
 `build/tsconfig.json` lists the cleanly checked scope. Run `npm --prefix build run typecheck` after
-changing those shapes or modules. React/LikeC4 integration modules are deliberately outside that
+changing those shapes or modules. Preact/LikeC4 integration modules are deliberately outside that
 scope: use their core and browser contracts, not type-error suppression.
 
 ## Layout of `src/`
