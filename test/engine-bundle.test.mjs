@@ -23,6 +23,15 @@ const REMOVED = {
   '@logtape/logtape': 'LogTape',
   '@likec4/generators': 'Guard failed',
   '@likec4/config': 'likec4.config.mjs',
+  // C0: markdown/highlight/colour chunks the engine never runs (build/stubs C0).
+  '@likec4/core mdast': 'codeIndented',
+  '@likec4/core refractor': 'markupTemplating',
+  '@likec4/core remark': 'gfmFootnoteCallLabelMarker',
+  '@likec4/core unified': 'bail',
+  '@likec4/core hast-util-to-html': 'v-mathematical',
+  '@likec4/core rehype-prism-plus': 'showlinenumbers',
+  '@likec4/core hast-util-sanitize': 'contains-task-list',
+  '@likec4/core chroma-js': 'brewer',
 }
 
 for (const file of ENGINES) {
