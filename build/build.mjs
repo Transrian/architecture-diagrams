@@ -118,18 +118,24 @@ else {
 // ── engine ─────────────────────────────────────────────────────────────────
 // LikeC4 dependencies the engine never runs, replaced by the stubs in ./stubs
 // (each says why its module is unused). Removes zod and json5 with them.
+// @hpcc-js/wasm-graphviz is the ~0.8 MB Graphviz WASM; the dagre layouter means the
+// Graphviz service is never loaded (see src/layout/layouter.mjs).
 const STUBS = {
   '@likec4/config': 'likec4-config.mjs',
   '@likec4/generators/likec4': 'likec4-generators.mjs',
   picomatch: 'picomatch.mjs',
   '@logtape/logtape': 'logtape.mjs',
+  '@hpcc-js/wasm-graphviz': 'wasm-graphviz.mjs',
 }
 const unusedModules = {
   name: 'unused-modules',
   setup(b) {
-    b.onResolve({ filter: /^(@likec4\/config|@likec4\/generators\/likec4|picomatch|@logtape\/logtape)$/ }, (args) => ({
-      path: path.resolve('stubs', STUBS[args.path]),
-    }))
+    b.onResolve(
+      { filter: /^(@likec4\/config|@likec4\/generators\/likec4|picomatch|@logtape\/logtape|@hpcc-js\/wasm-graphviz)$/ },
+      (args) => ({
+        path: path.resolve('stubs', STUBS[args.path]),
+      }),
+    )
   },
 }
 

@@ -247,7 +247,7 @@ describe('question views', { skip: !process.env.ARCHD_CHROMIUM, concurrency: fal
     assert.equal(await crumbsTitle(page), '◎ Labels')
     await toggle.click()
     assert.equal(await menu.locator('button[aria-current=true]').textContent(), '◎ Labelswhat prints a label')
-    await page.mouse.click(600, 600)
+    await page.keyboard.press('Escape')
     await until(page, () => !document.querySelector('.archd-view-menu'))
     await page.screenshot({ path: path.join(artifacts, 'many-views.png') })
   })

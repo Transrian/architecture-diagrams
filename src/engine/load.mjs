@@ -3,6 +3,7 @@ import { createLanguageServices } from '@likec4/language-server/browser'
 import { UriUtils } from 'langium'
 import { rootLogger } from '@likec4/log'
 import { createFromSources } from '../../build/node_modules/@likec4/language-services/dist/common/createFromSources.mjs'
+import { createLayouter } from '../layout/layouter.mjs'
 // Parser construction is expensive. Concurrent loads borrow separate workspaces;
 // retain one idle workspace, resetting documents/indexes and bounding its layout cache.
 let idle
@@ -10,7 +11,11 @@ export async function load(files) {
   let session = idle
   idle = null
   if (!session) {
-    const services = createLanguageServices()
+    // Swap the Graphviz layouter for the pure dagre one (see src/layout/layouter.mjs):
+    // the engine never loads the Graphviz WASM binary. The layouter override goes in
+    // the second argument (the module merged over the LikeC4 module), because the
+    // LikeC4 module hardcodes its own layouter and only reads `context.graphviz`.
+    const services = createLanguageServices({}, { likec4: { Layouter: () => createLayouter() } })
     const instance = await createFromSources(services, rootLogger.getChild('lang'), files, { printErrors: false, throwIfInvalid: false })
     session = { services, instance, files: Object.keys(files), uses: 1 }
   } else {

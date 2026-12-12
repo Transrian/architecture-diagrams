@@ -21,6 +21,12 @@ jobs:
       - name: Build the skill
         run: node build.mjs
         working-directory: build
+      - name: Link build deps for the source layout tests
+        # test/layout.test.mjs imports src/layout/dagre.mjs, which bare-imports
+        # @dagrejs/dagre (a build dependency). Node resolves it from the repo
+        # root, so expose build/node_modules there (locally dev sets the same
+        # symlink by hand; it is git-ignored).
+        run: ln -s build/node_modules node_modules
       - name: Validate the example diagrams
         run: npm run check
       - name: Unit, CLI and HTML tests
