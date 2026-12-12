@@ -75,22 +75,26 @@ function buildAllViews(fullText) {
       id: 'index', type: 'element', viewOf: null, title: null, description: null,
       rules: [{ op: 'include', exprs: [{ kind: 'star' }] }],
     })
-  return parsed.map((v) => {
-    const out = v.type === 'dynamic' ? computeDynamicView(m, v) : computeElementView(m, v)
-    const title =
-      v.title ??
-      (v.id === 'index'
-        ? 'Landscape view'
-        : v.viewOf
-          ? (m.elements.get(v.viewOf)?.title ?? null)
-          : null)
-    return {
-      id: v.id,
-      title,
-      viewOf: v.viewOf ?? null,
-      _type: v.type,
-      nodes: out.nodes,
-      edges: out.edges,
-    }
-  })
+  // The full engine's diagrams() sorts views by id (src/engine/load.mjs); the
+  // viewer renders in array order, so lean must match that order exactly.
+  return parsed
+    .map((v) => {
+      const out = v.type === 'dynamic' ? computeDynamicView(m, v) : computeElementView(m, v)
+      const title =
+        v.title ??
+        (v.id === 'index'
+          ? 'Landscape view'
+          : v.viewOf
+            ? (m.elements.get(v.viewOf)?.title ?? null)
+            : null)
+      return {
+        id: v.id,
+        title,
+        viewOf: v.viewOf ?? null,
+        _type: v.type,
+        nodes: out.nodes,
+        edges: out.edges,
+      }
+    })
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 }

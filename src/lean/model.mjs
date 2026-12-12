@@ -5,6 +5,17 @@
 import { hashId } from '../core/translate-ids.js'
 import { parseDiagram } from './parse.mjs'
 
+// LikeC4's MergedSpecification infers the technology from a built-in icon
+// when the element declares none (inferTechnologyFromIcon is on by default):
+// only aws:/azure:/gcp:/tech: prefixed icons derive a title-cased name.
+const iconTechPrefix = /^(aws|azure|gcp|tech):(.+)$/
+export function deriveTechnologyFromIcon(icon) {
+  if (!icon) return null
+  const m = iconTechPrefix.exec(icon)
+  if (!m) return null
+  return m[2].replace(/-icon$/, '').split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+}
+
 /** Strict fqn ancestry. */
 export const isAncestorFqn = (a, b) => b.startsWith(a + '.')
 export const isSameHierarchy = (a, b) => a === b || isAncestorFqn(a, b) || isAncestorFqn(b, a)
@@ -53,6 +64,7 @@ export function buildModel(source) {
   for (const el of elements) {
     el.parent = parentFqn(el.id)
     el.children = []
+    if (!el.technology) el.technology = deriveTechnologyFromIcon(el.icon ?? el.style?.icon) ?? ''
   }
   for (const el of elements) if (el.parent && byId.has(el.parent)) byId.get(el.parent).children.push(el.id)
   const allDesc = (id, out = []) => {

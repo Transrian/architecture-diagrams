@@ -3,8 +3,9 @@
 // of a dynamic view) into the lean view contract: a node tree and edges,
 // geometry-free. Node/edge shapes mirror LikeC4's computed views.
 import { textOf } from '../core/shared.js'
-import { byFqn, findConnection, parentFqn } from './model.mjs'
+import { findConnection, parentFqn } from './model.mjs'
 import { computeMemory } from './stage.mjs'
+import { ensureParentsFirst, orderView } from './toposort.mjs'
 
 /** Default shape per kind, as declared by the engine prelude. */
 const SHAPE_BY_KIND = { data: 'storage', doc: 'document', person: 'person' }
@@ -18,27 +19,54 @@ function nodeSource(m, id) {
     description: textOf(el.summary || el.description),
     shape: el.style.shape ?? SHAPE_BY_KIND[el.kind] ?? 'rectangle',
     kind: el.kind,
+    technology: el.technology,
     tags: [...el.tags],
   }
 }
 
 /**
- * LikeC4 buildComputedNodes: parents first, each node hangs off its nearest
- * visible ancestor; level = parent level + 1.
+ * LikeC4 buildComputedNodes: each node hangs off its nearest visible ancestor;
+ * level = parent level + 1. LikeC4 resolves parents through a depth-sorted
+ * pass, which is the same as resolving against the full node set; the returned
+ * map keeps the input order (memory-final for element views, actor order for
+ * dynamic views) — that order is the base the full engine reorders from.
  * @param {any} m @param {string[]} ids
  */
 function buildNodes(m, ids) {
-  const nodes = new Map()
-  for (const id of [...ids].sort(byFqn)) {
-    const s = nodeSource(m, id)
-    let n = parentFqn(id), level = 0, found = null
-    while (n && !(found = nodes.get(n))) n = parentFqn(n)
-    if (found) level = found.level + 1
-    nodes.set(id, { ...s, parent: found ? n : null, level, children: [], inEdges: [], outEdges: [] })
-  }
-  // Children keep the memory-final insertion order (LikeC4's view tree order).
+  const present = new Set(ids)
+  const parentOf = new Map()
   for (const id of ids) {
-    const p = nodes.get(id).parent
+    let n = parentFqn(id)
+    while (n && !present.has(n)) n = parentFqn(n)
+    parentOf.set(id, n ?? null)
+  }
+  const levelOf = new Map()
+  for (const id of ids) {
+    if (levelOf.has(id)) continue
+    const chain = []
+    let p = id
+    while (p && !levelOf.has(p)) {
+      chain.push(p)
+      p = parentOf.get(p)
+    }
+    let level = p ? levelOf.get(p) + 1 : 0
+    for (let i = chain.length - 1; i >= 0; i--) {
+      levelOf.set(chain[i], level)
+      level++
+    }
+  }
+  const nodes = new Map()
+  for (const id of ids)
+    nodes.set(id, {
+      ...nodeSource(m, id),
+      parent: parentOf.get(id),
+      level: levelOf.get(id),
+      children: [],
+      inEdges: [],
+      outEdges: [],
+    })
+  for (const id of ids) {
+    const p = parentOf.get(id)
     if (p) nodes.get(p).children.push(id)
   }
   return nodes
@@ -149,10 +177,13 @@ export function computeElementView(m, view) {
   if (view.viewOf && !scope) throw new Error(`view '${view.id}' is scoped to unknown element '${view.viewOf}'`)
   const mem = computeMemory(m, scope?.id ?? null, view.rules)
   if (scope && mem.final.size === 0) mem.final = new Set([scope.id])
-  const nodes = buildNodes(m, mem.final)
+  const nodes = buildNodes(m, [...mem.final])
   const edges = toComputedEdges(m, mem)
   linkNodes(nodes, edges)
-  return { nodes: [...nodes.values()], edges }
+  // LikeC4 orders the computed view topologically before layout; the viewer
+  // renders in array order, so the lean output applies the same ordering.
+  const ordered = orderView([...nodes.values()], edges)
+  return { nodes: ordered.nodes, edges: ordered.edges }
 }
 
 /** Dynamic view: actor nodes (all frames stay closed) plus one edge per step. */
@@ -181,7 +212,9 @@ export function computeDynamicView(m, view) {
     }
   })
   linkNodes(nodes, edges)
-  return { nodes: [...nodes.values()], edges }
+  // LikeC4's dynamic views keep step order for edges but anchor each node
+  // after its parent frame (ensureParentsFirst over the actor order).
+  return { nodes: ensureParentsFirst([...nodes.values()]), edges }
 }
 
 /** `step-NN`, or `step-NN:par.MM` for members of a parallel block. */
