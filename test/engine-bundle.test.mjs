@@ -50,7 +50,44 @@ test('the offline engine stays below its size budget', () => {
   // 3.17 MB with all the removed packages, ~2.55 MB after the C0 markdown/highlight/
   // colour chunks, ~1.4 MB after the Graphviz WASM binary (C2, dagre layouter).
   const bytes = statSync(path.join(assets, 'engine-offline.js')).size
-  assert.ok(bytes < 2_700_000, `engine-offline.js is ${bytes} bytes`)
+  assert.ok(bytes < 1_500_000, `engine-offline.js is ${bytes} bytes`)
+})
+
+test('the lean engine bundled into the viewer stays below its size budget', async () => {
+  // The lean engine (src/lean/*, including the dagre layout it now runs) is
+  // published by the viewer entry (src/viewer/entry.js, lean-bridge.js). Measure
+  // its real in-viewer cost: the viewer bundle built from the lean entry minus
+  // the identical bundle built from main.js (the pre-lean entry). The standalone
+  // IIFE of src/lean/index.mjs is NOT a fair measure: terser's toplevel pass
+  // shakes every export of a bare IIFE, so the delta of the real entries is the
+  // number that lands in the page.
+  const require = createRequire(path.join(root, 'build/package.json'))
+  const { buildSync } = require('esbuild')
+  const { minify: terser } = require('terser')
+  const size = async (entry) => {
+    const r = buildSync({
+      entryPoints: [path.join(root, 'src/viewer', entry)],
+      bundle: true,
+      minify: true,
+      platform: 'browser',
+      target: 'es2022',
+      format: 'iife',
+      write: false,
+      charset: 'utf8',
+      define: { 'process.env.NODE_ENV': '"production"' },
+      alias: { react: 'preact/compat', 'react-dom/client': 'preact/compat/client' },
+    })
+    const t = await terser(r.outputFiles[0].text, {
+      compress: { passes: 3, toplevel: true },
+      mangle: { toplevel: true },
+      format: { ecma: 2022, comments: false },
+    })
+    return Buffer.byteLength(Buffer.from(t.code))
+  }
+  const [withLean, without] = await Promise.all([size('entry.js'), size('main.js')])
+  assert.ok(without > 100_000, 'the baseline viewer bundle looks wrong')
+  assert.ok(withLean > without, 'the lean entry must grow the viewer')
+  assert.ok(withLean - without <= 120_000, `lean in the viewer is ${withLean - without} bytes`)
 })
 
 test('the picomatch stub matches the default exclusion like picomatch and refuses anything else', () => {

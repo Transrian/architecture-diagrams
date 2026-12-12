@@ -5,17 +5,11 @@ import { tmpdir, homedir } from 'node:os'
 import path from 'node:path'
 import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
-import {
-  assembleHtml,
-  PACKED_TYPE,
-  buildHtml,
-  escapeScript,
-  selectIcons,
-  readHistory,
-  snapshotName,
-} from '../src/cli/html.mjs'
+import { assembleHtml, PACKED_TYPE, buildHtml, escapeScript, selectIcons, readHistory, snapshotName } from '../src/cli/html.mjs'
 import { ASSETS } from '../src/cli/assets.mjs'
 import { compute } from '../skills/architecture-diagrams/assets/engine.mjs'
+import { loadEngine } from '../src/cli/verdict.mjs'
+import { gateEngine } from '../src/cli/render.mjs'
 import { shardOf, shardFile } from '../src/core/iconrules.js'
 import { unpack } from '../src/cli/pack.mjs'
 
@@ -28,6 +22,18 @@ async function dataOf(html) {
   const b64 = /<script type="application\/x-archd-deflate-base64" id="archd-data">([\s\S]*?)<\/script>/.exec(html)[1]
   return JSON.parse(unpack(b64))
 }
+async function pageVerdict(eng, src, hist) {
+  // The verdict is computed on the full icon index (as render's report sees it),
+  // before the gate reduces the index on this shared engine instance.
+  eng.setIconIndex(null)
+  const res = await eng.compute(src)
+  const { engineMode, iconIndex } = await gateEngine(eng, src, hist)
+  return {
+    engineMode,
+    iconIndex,
+    verdict: { errors: res.errors, problems: res.problems, advisories: res.advisories },
+  }
+}
 
 test('packed pages use the architecture diagrams namespace', async () => {
   assert.equal(PACKED_TYPE, 'application/x-archd-deflate-base64')
@@ -36,22 +42,80 @@ test('packed pages use the architecture diagrams namespace', async () => {
   assert.match(html, /window\.__ARCHD__ = /)
 })
 
-test('embedded HTML is bounded, offline, private and preserves the sources', async () => {
-  embedded = await buildHtml({ mode: 'embedded', name: 'reference', source, history })
-  assert.equal((embedded.match(/<script\b/g) ?? []).length, (embedded.match(/<\/script>/g) ?? []).length)
+test('the reference page passes the parity gate and ships the lean engine', async () => {
+  // The render-time gate (src/cli/render.mjs) must accept the reference on every
+  // page source; the page then embeds no engine chunk (the engine section is the
+  // empty stream) and carries the verdict the full engine computed at render.
+  const eng = await loadEngine()
+  const { engineMode, iconIndex, verdict } = await pageVerdict(eng, source, history)
+  assert.equal(engineMode, 'lean')
+  const lean = await buildHtml({ mode: 'embedded', name: 'reference', source, history, engineMode, iconIndex, verdict })
+  const data = await dataOf(lean)
+  assert.equal(data.v, 1)
+  assert.equal(data.source, source)
+  assert.deepEqual(data.history, history)
+  assert.equal(data.mode, 'embedded')
+  assert.equal(data.engine, 'lean')
+  assert.deepEqual(data.verdict, verdict)
+  assert.ok(Object.keys(data.iconIndex).length > 0, 'the page carries the reduced icon index')
+  assert.equal(unpack(/id="archd-engine">([^<]*)</.exec(lean)[1]), '')
+  assert.equal(unpack(/id="archd-viewer">([^<]*)</.exec(lean)[1]), await readFile(path.join(ASSETS, 'viewer.js'), 'utf8'))
+  assert.ok(Buffer.byteLength(lean) <= 200_000, `lean reference page is ${Buffer.byteLength(lean)} bytes`)
+  assert.ok(!lean.includes(homedir()))
+  assert.ok(!lean.includes(ASSETS))
+  assert.equal((lean.match(/<script\b/g) ?? []).length, (lean.match(/<\/script>/g) ?? []).length)
+  assert.doesNotMatch(lean, /<script\b[^>]*\bsrc=/i)
+})
+
+test('every shipped example passes the parity gate', async () => {
+  // The gate decides per render; all three bundled examples must stay on the
+  // lean engine (a failure here means the full-engine page comes back).
+  const eng = await loadEngine()
+  for (const example of ['reference', 'web-shop', 'web-shop-v2']) {
+    const ext = example === 'web-shop-v2' ? '.txt' : '.c4'
+    const src = await readFile(new URL(`../examples/${example}${ext}`, import.meta.url), 'utf8')
+    eng.setIconIndex(null) // the gate ends on a reduced index; the next starts full
+    const { engineMode } = await gateEngine(eng, src, {})
+    assert.equal(engineMode, 'lean', example)
+  }
+})
+
+test('a source the lean parser rejects gets the full engine', async () => {
+  // test/fixtures/unsupported-v1.c4 uses a bidirectional link: the full engine
+  // accepts it, the lean parser throws Unsupported, and the gate falls back to
+  // the full engine (the larger page, which still passes the offline checks).
+  const fixture = await readFile(new URL('./fixtures/unsupported-v1.c4', import.meta.url), 'utf8')
+  const eng = await loadEngine()
+  const { engineMode, iconIndex, verdict } = await pageVerdict(eng, fixture, {})
+  assert.equal(engineMode, 'full')
+  const full = await buildHtml({ mode: 'embedded', name: 'unsupported-v1', source: fixture, history: {}, engineMode, iconIndex, verdict })
+  const data = await dataOf(full)
+  assert.equal(data.mode, 'embedded')
+  assert.equal(data.engine, 'full')
+  assert.deepEqual(data.verdict, verdict)
+  assert.ok(Buffer.byteLength(full) <= 700_000, `fallback page is ${Buffer.byteLength(full)} bytes`)
+  assert.equal(unpack(/id="archd-engine">([^<]*)</.exec(full)[1]), await readFile(path.join(ASSETS, 'engine-offline.js'), 'utf8'))
+  assert.ok(!full.includes(homedir()))
+  assert.ok(!full.includes(ASSETS))
+  assert.doesNotMatch(full, /<script\b[^>]*\bsrc=/i)
+})
+
+test('embedded full-mode HTML is bounded, offline and private', async () => {
+  // Explicit full mode (the pre-gate path and any forced fallback) still assembles.
+  const eng = await loadEngine()
+  const { iconIndex, verdict } = await pageVerdict(eng, source, history)
+  embedded = await buildHtml({ mode: 'embedded', name: 'reference', source, history, engineMode: 'full', iconIndex, verdict })
   const data = await dataOf(embedded)
   assert.equal(data.v, 1)
   assert.equal(data.source, source)
   assert.deepEqual(data.history, history)
   assert.equal(data.mode, 'embedded')
+  assert.equal(data.engine, 'full')
+  assert.equal(unpack(/id="archd-engine">([^<]*)</.exec(embedded)[1]), await readFile(path.join(ASSETS, 'engine-offline.js'), 'utf8'))
+  assert.ok(Buffer.byteLength(embedded) <= 700_000, `full reference page is ${Buffer.byteLength(embedded)} bytes`)
   assert.ok(!embedded.includes(homedir()))
   assert.ok(!embedded.includes(ASSETS))
-  // Packed viewer and engine (deflate-raw + base64, zopfli): far below the raw size.
-  assert.ok(Buffer.byteLength(embedded) <= 2_500_000, `${Buffer.byteLength(embedded)} bytes`)
-  assert.equal(unpack(/id="archd-engine">([^<]*)</.exec(embedded)[1]), await readFile(path.join(ASSETS, 'engine-offline.js'), 'utf8'))
-  // The lean engine has no icon index; the page carries the entries its sources use.
-  assert.ok(data.iconIndex.brand && JSON.stringify(data.iconIndex).length < 10_000)
-  assert.equal(unpack(/id="archd-viewer">([^<]*)</.exec(embedded)[1]), await readFile(path.join(ASSETS, 'viewer.js'), 'utf8'))
+  assert.equal((embedded.match(/<script\b/g) ?? []).length, (embedded.match(/<\/script>/g) ?? []).length)
   assert.doesNotMatch(embedded, /<script\b[^>]*\bsrc=/i)
 })
 

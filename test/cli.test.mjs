@@ -74,7 +74,12 @@ describe('CLI regressions', { concurrency: Math.min(2, availableParallelism()) }
 
   test('an unbuilt checkout gives a build hint', (t) => {
     const dir = workspace(t)
-    for (const entry of ['src/cli', 'src/core']) cpSync(path.join(root, entry), path.join(dir, entry), { recursive: true })
+    // The render path imports the lean engine (src/lean), its dagre layout (src/layout)
+    // and their shared engine modules; the layout's @dagrejs/dagre import needs the
+    // build's node_modules even though the engine bundle itself is missing.
+    for (const entry of ['src/cli', 'src/core', 'src/lean', 'src/engine', 'src/layout'])
+      cpSync(path.join(root, entry), path.join(dir, entry), { recursive: true })
+    symlinkSync(path.join(root, 'build/node_modules'), path.join(dir, 'node_modules'))
     writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}')
     const file = path.join(dir, 'x.c4')
     writeFileSync(file, source)
