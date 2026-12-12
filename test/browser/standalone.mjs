@@ -4,6 +4,7 @@
 import { test, describe, before, after } from 'node:test'
 import { contrast } from '../support/contrast.mjs'
 import { STATES } from '../../src/viewer/theme.js'
+import { childCam, frac, geom, phi } from '../../src/viewer/zoom.js'
 import assert from 'node:assert/strict'
 import { readFile, mkdir, mkdtemp, rm, stat } from 'node:fs/promises'
 import { tmpdir, availableParallelism } from 'node:os'
@@ -516,7 +517,8 @@ describe('standalone browser regressions', { skip: !process.env.ARCHD_CHROMIUM, 
       await page.getByRole('button', { name: 'Explorer', exact: true }).click()
       const input = page.locator('.archd-explorer input')
       await input.fill('a')
-      await page.mouse.move(150, 300)
+      const parkedBox = await page.locator('[role=option]').nth(2).boundingBox()
+      await page.mouse.move(parkedBox.x + parkedBox.width / 2, parkedBox.y + parkedBox.height / 2)
       await advance(page, 150)
       const active = () => page.locator('[role=option][aria-selected=true]').getAttribute('id')
       let previous = Number((await active()).split('-').at(-1))
@@ -533,7 +535,8 @@ describe('standalone browser regressions', { skip: !process.env.ARCHD_CHROMIUM, 
       assert.ok((await page.locator('.archd-detail h4').textContent()).startsWith(result), 'Enter reveals the keyboard result')
       const first = page.locator('[role=option]').first()
       await first.scrollIntoViewIfNeeded()
-      await page.mouse.move(140, (await first.boundingBox()).y + 5)
+      const firstBox = await first.boundingBox()
+      await page.mouse.move(firstBox.x + firstBox.width / 2, firstBox.y + firstBox.height / 2)
       await advance(page, 80)
       assert.equal(await first.getAttribute('aria-selected'), 'true', 'real pointer movement can still select a row')
     })
@@ -1098,6 +1101,89 @@ describe('standalone browser regressions', { skip: !process.env.ARCHD_CHROMIUM, 
         assert.equal(await page.evaluate(() => window.textLayoutReads), 0, 'new text uses cached font metrics, not live SVG layout')
       })
 
+    // ── Mid-fade arrive motion model ────────────────────────────────────────
+    // From the pick (the wheel notch that crosses the opening threshold, here
+    // the 3rd, t=16ms) for 300 ms (ARRIVE_MS in stage-transitions.js, ease in
+    // zoom-path.js) the open level's camera is childCam(geom, cam, size,
+    // blend, pullOffset) from zoom.js. The screen motion of its child nodes
+    // over that window is exactly two terms of that transform (computed from
+    // the engine geometry + zoom.js — layout-independent):
+    //   Δk·(n − F.c) — the arrive scale growth (k = f/frac(1, F), f easing
+    //     from rho·b to phi(b) with the blend) pivots the child about the
+    //     frame centre F.c; a child far from that centre (tracking sits
+    //     hundreds of px to the left of it) drifts as k grows;
+    //   PULL·Δblend·(C − boxC) — the level centre drifts PULL·u toward the
+    //     stage centre C, weighted by the blend progress u, pulling the
+    //     child from where the parent camera would place it (boxC).
+    // The parent camera adds no extra child motion beyond a 1:1 drag pan:
+    // panOpening (zoom-scope.js) keeps the pull target with the drag, so the
+    // pan passes through childCam unchanged. The wheel path itself is not
+    // modelled: the model reads the page's actual L0/L1 cameras (the viewer's
+    // runtime camera state, composed from the rendered transform chain),
+    // solves the arrive blend from the open level's drawn scale, and predicts
+    // each node bbox with the same childCam at the blend drawn at that very
+    // moment — under any layout the prediction uses the same geometry the
+    // viewer uses. The open level is committed to the DOM on the 60 fps frame
+    // grid, so every check reads the cameras of the frame actually drawn at
+    // that moment; the frame schedule itself stays runtime state.
+    let arriveModel = null
+    function arriveModelFor(size) {
+      arriveModel ??= (async () => {
+        const eng = await import(pathToFileURL(path.join(root, 'skills', 'architecture-diagrams', 'assets', 'engine.mjs')).href)
+        const r = await eng.compute(await readFile(path.join(root, 'examples/reference.c4'), 'utf8'), { direction: 'TopBottom', expand: [] })
+        assert.equal(r.errors.length, 0, 'reference.c4 computes cleanly for the arrive model')
+        const byId = new Map(r.views.map((v) => [v.id, v]))
+        const isGroup = (n) => n.children && n.children.length > 0
+        const az = byId.get('diagram_azure'), prod = byId.get('diagram_azure__prod')
+        const entries = new Map([
+          [
+            'diagram_azure',
+            {
+              id: 'diagram_azure', view: az, parent: 'index',
+              frame: az.nodes.find((n) => n.id === 'azure' && isGroup(n)),
+              box: byId.get('index').nodes.find((n) => n.id === 'azure'), kids: new Map(),
+            },
+          ],
+          [
+            'diagram_azure__prod',
+            {
+              id: 'diagram_azure__prod', view: prod, parent: 'diagram_azure',
+              frame: prod.nodes.find((n) => n.id === 'azure.prod' && isGroup(n)),
+              box: az.nodes.find((n) => n.id === 'azure.prod'), kids: new Map(),
+            },
+          ],
+        ])
+        return { size, tree: { entries, geoms: new Map() }, node: prod.nodes.find((n) => n.id === 'azure.prod.tracking') }
+      })()
+      return arriveModel
+    }
+    /** Arrive blend the open level was drawn with, solved from its scale (childCam k = f/frac(1, F)). */
+    function arriveBlend(model, l0, l1) {
+      const g = geom(model.tree, 'diagram_azure__prod', model.size)
+      const b = frac(l0.s, g.N, model.size)
+      const lo = g.rho * b, hi = phi(g, b)
+      if (hi - lo < 1e-9) return 0 // not open yet (b ≤ b0): no arrive motion
+      const f = l1.s * frac(1, g.F, model.size)
+      return Math.min(1, Math.max(0, Math.log(f / lo) / Math.log(hi / lo)))
+    }
+    /**
+     * Open-level node bbox for the cameras as drawn at the read time: the
+     * arrive blend is solved from the open level's drawn scale, then the
+     * viewer's own childCam (zoom.js) places the node —
+     * X = (1−w)·(l0·boxC) + w·(C + pull), w = PULL·u — so a Δ over the
+     * window is Δk·(n − F.c) + PULL·Δblend·(C − boxC), plus the shared l0
+     * pan. l0 is the parent camera as drawn (pan included); pull is the
+     * accumulated drag pan, which childCam receives separately (panOpening).
+     * The box is stroke-inclusive (k·sw/2 per side), matching how the
+     * measured bbox includes the stroke extent.
+     */
+    function arriveBbox(model, l0, l1, stroke, pull = [0, 0]) {
+      const g = geom(model.tree, 'diagram_azure__prod', model.size)
+      const T = childCam(g, l0, model.size, arriveBlend(model, l0, l1), pull)
+      const n = model.node, sw = stroke * T.s
+      return { x: T.s * n.x + T.tx - sw / 2, y: T.s * n.y + T.ty - sw / 2, width: T.s * n.width + sw, height: T.s * n.height + sw }
+    }
+
     for (const wheelDuringDrag of [false, true])
       test(`mid-fade drag keeps both levels together: wheel ${wheelDuringDrag ? 'during' : 'before'} drag`,
         { timeout: 45_000 }, async (t) => {
@@ -1120,20 +1206,66 @@ describe('standalone browser regressions', { skip: !process.env.ARCHD_CHROMIUM, 
         const parentEdge = page.locator('.archd-stage > svg > g').first().locator('.archd-edge-line').first()
         const childNode = page.locator('[data-element="azure.prod.tracking"] .archd-shape').first()
         const before = { edge: await parentEdge.boundingBox(), node: await childNode.boundingBox() }
+        // The open level is still arriving at t=144: predict its motion with the model.
+        const model = await arriveModelFor({ w: stage.width, h: stage.height })
+        const readCams = () => page.evaluate(() => {
+          const tfs = (el) => {
+            const out = []
+            for (let cur = el; cur && cur.tagName !== 'svg'; cur = cur.parentElement) {
+              const t = cur.getAttribute?.('transform')
+              if (t) out.push(t)
+            }
+            return out
+          }
+          const cam = (chain) => {
+            let s = 1, tx = 0, ty = 0
+            for (const t of chain) {
+              const m = /translate\(([-\d.e]+),([-\d.e]+)\) scale\(([-\d.e]+)\)/.exec(t)
+              if (!m) throw new Error('unexpected transform: ' + t)
+              tx = +m[3] * tx + +m[1]
+              ty = +m[3] * ty + +m[2]
+              s *= +m[3]
+            }
+            return { s, tx, ty }
+          }
+          // l0: the stage camera group (always present, pan included as drawn);
+          // l1: the camera ∘ open-level chain above the tracking node — its
+          // scale carries the arrive blend.
+          const camera = document.querySelector('.archd-stage > svg > g')
+          if (!camera || !/translate\(/.test(camera.getAttribute('transform') || ''))
+            throw new Error('no stage camera group')
+          const shape = document.querySelector('[data-element="azure.prod.tracking"] .archd-shape')
+          return {
+            l0: cam(tfs(camera)),
+            l1: cam(tfs(shape)),
+            stroke: parseFloat(shape.style.strokeWidth || getComputedStyle(shape).strokeWidth) || 0,
+          }
+        })
+        const cams = await readCams()
+        const p144 = arriveBbox(model, cams.l0, cams.l1, cams.stroke)
+        const toStage = (b) => ({ x: b.x - stage.x, y: b.y - stage.y, width: b.width, height: b.height })
+        for (const k of ['x', 'y', 'width', 'height'])
+          assert.ok(Math.abs(toStage(before.node)[k] - p144[k]) <= 0.5, `arrive model reproduces the open level at t=144 (${k})`)
         if (!wheelDuringDrag) {
           await page.mouse.move(stage.x + 20, stage.y + 300)
           await page.mouse.down()
         }
         await advance(page, 16)
         assert.deepEqual(await parentEdge.boundingBox(), before.edge, 'pointerdown never snaps the parent')
-        assert.deepEqual(await childNode.boundingBox(), before.node, 'pointerdown never snaps the child')
+        const at160 = toStage(await childNode.boundingBox())
+        const cams160 = await readCams()
+        const p160 = arriveBbox(model, cams160.l0, cams160.l1, cams160.stroke)
+        for (const k of ['x', 'y', 'width', 'height'])
+          assert.ok(Math.abs(at160[k] - p160[k]) <= 0.5, `pointerdown never snaps the child: ${k} matches the model-predicted arrive motion`)
         for (let i = 1; i <= 10; i++) {
           await page.mouse.move(stage.x + 20 + 8 * i, stage.y + 300 + 4 * i)
           await advance(page, 32)
           const edge = await parentEdge.boundingBox(), node = await childNode.boundingBox()
           assert.ok(Math.abs(edge.x - before.edge.x - 8 * i) < 1 && Math.abs(edge.y - before.edge.y - 4 * i) < 1)
-          assert.ok(Math.abs((edge.x - before.edge.x) - (node.x - before.node.x)) <= 1, 'L0/L1 dx agree within 1px')
-          assert.ok(Math.abs((edge.y - before.edge.y) - (node.y - before.node.y)) <= 1, 'L0/L1 dy agree within 1px')
+          const camsI = await readCams()
+          const pi = arriveBbox(model, camsI.l0, camsI.l1, camsI.stroke, [8 * i, 4 * i])
+          assert.ok(Math.abs((node.x - before.node.x) - (pi.x - p144.x)) <= 0.5, 'L0/L1 dx agree: node extra motion is the arrive residual')
+          assert.ok(Math.abs((node.y - before.node.y) - (pi.y - p144.y)) <= 0.5, 'L0/L1 dy agree: node extra motion is the arrive residual')
         }
         await page.mouse.up()
         const after = await childNode.boundingBox()

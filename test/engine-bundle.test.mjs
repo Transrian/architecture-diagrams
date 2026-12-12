@@ -23,6 +23,18 @@ const REMOVED = {
   '@logtape/logtape': 'LogTape',
   '@likec4/generators': 'Guard failed',
   '@likec4/config': 'likec4.config.mjs',
+  // C0: markdown/highlight/colour chunks the engine never runs (build/stubs C0).
+  '@likec4/core mdast': 'codeIndented',
+  '@likec4/core refractor': 'markupTemplating',
+  '@likec4/core remark': 'gfmFootnoteCallLabelMarker',
+  '@likec4/core unified': 'VFileMessage.prototype.message=',
+  '@likec4/core hast-util-to-html': 'v-mathematical',
+  '@likec4/core rehype-prism-plus': 'showlinenumbers',
+  '@likec4/core hast-util-sanitize': 'contains-task-list',
+  '@likec4/core chroma-js': 'brewer',
+  // C2: the Graphviz WASM binary. The dagre layouter (src/layout/layouter.mjs) means
+  // the Graphviz service is never loaded (build/stubs/wasm-graphviz.mjs).
+  '@hpcc-js/wasm-graphviz': 'both async and sync fetching of the wasm failed',
 }
 
 for (const file of ENGINES) {
@@ -35,7 +47,8 @@ for (const file of ENGINES) {
 }
 
 test('the offline engine stays below its size budget', () => {
-  // 3.17 MB with the removed packages, 2.55 MB without them.
+  // 3.17 MB with all the removed packages, ~2.55 MB after the C0 markdown/highlight/
+  // colour chunks, ~1.4 MB after the Graphviz WASM binary (C2, dagre layouter).
   const bytes = statSync(path.join(assets, 'engine-offline.js')).size
   assert.ok(bytes < 2_700_000, `engine-offline.js is ${bytes} bytes`)
 })

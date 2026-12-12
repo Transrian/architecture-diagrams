@@ -85,7 +85,7 @@ function relationCanon(model) {
 }
 
 /** View-level edge canonical ids: ordinal within each (source, target) pair, edges sorted by raw id. */
-function edgeCanon(view) {
+export function edgeCanon(view) {
   const sorted = [...view.edges].sort((a, b) =>
     a.source < b.source ? -1 : a.source > b.source ? 1 : a.target < b.target ? -1 : a.target > b.target ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
   )
@@ -98,6 +98,13 @@ function edgeCanon(view) {
     map.set(e.id, canonId(e.source, e.target, ordinal))
   }
   return { sorted, map }
+}
+
+/** Sort an object's own keys (stable layout-invariant serialization for id→raw maps). */
+function sortKeys(obj) {
+  const out = {}
+  for (const k of Object.keys(obj).sort()) out[k] = obj[k]
+  return out
 }
 
 // ── semantic dumps ─────────────────────────────────────────────────────────
@@ -187,7 +194,7 @@ function dumpView(view, model, relCanon) {
 
 // ── layout quality metrics ─────────────────────────────────────────────────
 
-const overlap = (a, b) =>
+export const overlap = (a, b) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
 
 const crossSign = (a, b, c) => {
@@ -213,7 +220,7 @@ function distToBox(p, b) {
  * borderTouchArrow: the start within 2 px, the end within 14 px (LikeC4 stops the line
  * short of the target border by the arrowhead length; a future layout should do the same).
  */
-function viewMetrics(view) {
+export function viewMetrics(view) {
   const nodes = view.nodes
   const boxes = new Map(nodes.map((n) => [n.id, n]))
   const edgeId = edgeCanon(view).map
@@ -341,7 +348,7 @@ async function captureSource(eng, src) {
       direction: dir,
       flowDirection: null,
       expansions: {},
-      rawIds: { relations: relCanon.raw, edges: {} },
+      rawIds: { relations: sortKeys(relCanon.raw), edges: {} },
     }
     const metricsFile = { source: src.file, direction: dir, flowDirection: null, expansions: {} }
     // reference.c4 only: full raw geometry for TopBottom, expansion "none" and "all".
@@ -364,6 +371,9 @@ async function captureSource(eng, src) {
           })
       }
     }
+    // The raw-id maps are laid down in the view's edge order (layout-dependent);
+    // sort them by canonical key so the semantic dump is layout-invariant.
+    semanticFile.rawIds.edges = sortKeys(semanticFile.rawIds.edges)
     files[DIR_TAG[dir]] = { semantic: semanticFile, metrics: metricsFile }
     if (geometryFile)
       geometry = {
@@ -397,16 +407,19 @@ async function capture() {
   }
 }
 
-async function check() {
+async function check(semanticOnly = false) {
   const eng = await import(pathToFileURL(path.join(ROOT, 'skills', 'architecture-diagrams', 'assets', 'engine.mjs')).href)
   let bad = 0
   for (const src of SOURCES) {
     const { files, geometry } = await captureSource(eng, src)
-    const pairs = DIRECTIONS.flatMap((dir) => [
-      [path.join(FIX, src.name, `${DIR_TAG[dir]}.json`), files[DIR_TAG[dir]].semantic],
-      [path.join(FIX, src.name, `metrics-${DIR_TAG[dir]}.json`), files[DIR_TAG[dir]].metrics],
-    ])
-    if (src.name === 'reference') pairs.push([path.join(FIX, 'reference.geometry.json'), geometry])
+    const pairs = DIRECTIONS.flatMap((dir) => {
+      const p = [[path.join(FIX, src.name, `${DIR_TAG[dir]}.json`), files[DIR_TAG[dir]].semantic]]
+      // The metrics and raw geometry depend on the layout engine, so they drift
+      // when the layout changes; --semantic checks only the layout-invariant dumps.
+      if (!semanticOnly) p.push([path.join(FIX, src.name, `metrics-${DIR_TAG[dir]}.json`), files[DIR_TAG[dir]].metrics])
+      return p
+    })
+    if (src.name === 'reference' && !semanticOnly) pairs.push([path.join(FIX, 'reference.geometry.json'), geometry])
     for (const [file, fresh] of pairs) {
       if (!existsSync(file))
         console.log(`golden check: MISSING ${path.relative(ROOT, file)}`)
@@ -564,7 +577,10 @@ async function screens() {
   }
 }
 
-const [command] = process.argv.slice(2)
-if (command === 'check') await check()
-else if (command === 'screens') await screens()
-else await capture()
+const [command, ...rest] = process.argv.slice(2)
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
+if (isMain) {
+  if (command === 'check') await check(rest.includes('--semantic'))
+  else if (command === 'screens') await screens()
+  else await capture()
+}

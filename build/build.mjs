@@ -126,21 +126,76 @@ else {
 // ── engine ─────────────────────────────────────────────────────────────────
 // LikeC4 dependencies the engine never runs, replaced by the stubs in ./stubs
 // (each says why its module is unused). Removes zod and json5 with them.
+// @hpcc-js/wasm-graphviz is the ~0.8 MB Graphviz WASM; the dagre layouter means the
+// Graphviz service is never loaded (see src/layout/layouter.mjs).
 const STUBS = {
   '@likec4/config': 'likec4-config.mjs',
   '@likec4/generators/likec4': 'likec4-generators.mjs',
   picomatch: 'picomatch.mjs',
   '@logtape/logtape': 'logtape.mjs',
+  '@hpcc-js/wasm-graphviz': 'wasm-graphviz.mjs',
 }
 const unusedModules = {
   name: 'unused-modules',
   setup(b) {
-    b.onResolve({ filter: /^(@likec4\/config|@likec4\/generators\/likec4|picomatch|@logtape\/logtape)$/ }, (args) => ({
-      path: path.resolve('stubs', STUBS[args.path]),
-    }))
+    b.onResolve(
+      { filter: /^(@likec4\/config|@likec4\/generators\/likec4|picomatch|@logtape\/logtape|@hpcc-js\/wasm-graphviz)$/ },
+      (args) => ({
+        path: path.resolve('stubs', STUBS[args.path]),
+      }),
+    )
   },
 }
-const engine = { ...common, entryPoints: ['../src/engine/entry.mjs'], minify: true, platform: 'browser', plugins: [unusedModules] }
+
+// ── C0: markdown/highlight/colour chunks the engine never runs ───────────────
+// @likec4/core ships a handful of libraries bundled for features the engine
+// never exercises: markdown (mdast, remark, unified, hast-util-to-html,
+// hast-util-sanitize), code highlighting (refractor, rehype-prism-plus) and
+// colour computation (chroma-js). Each chunk is imported (so it is bundled)
+// but none of its functions run. We replace each resolved chunk file with a
+// throwing stub, generated from the chunk's own `export{ ... }` clause, so the
+// bundle sheds ~370 KB and any accidental call fails loudly.
+const C0_CHUNKS = ['mdast', 'refractor', 'remark', 'unified', 'hast-util-to-html', 'rehype-prism-plus', 'hast-util-sanitize', 'chroma-js']
+/** Exported (importable) names of a rolldown chunk: the `as` alias of each `export{ ... }` entry. */
+function c0ExportNames(src) {
+  const at = src.indexOf('export{')
+  if (at < 0) throw new Error('chunk has no export clause')
+  let depth = 1,
+    end = -1
+  for (let j = at + 'export{'.length; j < src.length; j++) {
+    if (src[j] === '{') depth++
+    else if (src[j] === '}' && --depth === 0) {
+      end = j
+      break
+    }
+  }
+  if (end < 0) throw new Error('unbalanced export clause')
+  const names = []
+  for (const part of src.slice(at + 'export{'.length, end).split(',')) {
+    const m = /as\s+([A-Za-z_$][\w$]*)$/.exec(part.trim())
+    if (m) names.push(m[1])
+  }
+  return names
+}
+const c0Stubs = {
+  name: 'c0-stubs',
+  setup(b) {
+    const filter = new RegExp(`(@likec4[\\/]core[\\/]dist[\\/]chunks[\\/]libs[\\/](${C0_CHUNKS.join('|')})\\.mjs)$`)
+    b.onLoad({ filter }, async (args) => {
+      const chunk = args.path.split('/').pop().replace(/\.mjs$/, '')
+      const names = c0ExportNames(await readFile(args.path, 'utf8'))
+      const body = names.map((n) => `export const ${n} = __stub(${JSON.stringify(`${chunk}.${n}`)})`).join('\n')
+      const contents =
+        `// Stub for @likec4/core chunk "${chunk}": the engine never runs this feature\n` +
+        '// (markdown rendering, code highlighting or colour computation). Any call fails loudly.\n' +
+        'function __stub(name){return function(){throw new Error(name+" is not available in architecture-diagrams (stubbed at build time, see build/stubs)")}}\n' +
+        body +
+        '\n'
+      return { contents, loader: 'js' }
+    })
+  },
+}
+const engine = { ...common, entryPoints: ['../src/engine/entry.mjs'], minify: true, platform: 'browser', plugins: [unusedModules, c0Stubs] }
 await build({ ...engine, format: 'esm', outfile: `${ASSETS}/engine.mjs` })
 const cjs = await build({ ...engine, format: 'cjs', write: false })
 await writeFile(`${ASSETS}/engine.js`, chunk('engine.js', cjs.outputFiles[0].text))
@@ -151,7 +206,7 @@ const noIndex = {
     b.onLoad({ filter: /.*/, namespace: 'no-icon-index' }, () => ({ contents: '{"brand":{},"vendor":{},"generic":[]}', loader: 'json' }))
   },
 }
-const lean = await build({ ...engine, format: 'cjs', write: false, plugins: [unusedModules, noIndex] })
+const lean = await build({ ...engine, format: 'cjs', write: false, plugins: [unusedModules, c0Stubs, noIndex] })
 // Same chunk name: the viewer asks for engine.js in both modes.
 await writeFile(`${ASSETS}/engine-offline.js`, chunk('engine.js', lean.outputFiles[0].text))
 console.log(`built ${ASSETS}/engine.mjs, engine.js and engine-offline.js`)
