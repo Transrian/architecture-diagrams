@@ -65,7 +65,7 @@ export function useOutline({ model, currentGroup, embedded, onTop, onReveal, onC
 }
 
 function outlineKey(event, id, { model, visible, open, focus, toggle, onTop, onReveal, onClose }) {
-    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent?.isComposing) return
+    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey || (event.isComposing ?? event.nativeEvent?.isComposing)) return
     const element = model.elements[id]
     const at = visible.indexOf(id)
     switch (event.key) {

@@ -10,7 +10,7 @@ import { CloseButton } from './icons.js'
 import { Outline } from './outline.js'
 
 const h = React.createElement
-const plainKey = (event) => !(event.nativeEvent?.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+const plainKey = (event) => !((event.isComposing ?? event.nativeEvent?.isComposing) || event.altKey || event.ctrlKey || event.metaKey)
 
 export function Explorer({ model, currentGroup, t, docked, focusToken, onReveal, onClose }) {
   const [query, setQuery] = useState('')

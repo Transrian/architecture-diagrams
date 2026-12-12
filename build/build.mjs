@@ -1,6 +1,6 @@
 // Builds the generated half of the skill, ../skills/architecture-diagrams/:
 //   scripts/diagram.mjs   CLI (../src/cli), bundled for Node
-//   assets/viewer.js      viewer page script (../src/viewer), including production React
+//   assets/viewer.js      viewer page script (../src/viewer), including the production Preact runtime
 //   assets/engine.mjs     engine (../src/engine) as an ES module, for the CLI
 //   assets/engine.js      engine chunk, served by `serve`
 //   assets/engine-offline.js  same chunk without the icon index, embedded in offline HTML (which carries the used part)
@@ -42,24 +42,32 @@ const chunk = (name, body) =>
 await mkdir(`${SKILL}/scripts`, { recursive: true })
 await mkdir(ASSETS, { recursive: true })
 
-// Pin both packages to the build-time installation: a workspace may have its own React.
-const viewer = await build({
+// Pin the runtime to the build-time installation: a workspace may have its own React.
+// `react` and `react-dom` alias to preact/compat, whose dist is what the bundle sees.
+const { minify: terser } = await import('terser')
+const viewerBundle = await build({
   ...common,
   entryPoints: ['../src/viewer/main.js'],
   minify: true,
   platform: 'browser',
   target: 'es2022',
   format: 'iife',
-  outfile: `${ASSETS}/viewer.js`,
+  write: false,
   charset: 'utf8',
   define: { 'process.env.NODE_ENV': '"production"' },
-  // Keep the React license in HTML files too, which can be shared on their own.
-  banner: { js: '/* React, React DOM and Scheduler\n' + (await readFile('node_modules/react/LICENSE', 'utf8')) + '\n*/' },
-  alias: { react: path.resolve('node_modules/react'), 'react-dom': path.resolve('node_modules/react-dom') },
-  metafile: true,
+  alias: { react: 'preact/compat', 'react-dom/client': 'preact/compat/client' },
 })
-const viewerBytes = Object.values(viewer.metafile.outputs).reduce((sum, output) => sum + output.bytes, 0)
-console.log(`built ${ASSETS}/viewer.js (${Math.round(viewerBytes / 1024)} KB)`)
+// Second minification pass: Terser squeezes a little more out of the IIFE (safe options only).
+const viewerMin = await terser(viewerBundle.outputFiles[0].text, {
+  compress: { passes: 3, toplevel: true },
+  mangle: { toplevel: true },
+  format: { ecma: 2022, comments: false },
+})
+// Keep the Preact license in HTML files too, which can be shared on their own.
+const viewerJs =
+  '/* Preact, the React-compatible runtime (preact/compat)\n' + (await readFile('node_modules/preact/LICENSE', 'utf8')) + '\n*/\n' + viewerMin.code
+await writeFile(`${ASSETS}/viewer.js`, viewerJs)
+console.log(`built ${ASSETS}/viewer.js (${Math.round(Buffer.byteLength(viewerJs) / 1024)} KB)`)
 
 // The bundled script finds SKILL.md and its assets in its own skill directory, not in the source tree.
 const skillAssets = {
