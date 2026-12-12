@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Compact offline pages
+
+- `render` now ships the reference page at ~180 KB (with one saved version) instead of ~1.75 MB: a render-time parity gate (`gateEngine`) compares the compact engine against the full LikeC4 engine on every source the page carries (model summaries, then view computation with default and fully-unfolded options), and a page that passes embeds no engine chunk — the compact engine is bundled into the viewer and published as `window.__ARCHD__.lean` before the viewer code runs (the empty engine section `AwA=` is a valid empty deflate stream).
+- A source the compact parser rejects (`Unsupported`, e.g. a v1 bidirectional `a <-> b` link) falls back to a page embedding the full `engine-offline.js` (~600 KB); the page records `data.engine` (`lean`/`full`) and the render-time `verdict` (errors/problems/advisories), which a lean page displays instead of re-running the engine's lint. Full and remote pages keep the in-page engine and its lint.
+- The compact engine gained geometry: it runs the same dagre layout as the engine (node boxes, edge routes, view bounds, per view direction) and captures `autoLayout` directions, so lean pages draw exactly like full ones.
+- Page budgets: the lean reference page under 200 KB raw, the full-engine fallback under 700 KB, `engine-offline.js` under 1.5 MB (it was 2.7 MB), and the compact engine's cost inside the viewer under 120 KB (`test/html.test.mjs`, `test/engine-bundle.test.mjs`).
+
 ### Question views and page links
 
 - New `view: Title "question"` blocks at the end of a v2 outline list element names, one per line, resolved like link endpoints (tolerant reads are notes, unknown names are errors). A question view draws only those elements, inside their ancestor groups (context frames), with only the links between them; a listed group is one collapsed box carrying its content's links, and unfolds in place inside the view (display-only). The translator emits a plain LikeC4 element view (`focus_<slug>` ids); the engine inserts unfolded groups on the view's closing line, so reported lines never move.
