@@ -19,14 +19,29 @@ import { calcSequenceLayout } from '@likec4/layouts/sequence'
 
 const directionOf = (view) => view.autoLayout?.direction ?? 'TB'
 
-/** Run the dagre layout on one computed view and map the geometry onto it. */
+/**
+ * Run the dagre layout on one computed view and map the geometry onto it.
+ *
+ * Dagre returns its edges in an internal (source+target+id) order, but LikeC4's
+ * downstream consumers take the view's own edge order: `calcSequenceLayout`
+ * assigns sequence rows and subflow areas in diagram-edge order, and the
+ * pre-merge Graphviz pipeline passed it the computed view's order. Map the
+ * laid geometry back into the view's edge order so the sequence solver sees
+ * the same input as before the layouter swap (its constraint set is only
+ * satisfiable in that order: a role flip across steps is unsatisfiable when
+ * the rows disagree with the flow's subflow order).
+ */
 function layOutView(view) {
   const { boxes, edges: laid, bounds } = layout({ nodes: view.nodes, edges: view.edges }, directionOf(view))
   const laidNodes = view.nodes.map((n) => {
     const b = boxes.get(n.id)
     return { id: n.id, x: b.x, y: b.y, width: b.w, height: b.h, labelBBox: { x: b.x, y: b.y, width: b.w, height: b.h } }
   })
-  const laidEdges = laid.map((e) => ({ id: e.id, points: e.points, label: e.label ?? null, labelBBox: e.labelBBox ?? null }))
+  const laidById = new Map(laid.map((e) => [e.id, e]))
+  const laidEdges = view.edges.map((e) => {
+    const l = laidById.get(e.id)
+    return { id: e.id, points: l.points, label: l.label ?? null, labelBBox: l.labelBBox ?? null }
+  })
   const diagram = applyCachedLayout(view, { nodes: laidNodes, edges: laidEdges, bounds })
   if (isDynamicView(diagram)) Object.assign(diagram, { sequenceLayout: calcSequenceLayout(diagram) })
   return diagram
